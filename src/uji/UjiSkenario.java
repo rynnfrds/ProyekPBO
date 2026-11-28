@@ -1,0 +1,411 @@
+package uji;
+
+import aksi.RiwayatAksi;
+import exception.BatasTugasTerlampauiException;
+import exception.DeadlineTidakValidException;
+import exception.InputTidakValidException;
+import exception.TodoException;
+import exception.TugasBelumLengkapException;
+import model.Konstanta;
+import model.MataKuliah;
+import model.Pengguna;
+import model.Proyek;
+import model.RuangKerja;
+import model.StatusTugas;
+import model.Tugas;
+import model.TugasBiasa;
+import model.TugasBerulang;
+import model.TugasKelompok;
+import repository.MemoriRuangKerjaRepository;
+import repository.RuangKerjaRepository;
+import service.AnalisisBeban;
+import service.TugasService;
+import strategi.UrutDeadline;
+import strategi.UrutSkorPrioritas;
+
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Harness uji manual untuk skenario T-01 sampai T-15 pada PRD. Dijalankan
+ * tanpa GUI: java -cp out uji.UjiSkenario
+ */
+public final class UjiSkenario {
+
+    private static int lulus;
+    private static int gagal;
+    private static final List<String> catatanGagal = new ArrayList<>();
+
+    private UjiSkenario() {
+        throw new IllegalStateException("Class uji tidak untuk diinstansiasi.");
+    }
+
+    public static void main(String[] argumen) {
+        ujiT01BatasTugas();
+        ujiT02FormatTanggal();
+        ujiT03ValidasiDasar();
+        ujiT04DeadlineSubtask();
+        ujiT05TugasBelumLengkap();
+        ujiT06KelompokBelumLengkap();
+        ujiT07TugasBerulang();
+        ujiT08UndoPeriodeBerikutnya();
+        ujiT09HapusUndoRedo();
+        ujiT10RedoKosongSetelahAksiBaru();
+        ujiT11GantiStrategi();
+        ujiT12PeringatanBeban();
+        ujiT13TugasTerlambat();
+        ujiT14KodeDuplikat();
+        ujiT15DataContoh();
+
+        System.out.println();
+        System.out.println("Ringkasan: " + lulus + " lulus, " + gagal + " gagal.");
+        if (gagal > 0) {
+            for (String pesan : catatanGagal) {
+                System.out.println("  - " + pesan);
+            }
+            System.exit(1);
+        }
+    }
+
+    private static void ujiT01BatasTugas() {
+        TugasService service = serviceBaru();
+        MataKuliah mataKuliah = new MataKuliah("PBO", "PBO", 3, "Dosen");
+        service.buatRuangKerja(mataKuliah);
+        boolean ditolak = false;
+        String pesan = "";
+        for (int i = 1; i <= 6; i++) {
+            try {
+                service.tambahTugas("PBO", new TugasBiasa("TGS-" + i, "Tugas " + i,
+                        LocalDate.now().plusDays(i + 1), 2, 1));
+            } catch (TodoException kesalahan) {
+                pesan = kesalahan.getMessage();
+            }
+        }
+        try {
+            service.tambahTugas("PBO", new TugasBiasa("TGS-7", "Tugas ke-7",
+                    LocalDate.now().plusDays(9), 2, 1));
+        } catch (BatasTugasTerlampauiException kesalahan) {
+            ditolak = true;
+            pesan = kesalahan.getMessage();
+        } catch (TodoException kesalahan) {
+            pesan = kesalahan.getMessage();
+        }
+        lapor("T-01", "Mata kuliah 3 SKS menolak tugas ke-7", ditolak
+                && mataKuliah.getDaftarTugas().size() == 6, pesan);
+    }
+
+    private static void ujiT02FormatTanggal() {
+        boolean ditolakSlash = false;
+        String pesan = "";
+        try {
+            LocalDate.parse("31/12/2026", Konstanta.FORMAT_TANGGAL);
+        } catch (DateTimeParseException kesalahan) {
+            ditolakSlash = true;
+            pesan = "Input " + kesalahan.getParsedString() + " tidak sesuai pola "
+                    + Konstanta.POLA_TANGGAL;
+        }
+        boolean ditolakSalah = false;
+        try {
+            LocalDate.parse("31-02-2026", Konstanta.FORMAT_TANGGAL);
+        } catch (DateTimeParseException kesalahan) {
+            ditolakSalah = true;
+        }
+        lapor("T-02", "Tanggal 31/12/2026 dan 31-02-2026 ditolak", ditolakSlash && ditolakSalah, pesan);
+    }
+
+    private static void ujiT03ValidasiDasar() {
+        boolean bobotDitolak = false;
+        try {
+            new TugasBiasa("TGS-1", "Judul", LocalDate.now().plusDays(1), 0, 1);
+        } catch (InputTidakValidException kesalahan) {
+            bobotDitolak = kesalahan.getMessage().contains("Bobot");
+        }
+        boolean judulDitolak = false;
+        try {
+            new TugasBiasa("TGS-2", "   ", LocalDate.now().plusDays(1), 3, 1);
+        } catch (InputTidakValidException kesalahan) {
+            judulDitolak = kesalahan.getMessage().contains("Judul");
+        }
+        boolean estimasiDitolak = false;
+        try {
+            new TugasBiasa("TGS-3", "Judul", LocalDate.now().plusDays(1), 3, 0);
+        } catch (InputTidakValidException kesalahan) {
+            estimasiDitolak = kesalahan.getMessage().contains("Estimasi");
+        }
+        lapor("T-03", "Bobot 0, judul kosong, dan estimasi 0 ditolak",
+                bobotDitolak && judulDitolak && estimasiDitolak, "bobot=" + bobotDitolak
+                        + ", judul=" + judulDitolak + ", estimasi=" + estimasiDitolak);
+    }
+
+    private static void ujiT04DeadlineSubtask() {
+        Tugas tugas = new TugasBiasa("TGS-1", "Laporan", LocalDate.now().plusDays(3), 3, 2);
+        boolean ditolak = false;
+        String pesan = "";
+        try {
+            tugas.tambahSubtask("Terlalu jauh", LocalDate.now().plusDays(5));
+        } catch (DeadlineTidakValidException kesalahan) {
+            ditolak = true;
+            pesan = kesalahan.getMessage();
+        }
+        boolean diterima = true;
+        try {
+            tugas.tambahSubtask("Masih aman", LocalDate.now().plusDays(2));
+        } catch (DeadlineTidakValidException kesalahan) {
+            diterima = false;
+            pesan = kesalahan.getMessage();
+        }
+        lapor("T-04", "Subtask lewat deadline induk ditolak", ditolak && diterima, pesan);
+    }
+
+    private static void ujiT05TugasBelumLengkap() {
+        Tugas tugas = new TugasBiasa("TGS-1", "Laporan", LocalDate.now().plusDays(3), 3, 2);
+        try {
+            tugas.tambahSubtask("Belum dikerjakan", LocalDate.now().plusDays(2));
+        } catch (DeadlineTidakValidException diabaikan) {
+            // tidak akan terjadi pada data uji ini
+        }
+        boolean ditolak = false;
+        String pesan = "";
+        try {
+            tugas.tandaiSelesai();
+        } catch (TugasBelumLengkapException kesalahan) {
+            ditolak = true;
+            pesan = kesalahan.getMessage();
+        }
+        lapor("T-05", "Tandai selesai saat subtask belum selesai ditolak",
+                ditolak && tugas.getStatus() != StatusTugas.SELESAI, pesan);
+    }
+
+    private static void ujiT06KelompokBelumLengkap() {
+        Pengguna a = new Pengguna("P-01", "Anggota A");
+        Pengguna b = new Pengguna("P-02", "Anggota B");
+        TugasKelompok kelompok = new TugasKelompok("TGS-1", "Proyek kelompok",
+                LocalDate.now().plusDays(10), 4, 8);
+        kelompok.tambahAnggota(a);
+        kelompok.tambahAnggota(b);
+        kelompok.tandaiBagianSelesai(a.getId());
+        boolean ditolak = false;
+        String pesan = "";
+        try {
+            kelompok.tandaiSelesai();
+        } catch (TugasBelumLengkapException kesalahan) {
+            ditolak = true;
+            pesan = kesalahan.getMessage();
+        }
+        boolean berhasilSetelahLengkap = true;
+        try {
+            kelompok.tandaiBagianSelesai(b.getId());
+            kelompok.tandaiSelesai();
+        } catch (TugasBelumLengkapException kesalahan) {
+            berhasilSetelahLengkap = false;
+            pesan = kesalahan.getMessage();
+        }
+        lapor("T-06", "Tugas kelompok ditolak saat bagian anggota belum selesai",
+                ditolak && berhasilSetelahLengkap, pesan);
+    }
+
+    private static void ujiT07TugasBerulang() {
+        TugasService service = serviceBaru();
+        MataKuliah mataKuliah = new MataKuliah("PBO", "PBO", 3, "Dosen");
+        service.buatRuangKerja(mataKuliah);
+        LocalDate deadline = LocalDate.now().plusDays(2);
+        Tugas berulang = new TugasBerulang("TGS-001", "Laporan mingguan", deadline, 3, 2, 7);
+        String pesan = "";
+        try {
+            service.tambahTugas("PBO", berulang);
+            service.selesaikanTugas("PBO", "TGS-001");
+        } catch (TodoException kesalahan) {
+            pesan = kesalahan.getMessage();
+        }
+        List<Tugas> daftar = mataKuliah.getDaftarTugas();
+        boolean adaPeriodeBaru = daftar.size() == 2 && daftar.get(1).getDeadline().equals(deadline.plusDays(7));
+        lapor("T-07", "Tugas berulang membuat periode baru +7 hari",
+                adaPeriodeBaru && daftar.get(0).getStatus() == StatusTugas.SELESAI, pesan);
+    }
+
+    private static void ujiT08UndoPeriodeBerikutnya() {
+        TugasService service = serviceBaru();
+        MataKuliah mataKuliah = new MataKuliah("PBO", "PBO", 3, "Dosen");
+        service.buatRuangKerja(mataKuliah);
+        String pesan = "";
+        try {
+            service.tambahTugas("PBO", new TugasBerulang("TGS-001", "Laporan mingguan",
+                    LocalDate.now().plusDays(2), 3, 2, 7));
+            service.selesaikanTugas("PBO", "TGS-001");
+            service.undo();
+        } catch (TodoException kesalahan) {
+            pesan = kesalahan.getMessage();
+        }
+        List<Tugas> daftar = mataKuliah.getDaftarTugas();
+        boolean kembali = daftar.size() == 1
+                && daftar.get(0).getStatus() != StatusTugas.SELESAI;
+        lapor("T-08", "Undo selesai tugas berulang menghapus periode baru", kembali, pesan);
+    }
+
+    private static void ujiT09HapusUndoRedo() {
+        TugasService service = serviceBaru();
+        MataKuliah mataKuliah = new MataKuliah("PBO", "PBO", 3, "Dosen");
+        service.buatRuangKerja(mataKuliah);
+        String pesan = "";
+        try {
+            service.tambahTugas("PBO", new TugasBiasa("TGS-001", "Tugas dihapus",
+                    LocalDate.now().plusDays(3), 3, 1));
+            service.hapusTugas("PBO", "TGS-001");
+            boolean kosongSetelahHapus = mataKuliah.getDaftarTugas().isEmpty();
+            service.undo();
+            boolean kembaliSetelahUndo = mataKuliah.getDaftarTugas().size() == 1;
+            service.redo();
+            boolean hilangLagiSetelahRedo = mataKuliah.getDaftarTugas().isEmpty();
+            lapor("T-09", "Hapus lalu undo lalu redo berjalan",
+                    kosongSetelahHapus && kembaliSetelahUndo && hilangLagiSetelahRedo, pesan);
+        } catch (TodoException kesalahan) {
+            lapor("T-09", "Hapus lalu undo lalu redo berjalan", false, kesalahan.getMessage());
+        }
+    }
+
+    private static void ujiT10RedoKosongSetelahAksiBaru() {
+        TugasService service = serviceBaru();
+        MataKuliah mataKuliah = new MataKuliah("PBO", "PBO", 3, "Dosen");
+        service.buatRuangKerja(mataKuliah);
+        String pesan = "";
+        boolean urutanBenar = false;
+        try {
+            service.tambahTugas("PBO", new TugasBiasa("TGS-001", "Pertama",
+                    LocalDate.now().plusDays(2), 2, 1));
+            service.undo();
+            boolean bisaRedoSebelum = service.bisaRedo();
+            service.tambahTugas("PBO", new TugasBiasa("TGS-002", "Kedua",
+                    LocalDate.now().plusDays(3), 3, 1));
+            boolean redoKosong = !service.bisaRedo();
+            urutanBenar = bisaRedoSebelum && redoKosong;
+            pesan = "bisaRedo sebelum=" + bisaRedoSebelum + ", sesudah=" + !redoKosong;
+        } catch (TodoException kesalahan) {
+            pesan = kesalahan.getMessage();
+        }
+        lapor("T-10", "Aksi baru mengosongkan tumpukan redo", urutanBenar, pesan);
+    }
+
+    private static void ujiT11GantiStrategi() {
+        TugasService service = serviceBaru();
+        Proyek proyek = new Proyek("PROJ1", "Kepanitiaan", "Divisi acara", LocalDate.now().plusDays(30));
+        service.buatRuangKerja(proyek);
+        String pesan = "";
+        try {
+            service.tambahTugas("PROJ1", new TugasBiasa("TGS-001", "Deadline paling dekat",
+                    LocalDate.now().plusDays(1), 1, 1));
+            service.tambahTugas("PROJ1", new TugasBiasa("TGS-002", "Bobot paling besar",
+                    LocalDate.now().plusDays(4), 5, 1));
+        } catch (TodoException kesalahan) {
+            pesan = kesalahan.getMessage();
+        }
+        List<Tugas> menurutDeadline = new UrutDeadline().urutkan(proyek.getDaftarTugas());
+        List<Tugas> menurutSkor = new UrutSkorPrioritas().urutkan(proyek.getDaftarTugas());
+        boolean berbeda = !menurutDeadline.get(0).getId().equals(menurutSkor.get(0).getId());
+        lapor("T-11", "Ganti strategi mengubah urutan", berbeda
+                && "TGS-001".equals(menurutDeadline.get(0).getId())
+                && "TGS-002".equals(menurutSkor.get(0).getId()),
+                "deadline=" + menurutDeadline.get(0).getId() + ", skor=" + menurutSkor.get(0).getId());
+    }
+
+    private static void ujiT12PeringatanBeban() {
+        TugasService service = serviceBaru();
+        Proyek proyek = new Proyek("PROJ1", "Kepanitiaan", "Divisi acara", LocalDate.now().plusDays(30));
+        service.buatRuangKerja(proyek);
+        LocalDate padat = LocalDate.now().plusDays(3);
+        String pesan = "";
+        try {
+            for (int i = 1; i <= 4; i++) {
+                service.tambahTugas("PROJ1", new TugasBiasa("TGS-00" + i, "Tugas " + i, padat, 2, 1));
+            }
+        } catch (TodoException kesalahan) {
+            pesan = kesalahan.getMessage();
+        }
+        List<String> peringatan = service.cekBeban();
+        boolean disebut = !peringatan.isEmpty()
+                && peringatan.get(0).contains(Konstanta.FORMAT_TANGGAL.format(padat));
+        lapor("T-12", "Empat deadline di tanggal sama memunculkan peringatan", disebut,
+                peringatan.isEmpty() ? pesan : peringatan.get(0));
+    }
+
+    private static void ujiT13TugasTerlambat() {
+        TugasService service = serviceBaru();
+        Proyek proyek = new Proyek("PROJ1", "Kepanitiaan", "Divisi acara", LocalDate.now().plusDays(30));
+        service.buatRuangKerja(proyek);
+        String pesan = "";
+        try {
+            service.tambahTugas("PROJ1", new TugasBiasa("TGS-001", "Sudah lewat",
+                    LocalDate.now().minusDays(1), 1, 1));
+            service.tambahTugas("PROJ1", new TugasBiasa("TGS-002", "Masih lama",
+                    LocalDate.now().plusDays(20), 5, 1));
+        } catch (TodoException kesalahan) {
+            pesan = kesalahan.getMessage();
+        }
+        Tugas terlambat = proyek.cariTugas("TGS-001");
+        List<Tugas> urut = new UrutSkorPrioritas().urutkan(proyek.getDaftarTugas());
+        boolean benar = terlambat.isTerlambat() && "TGS-001".equals(urut.get(0).getId())
+                && terlambat.perluDiingatkan();
+        lapor("T-13", "Tugas terlambat ditandai dan ada di urutan teratas", benar, pesan);
+    }
+
+    private static void ujiT14KodeDuplikat() {
+        TugasService service = serviceBaru();
+        service.buatRuangKerja(new MataKuliah("PBO", "PBO", 3, "Dosen"));
+        boolean ditolak = false;
+        String pesan = "";
+        try {
+            service.buatRuangKerja(new MataKuliah("PBO", "PBO lagi", 2, "Dosen lain"));
+        } catch (InputTidakValidException kesalahan) {
+            ditolak = true;
+            pesan = kesalahan.getMessage();
+        }
+        boolean bedaHurufDitolak = false;
+        try {
+            service.buatRuangKerja(new Proyek("pbo", "Proyek kecil", "Coba", LocalDate.now().plusDays(5)));
+        } catch (InputTidakValidException kesalahan) {
+            bedaHurufDitolak = true;
+        }
+        lapor("T-14", "Kode ruang kerja duplikat ditolak", ditolak && bedaHurufDitolak, pesan);
+    }
+
+    private static void ujiT15DataContoh() {
+        RuangKerjaRepository repo = new MemoriRuangKerjaRepository();
+        List<Pengguna> kontak = service.DataContoh.buatKontak();
+        String pesan = "";
+        try {
+            service.DataContoh.isi(repo, kontak);
+        } catch (TodoException kesalahan) {
+            pesan = kesalahan.getMessage();
+        }
+        List<RuangKerja> semua = repo.semua();
+        int totalTugas = 0;
+        boolean adaProgres = false;
+        for (RuangKerja ruangKerja : semua) {
+            totalTugas += ruangKerja.getDaftarTugas().size();
+            if (ruangKerja.hitungProgres() >= 0) {
+                adaProgres = true;
+            }
+        }
+        boolean lengkap = semua.size() == 3 && totalTugas >= 10 && adaProgres;
+        if (lengkap) {
+            pesan = semua.size() + " ruang kerja, " + totalTugas + " tugas contoh";
+        }
+        lapor("T-15", "Data contoh tampil dan progres bisa dihitung", lengkap, pesan);
+    }
+
+    private static TugasService serviceBaru() {
+        return new TugasService(new MemoriRuangKerjaRepository(), new RiwayatAksi(), new AnalisisBeban());
+    }
+
+    private static void lapor(String kode, String judul, boolean lulusUji, String detail) {
+        if (lulusUji) {
+            lulus++;
+            System.out.println("[LULUS] " + kode + " " + judul + (detail.isEmpty() ? "" : " | " + detail));
+        } else {
+            gagal++;
+            catatanGagal.add(kode + " " + judul + " | " + detail);
+            System.out.println("[GAGAL] " + kode + " " + judul + " | " + detail);
+        }
+    }
+}

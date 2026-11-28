@@ -2,3 +2,9 @@
 !readme.md
 
 *.pdf
+
+out/
+build/
+.idea/
+*.iml
+*.class
