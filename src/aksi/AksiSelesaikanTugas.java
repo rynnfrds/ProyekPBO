@@ -1,0 +1,54 @@
+package aksi;
+
+import exception.TodoException;
+import model.RuangKerja;
+import model.StatusTugas;
+import model.Tugas;
+import model.TugasBerulang;
+
+/**
+ * Menyelesaikan tugas. Kalau tugasnya berulang, periode berikutnya langsung
+ * dibuat dan ikut dibatalkan saat undo.
+ */
+public final class AksiSelesaikanTugas implements Aksi {
+
+    private final RuangKerja ruangKerja;
+    private final Tugas tugas;
+    private final String idPeriodeBaru;
+    private Tugas tugasPeriodeBaru;
+    private StatusTugas statusSebelumnya;
+
+    public AksiSelesaikanTugas(RuangKerja ruangKerja, Tugas tugas, String idPeriodeBaru) {
+        this.ruangKerja = ruangKerja;
+        this.tugas = tugas;
+        this.idPeriodeBaru = idPeriodeBaru;
+    }
+
+    @Override
+    public void jalankan() throws TodoException {
+        statusSebelumnya = tugas.getStatus();
+        tugas.tandaiSelesai();
+        if (tugas instanceof TugasBerulang) {
+            TugasBerulang berulang = (TugasBerulang) tugas;
+            tugasPeriodeBaru = berulang.buatPeriodeBerikutnya(idPeriodeBaru);
+            ruangKerja.tambahTugas(tugasPeriodeBaru);
+        }
+    }
+
+    @Override
+    public void batalkan() throws TodoException {
+        if (tugasPeriodeBaru != null) {
+            ruangKerja.hapusTugas(tugasPeriodeBaru.getId());
+            tugasPeriodeBaru = null;
+        }
+        tugas.batalkanSelesai();
+        if (statusSebelumnya == StatusTugas.SEDANG_DIKERJAKAN) {
+            tugas.mulaiKerjakan();
+        }
+    }
+
+    @Override
+    public String getDeskripsi() {
+        return "Selesaikan tugas \"" + tugas.getJudul() + "\"";
+    }
+}
