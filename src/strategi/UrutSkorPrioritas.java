@@ -1,0 +1,29 @@
+package strategi;
+
+import model.Tugas;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
+/** Skor prioritas tertinggi lebih dulu; tugas terlambat selalu paling atas. */
+public final class UrutSkorPrioritas implements StrategiPrioritas {
+
+    private static final Comparator<Tugas> PEMBANDING =
+            Comparator.comparing(Tugas::isTerlambat).reversed()
+                    .thenComparing(Comparator.comparingDouble(Tugas::hitungPrioritas).reversed())
+                    .thenComparing(Tugas::getDeadline)
+                    .thenComparing(Tugas::getJudul);
+
+    @Override
+    public String getNama() {
+        return "Skor prioritas";
+    }
+
+    @Override
+    public List<Tugas> urutkan(List<Tugas> daftar) {
+        List<Tugas> salinan = new ArrayList<>(daftar);
+        salinan.sort(PEMBANDING);
+        return salinan;
+    }
+}

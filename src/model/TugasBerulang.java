@@ -1,0 +1,41 @@
+package model;
+
+import exception.InputTidakValidException;
+
+import java.time.LocalDate;
+
+/** Tugas rutin yang dibuat ulang dengan deadline baru setiap kali selesai. */
+public final class TugasBerulang extends Tugas {
+
+    private final int intervalHari;
+
+    public TugasBerulang(String id, String judul, LocalDate deadline, int bobot, double estimasiJam,
+                         int intervalHari) {
+        super(id, judul, deadline, bobot, estimasiJam);
+        if (intervalHari < Konstanta.INTERVAL_MIN) {
+            throw new InputTidakValidException(
+                    "Interval tugas berulang minimal " + Konstanta.INTERVAL_MIN + " hari.");
+        }
+        this.intervalHari = intervalHari;
+    }
+
+    @Override
+    public double hitungPrioritas() {
+        return getBobot() * 5.0 / getSisaHariEfektif();
+    }
+
+    @Override
+    public String getJenis() {
+        return "Berulang (" + intervalHari + " hari)";
+    }
+
+    /** Periode berikutnya memakai deadline lama ditambah interval, sesuai BR-09. */
+    public TugasBerulang buatPeriodeBerikutnya(String idBaru) {
+        return new TugasBerulang(idBaru, getJudul(), getDeadline().plusDays(intervalHari),
+                getBobot(), getEstimasiJam(), intervalHari);
+    }
+
+    public int getIntervalHari() {
+        return intervalHari;
+    }
+}
