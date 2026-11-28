@@ -10,13 +10,9 @@ import model.TugasBerulang;
 import model.TugasKelompok;
 import service.TugasService;
 
-import javax.swing.BorderFactory;
-import javax.swing.DefaultListModel;
-import javax.swing.JButton;
-import javax.swing.JCheckBox;
-import javax.swing.JComboBox;
 import javax.swing.JDialog;
 import javax.swing.JFrame;
+import javax.swing.JLabel;
 import javax.swing.JList;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
@@ -27,37 +23,34 @@ import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.event.ActionEvent;
-import java.io.Serial;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Form tambah tugas. Satu form menampung tiga jenis tugas; setelah objek tugas
- * terbentuk, penyimpanan dan pengecekan batas ditangani service.
+ * Form tambah tugas. Satu form menampung tiga jenis tugas; field yang tidak
+ * dipakai disembunyikan agar pengguna tidak salah isi.
  */
 public final class FormTugas extends JDialog {
 
-    @Serial
     private static final long serialVersionUID = 1L;
 
     private final transient TugasService service;
     private final transient List<Pengguna> kontak;
     private final String kodeRuangKerja;
 
-    private final JComboBox<String> pilihanJenis = new JComboBox<>(new String[]{"Biasa", "Berulang", "Kelompok"});
-    private final JTextField isiJudul = Gaya.isian(240);
-    private final JTextField isiDeadline = Gaya.isian(240);
-    private final JTextField isiBobot = Gaya.isian(240);
-    private final JTextField isiEstimasi = Gaya.isian(240);
-    private final JTextField isiInterval = Gaya.isian(240);
-    private final DefaultListModel<Pengguna> modelAnggota = new DefaultListModel<>();
-    private final JList<Pengguna> daftarAnggota = new JList<>(modelAnggota);
-    private final JCheckBox centangSubtask = new JCheckBox("Sertakan subtask contoh");
-
-    private JPanel barisInterval;
-    private JPanel barisAnggota;
+    private final PilihanBlok pilihJenis = new PilihanBlok();
+    private final JTextField isiJudul = Gaya.isian(300);
+    private final JTextField isiDeadline = Gaya.isian(300);
+    private final JTextField isiBobot = Gaya.isian(110);
+    private final JTextField isiEstimasi = Gaya.isian(110);
+    private final JTextField isiInterval = Gaya.isian(110);
+    private final DaftarAnggota daftarAnggota;
+    private final Centang centangSubtask = new Centang("Tambahkan dua subtask contoh");
+    private final JPanel barisInterval = Gaya.baris("Interval (hari)", isiInterval);
+    private final JPanel barisAnggota;
+    private final JLabel labelPetunjuk = new JLabel();
 
     private boolean berhasil;
 
@@ -66,96 +59,98 @@ public final class FormTugas extends JDialog {
         this.service = service;
         this.kodeRuangKerja = kodeRuangKerja;
         this.kontak = new ArrayList<>(kontak);
+        this.daftarAnggota = new DaftarAnggota(this.kontak);
+        this.barisAnggota = Gaya.baris("Anggota", daftarAnggota);
         setContentPane(bangunTampilan());
         pasangAksi();
         perbaruiJenis();
         pack();
-        setSize(Math.max(580, getWidth()), Math.min(getHeight(), 620));
+        setSize(Math.max(640, getWidth()), Math.min(getHeight(), 660));
         setLocationRelativeTo(induk);
     }
 
     private JPanel bangunTampilan() {
         JPanel akar = new JPanel(new BorderLayout());
-        akar.setBackground(Gaya.PUTIH);
+        akar.setBackground(Gaya.KERTAS);
+        akar.setBorder(Gaya.jarak(18, 18, 18, 18));
 
-        JPanel kepala = new JPanel(new BorderLayout());
-        kepala.setBackground(Gaya.KERTAS);
-        kepala.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(0, 0, 1, 0, Gaya.GARIS),
-                Gaya.jarak(14, 20, 14, 20)));
-        javax.swing.JLabel judul = new javax.swing.JLabel("Tugas baru di " + kodeRuangKerja);
-        judul.setFont(Gaya.huruf(java.awt.Font.BOLD, 18));
+        Kotak kotak = new Kotak(new BorderLayout(0, 16), Gaya.PANEL, Gaya.BAYANG);
+        kotak.setBorder(Gaya.jarak(20, 22, 20, 22));
+
+        JPanel kepala = new JPanel(new BorderLayout(0, 4));
+        kepala.setOpaque(false);
+        JLabel judul = new JLabel("Tugas baru di " + kodeRuangKerja);
+        judul.setFont(Gaya.judulSedang());
         judul.setForeground(Gaya.TINTA);
-        kepala.add(judul, BorderLayout.WEST);
-        akar.add(kepala, BorderLayout.NORTH);
+        labelPetunjuk.setFont(Gaya.monoKecil());
+        labelPetunjuk.setForeground(Gaya.TINTA_MUDA);
+        kepala.add(judul, BorderLayout.NORTH);
+        kepala.add(labelPetunjuk, BorderLayout.SOUTH);
 
         JPanel isi = new JPanel();
         isi.setLayout(new javax.swing.BoxLayout(isi, javax.swing.BoxLayout.Y_AXIS));
-        isi.setBackground(Gaya.PUTIH);
-        isi.setBorder(Gaya.jarak(16, 20, 8, 20));
+        isi.setOpaque(false);
 
-        isi.add(Gaya.baris("Jenis tugas", pilihanJenis));
-        isi.add(jarak());
+        pilihJenis.tambah("Biasa", Ikon.TITIK);
+        pilihJenis.tambah("Berulang", Ikon.UNDO);
+        pilihJenis.tambah("Kelompok", Ikon.ORANG);
+
+        JPanel bobotEstimasi = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+        bobotEstimasi.setOpaque(false);
+        bobotEstimasi.add(isiBobot);
+        JLabel garis = new JLabel("/");
+        garis.setFont(Gaya.teksTebal());
+        garis.setForeground(Gaya.TINTA_MUDA);
+        bobotEstimasi.add(garis);
+        bobotEstimasi.add(isiEstimasi);
+        JLabel satuan = new JLabel("bobot 1-5   jam");
+        satuan.setFont(Gaya.monoKecil());
+        satuan.setForeground(Gaya.TINTA_MUDA);
+        bobotEstimasi.add(satuan);
+
+        isi.add(Gaya.baris("Jenis", pilihJenis));
+        isi.add(sela(10));
         isi.add(Gaya.baris("Judul", isiJudul));
-        isi.add(jarak());
+        isi.add(sela(10));
         isi.add(Gaya.baris("Deadline", isiDeadline));
-        isi.add(jarak());
-        isi.add(Gaya.baris("Bobot (1-5)", isiBobot));
-        isi.add(jarak());
-        isi.add(Gaya.baris("Estimasi jam", isiEstimasi));
-        isi.add(jarak());
-        barisInterval = susunBaris("Interval (hari)", isiInterval);
+        isi.add(sela(10));
+        isi.add(Gaya.baris("Bobot / estimasi", bobotEstimasi));
+        isi.add(sela(10));
         isi.add(barisInterval);
-        isi.add(jarak());
-        barisAnggota = susunBaris("Anggota", bangunDaftarAnggota());
+        isi.add(sela(10));
         isi.add(barisAnggota);
-        isi.add(jarak());
-        isi.add(Gaya.baris("Subtask", centangSubtask));
+        isi.add(sela(12));
+        isi.add(centangSubtask);
 
         JPanel bungkus = new JPanel(new BorderLayout());
-        bungkus.setBackground(Gaya.PUTIH);
+        bungkus.setOpaque(false);
         bungkus.add(isi, BorderLayout.NORTH);
 
-        JScrollPane gulungan = new JScrollPane(bungkus);
+        JScrollPane gulungan = Gulir.bungkus(bungkus);
         gulungan.setBorder(null);
-        gulungan.getVerticalScrollBar().setUnitIncrement(16);
-        akar.add(gulungan, BorderLayout.CENTER);
-        akar.add(bangunTombol(), BorderLayout.SOUTH);
+        gulungan.setOpaque(false);
+        gulungan.getViewport().setOpaque(false);
+
+        kotak.add(kepala, BorderLayout.NORTH);
+        kotak.add(gulungan, BorderLayout.CENTER);
+        kotak.add(bangunTombol(), BorderLayout.SOUTH);
+        akar.add(kotak, BorderLayout.CENTER);
         return akar;
     }
 
-    private JScrollPane bangunDaftarAnggota() {
-        daftarAnggota.setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
-        daftarAnggota.setFont(Gaya.teks());
-        daftarAnggota.setVisibleRowCount(4);
-        JScrollPane gulungan = Gaya.gulungan(daftarAnggota);
-        gulungan.setPreferredSize(new Dimension(240, 90));
-        return gulungan;
-    }
-
-    private JPanel susunBaris(String teks, java.awt.Component komponen) {
-        javax.swing.JLabel label = Gaya.label(teks);
-        label.setPreferredSize(new Dimension(140, 26));
-        JPanel baris = new JPanel(new BorderLayout(10, 0));
-        baris.setOpaque(false);
-        baris.add(label, BorderLayout.WEST);
-        baris.add(komponen, BorderLayout.CENTER);
-        return baris;
-    }
-
-    private JPanel jarak() {
-        JPanel jarak = new JPanel();
-        jarak.setOpaque(false);
-        jarak.setPreferredSize(new Dimension(10, 8));
-        return jarak;
+    private JPanel sela(int tinggi) {
+        JPanel sela = new JPanel();
+        sela.setOpaque(false);
+        sela.setPreferredSize(new Dimension(10, tinggi));
+        sela.setMaximumSize(new Dimension(Integer.MAX_VALUE, tinggi));
+        return sela;
     }
 
     private JPanel bangunTombol() {
-        JPanel panel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 12));
-        panel.setBackground(Gaya.PUTIH);
-        panel.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, Gaya.GARIS));
-        JButton batal = Gaya.tombol("Batal");
-        JButton simpan = Gaya.tombolUtama("Simpan");
+        JPanel panel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+        panel.setOpaque(false);
+        javax.swing.JButton batal = Gaya.tombol("Batal", Ikon.SILANG);
+        javax.swing.JButton simpan = Gaya.tombolUtama("Simpan", Ikon.CENTANG);
         batal.addActionListener(e -> dispose());
         simpan.addActionListener(this::simpan);
         panel.add(batal);
@@ -164,33 +159,35 @@ public final class FormTugas extends JDialog {
     }
 
     private void pasangAksi() {
-        pilihanJenis.addActionListener(e -> perbaruiJenis());
+        pilihJenis.saatUbah(indeks -> perbaruiJenis());
         isiDeadline.setToolTipText("Format " + Konstanta.POLA_TANGGAL);
         isiDeadline.setText(Konstanta.FORMAT_TANGGAL.format(LocalDate.now().plusDays(7)));
         isiBobot.setText("3");
         isiEstimasi.setText("2");
         isiInterval.setText("7");
         for (Pengguna pengguna : kontak) {
-            modelAnggota.addElement(pengguna);
+            daftarAnggota.tambah(pengguna);
         }
-        daftarAnggota.setSelectedIndices(new int[]{0, 1});
+        daftarAnggota.pilihAwal(2);
     }
 
     private void perbaruiJenis() {
-        String jenis = (String) pilihanJenis.getSelectedItem();
-        boolean berulang = "Berulang".equals(jenis);
-        boolean kelompok = "Kelompok".equals(jenis);
-        barisInterval.setVisible(berulang);
-        barisAnggota.setVisible(kelompok);
-        centangSubtask.setVisible(!kelompok);
-        barisInterval.getParent().revalidate();
-        barisInterval.getParent().repaint();
+        int jenis = pilihJenis.getTerpilih();
+        barisInterval.setVisible(jenis == 1);
+        barisAnggota.setVisible(jenis == 2);
+        centangSubtask.setVisible(jenis == 0);
+        labelPetunjuk.setText(switch (jenis) {
+            case 1 -> "Tugas berulang dibuat lagi otomatis setelah diselesaikan.";
+            case 2 -> "Tugas kelompok butuh minimal dua anggota.";
+            default -> "Tugas biasa bisa diberi subtask sebagai daftar periksa.";
+        });
+        pack();
+        setSize(Math.max(640, getWidth()), Math.min(getHeight(), 660));
     }
 
     private void simpan(ActionEvent kejadian) {
         try {
-            Tugas tugas = buatTugas();
-            service.tambahTugas(kodeRuangKerja, tugas);
+            service.tambahTugas(kodeRuangKerja, buatTugas());
             berhasil = true;
             dispose();
         } catch (DateTimeParseException kesalahan) {
@@ -209,14 +206,14 @@ public final class FormTugas extends JDialog {
         int bobot = bacaAngka(isiBobot.getText(), "Bobot");
         double estimasi = bacaPecahan(isiEstimasi.getText(), "Estimasi jam");
         String id = service.buatIdTugas();
-        String jenis = (String) pilihanJenis.getSelectedItem();
+        int jenis = pilihJenis.getTerpilih();
 
-        if ("Berulang".equals(jenis)) {
+        if (jenis == 1) {
             int interval = bacaAngka(isiInterval.getText(), "Interval");
             return new TugasBerulang(id, judul, deadline, bobot, estimasi, interval);
         }
-        if ("Kelompok".equals(jenis)) {
-            List<Pengguna> terpilih = daftarAnggota.getSelectedValuesList();
+        if (jenis == 2) {
+            List<Pengguna> terpilih = daftarAnggota.terpilih();
             if (terpilih.isEmpty()) {
                 throw new InputTidakValidException("Pilih dulu anggota untuk tugas kelompok.");
             }
@@ -227,7 +224,7 @@ public final class FormTugas extends JDialog {
             return kelompok;
         }
         Tugas biasa = new TugasBiasa(id, judul, deadline, bobot, estimasi);
-        if (centangSubtask.isSelected()) {
+        if (centangSubtask.isTerpilih()) {
             biasa.tambahSubtask("Persiapan", deadline.minusDays(1));
             biasa.tambahSubtask("Penyelesaian", deadline);
         }
@@ -256,5 +253,49 @@ public final class FormTugas extends JDialog {
 
     public boolean isBerhasil() {
         return berhasil;
+    }
+
+    /** Daftar pilih anggota bergaya blok, mendukung pilih banyak. */
+    private static final class DaftarAnggota extends JPanel {
+
+        private static final long serialVersionUID = 1L;
+
+        private final transient List<Centang> kotak = new ArrayList<>();
+        private final transient List<Pengguna> daftarPengguna;
+        private final JPanel isi = new JPanel();
+
+        DaftarAnggota(List<Pengguna> daftarPengguna) {
+            super(new BorderLayout());
+            this.daftarPengguna = new ArrayList<>(daftarPengguna);
+            setOpaque(false);
+            isi.setLayout(new javax.swing.BoxLayout(isi, javax.swing.BoxLayout.Y_AXIS));
+            isi.setOpaque(false);
+            JScrollPane gulungan = Gulir.bungkus(isi);
+            gulungan.setPreferredSize(new Dimension(320, 104));
+            gulungan.setBorder(javax.swing.BorderFactory.createLineBorder(Gaya.TINTA, 2));
+            add(gulungan, BorderLayout.CENTER);
+        }
+
+        void tambah(Pengguna pengguna) {
+            Centang satu = new Centang(pengguna.getNama() + "  (" + pengguna.getId() + ")");
+            kotak.add(satu);
+            isi.add(satu);
+        }
+
+        void pilihAwal(int jumlah) {
+            for (int i = 0; i < Math.min(jumlah, kotak.size()); i++) {
+                kotak.get(i).setTerpilih(true);
+            }
+        }
+
+        List<Pengguna> terpilih() {
+            List<Pengguna> hasil = new ArrayList<>();
+            for (int i = 0; i < kotak.size(); i++) {
+                if (kotak.get(i).isTerpilih()) {
+                    hasil.add(daftarPengguna.get(i));
+                }
+            }
+            return hasil;
+        }
     }
 }

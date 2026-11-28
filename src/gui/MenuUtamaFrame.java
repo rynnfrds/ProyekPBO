@@ -1,7 +1,6 @@
 package gui;
 
 import exception.TodoException;
-import model.Konstanta;
 import model.Pengguna;
 import model.RuangKerja;
 import model.StatusTugas;
@@ -15,26 +14,18 @@ import strategi.UrutSkorPrioritas;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
-import javax.swing.DefaultListCellRenderer;
-import javax.swing.DefaultListModel;
 import javax.swing.JButton;
-import javax.swing.JComboBox;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
-import javax.swing.JList;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
-import javax.swing.ScrollPaneConstants;
 import javax.swing.ListSelectionModel;
-import javax.swing.SwingConstants;
 import javax.swing.WindowConstants;
-import javax.swing.border.Border;
-import javax.swing.table.DefaultTableCellRenderer;
+import javax.swing.table.TableColumnModel;
 import java.awt.BorderLayout;
-import java.awt.Color;
-import java.awt.Component;
+import java.awt.CardLayout;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.event.MouseAdapter;
@@ -43,299 +34,502 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Layar utama: daftar ruang kerja di kiri, daftar tugas di kanan, plus bar
- * peringatan dan tombol undo/redo. Semua aksi diteruskan ke TugasService.
+ * Layar utama Duelivra. Rel kiri memuat daftar ruang kerja sebagai kartu,
+ * bagian kanan menampilkan satu ruang kerja yang sedang dibuka lengkap dengan
+ * pengurut, tabel tugas, dan bilah peringatan beban.
  */
 public final class MenuUtamaFrame extends JFrame {
 
     private static final long serialVersionUID = 1L;
 
+    private static final String KARTU_KOSONG = "kosong";
+    private static final String KARTU_ISI = "isi";
+
     private final transient TugasService service;
     private final transient List<Pengguna> kontak;
+    private final transient List<StrategiPrioritas> daftarStrategi =
+            List.of(new UrutSkorPrioritas(), new UrutDeadline(), new UrutBobot());
+    private final transient List<KartuRuangKerja> kartu = new ArrayList<>();
 
-    private final DefaultListModel<RuangKerja> modelRuangKerja = new DefaultListModel<>();
-    private final JList<RuangKerja> daftarRuangKerja = new JList<>(modelRuangKerja);
-    private final TabelTugasModel modelTugas = new TabelTugasModel();
-    private final JTable tabelTugas = new JTable(modelTugas);
-    private final JComboBox<StrategiPrioritas> pilihanStrategi;
-    private final JLabel labelRingkas = new JLabel();
+    private final JPanel wadahKartu = new JPanel();
+    private final JPanel panelKanan = new JPanel(new CardLayout());
+    private final PilihanBlok pilihanUrutan = new PilihanBlok();
+    private final TabelTugasModel modelTabel = new TabelTugasModel();
+    private final JTable tabel = new JTable(modelTabel);
+    private final JLabel labelJudul = new JLabel();
+    private final JLabel labelMeta = new JLabel();
+    private final JLabel labelPersen = new JLabel();
+    private final JLabel labelAktif = new JLabel();
+    private final JLabel labelStatus = new JLabel();
+    private final JLabel labelKosong = new JLabel();
     private final JLabel labelPeringatan = new JLabel();
-    private final JLabel labelStatus = new JLabel("Siap.");
-    private final JLabel labelProgresRuangKerja = new JLabel("Pilih ruang kerja untuk melihat tugasnya.");
+    private final Bilah bilah = new Bilah(Gaya.TINTA, 16);
+    private final JPanel barPeringatan = new JPanel(new BorderLayout(10, 0));
+    private final JButton tombolUndo = Gaya.tombol("Undo", Ikon.UNDO);
+    private final JButton tombolRedo = Gaya.tombol("Redo", Ikon.REDO);
+    private final JButton tombolDetail = Gaya.tombol("Detail", Ikon.PANAH_KANAN);
+    private final JButton tombolHapusTugas = Gaya.tombol("Hapus", Ikon.HAPUS);
+    private final JButton tombolTugas = Gaya.tombolUtama("Tugas baru", Ikon.TAMBAH);
+    private final JButton tombolHapusRuang = Gaya.tombol("Hapus", Ikon.HAPUS);
 
-    private final JButton tombolTambahTugas = Gaya.tombol("Tambah Tugas");
-    private final JButton tombolHapusTugas = Gaya.tombol("Hapus Tugas");
-    private final JButton tombolDetail = Gaya.tombol("Detail");
-    private final JButton tombolUndo = Gaya.tombol("Undo");
-    private final JButton tombolRedo = Gaya.tombol("Redo");
-    private final JButton tombolHapusRuangKerja = Gaya.tombol("Hapus");
+    private String kodeAktif;
 
     public MenuUtamaFrame(TugasService service, List<Pengguna> kontak) {
-        super("Duelivra - To-Do List Kuliah dan Proyek");
+        super("Duelivra - Tugas kuliah dan proyek");
         this.service = service;
         this.kontak = new ArrayList<>(kontak);
-        this.pilihanStrategi = new JComboBox<>(new StrategiPrioritas[]{
-                new UrutSkorPrioritas(), new UrutDeadline(), new UrutBobot()});
-
         setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
-        setMinimumSize(new Dimension(980, 620));
+        setMinimumSize(new Dimension(1140, 700));
+        setSize(1240, 800);
         setContentPane(bangunTampilan());
         pasangAksi();
-        pack();
-        setSize(1120, 700);
+        segarkanSemua();
         setLocationRelativeTo(null);
-        segarkan();
-        validate();
-        repaint();
     }
+
+    // ---------------------------------------------------------------- tampilan
 
     private JPanel bangunTampilan() {
         JPanel akar = new JPanel(new BorderLayout());
         akar.setBackground(Gaya.KERTAS);
-        akar.add(bangunKepala(), BorderLayout.NORTH);
-        akar.add(bangunIsi(), BorderLayout.CENTER);
-        akar.add(bangunBilahStatus(), BorderLayout.SOUTH);
+        akar.setBorder(Gaya.jarak(16, 16, 16, 16));
+        akar.add(bangunRel(), BorderLayout.WEST);
+        akar.add(bangunPanelKanan(), BorderLayout.CENTER);
         return akar;
     }
 
-    private JPanel bangunKepala() {
-        JPanel kepala = new JPanel(new BorderLayout());
-        kepala.setBackground(Gaya.PUTIH);
-        kepala.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(0, 0, 1, 0, Gaya.GARIS),
-                Gaya.jarak(16, 22, 14, 22)));
+    private JPanel bangunRel() {
+        JPanel rel = new JPanel(new BorderLayout(0, 14));
+        rel.setOpaque(false);
+        rel.setPreferredSize(new Dimension(320, 100));
+        rel.setBorder(Gaya.jarak(0, 0, 0, 18));
 
-        JLabel judul = new JLabel("Duelivra");
-        judul.setFont(Gaya.judulBesar());
-        judul.setForeground(Gaya.TINTA);
+        Kotak merek = new Kotak(new BorderLayout(0, 2), Gaya.TINTA, Gaya.BAYANG);
+        merek.setBorder(Gaya.jarak(16, 18, 14, 18));
+        JLabel nama = new JLabel("DUELIVRA");
+        nama.setFont(Gaya.judulBesar());
+        nama.setForeground(Gaya.AKSEN);
+        JLabel semboyan = new JLabel("due + deliver");
+        semboyan.setFont(Gaya.monoKecil());
+        semboyan.setForeground(Gaya.PANEL);
+        merek.add(nama, BorderLayout.NORTH);
+        merek.add(semboyan, BorderLayout.SOUTH);
 
-        JLabel tagline = new JLabel("Due + Deliver. Semua tugas kuliah dan proyek, satu tempat.");
-        tagline.setFont(Gaya.subJudul());
-        tagline.setForeground(Gaya.TINTA_MUDA);
+        JPanel kepalaDaftar = new JPanel(new BorderLayout());
+        kepalaDaftar.setOpaque(false);
+        JLabel judulDaftar = new JLabel("RUANG KERJA");
+        judulDaftar.setFont(Gaya.labelKecil());
+        judulDaftar.setForeground(Gaya.TINTA_MUDA);
+        kepalaDaftar.add(judulDaftar, BorderLayout.WEST);
 
-        JPanel teks = new JPanel();
-        teks.setLayout(new BoxLayout(teks, BoxLayout.Y_AXIS));
-        teks.setOpaque(false);
-        teks.add(judul);
-        teks.add(Box.createVerticalStrut(2));
-        teks.add(tagline);
+        wadahKartu.setLayout(new BoxLayout(wadahKartu, BoxLayout.Y_AXIS));
+        wadahKartu.setOpaque(false);
+        wadahKartu.setBorder(Gaya.jarak(0, 0, 0, 8));
 
-        labelRingkas.setFont(Gaya.teksTebal());
-        labelRingkas.setForeground(Gaya.TINTA_MUDA);
-        labelRingkas.setHorizontalAlignment(SwingConstants.RIGHT);
+        JScrollPane gulungan = Gulir.bungkus(wadahKartu);
+        gulungan.setBorder(null);
+        gulungan.setOpaque(false);
+        gulungan.getViewport().setOpaque(false);
+        gulungan.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
 
-        kepala.add(teks, BorderLayout.WEST);
-        kepala.add(labelRingkas, BorderLayout.EAST);
+        JPanel daftar = new JPanel(new BorderLayout(0, 10));
+        daftar.setOpaque(false);
+        daftar.add(kepalaDaftar, BorderLayout.NORTH);
+        daftar.add(gulungan, BorderLayout.CENTER);
 
-        JPanel gabung = new JPanel(new BorderLayout());
-        gabung.setBackground(Gaya.PUTIH);
-        gabung.add(kepala, BorderLayout.NORTH);
-        gabung.add(bangunBarPeringatan(), BorderLayout.SOUTH);
-        return gabung;
-    }
-
-    private JPanel bangunBarPeringatan() {
-        JPanel bar = new JPanel(new BorderLayout());
-        bar.setBackground(Gaya.MERAH_MUDA);
-        bar.setBorder(Gaya.jarak(8, 22, 8, 22));
-
-        labelPeringatan.setFont(Gaya.teks());
-        labelPeringatan.setForeground(Gaya.MERAH);
-        bar.add(labelPeringatan, BorderLayout.WEST);
-        return bar;
-    }
-
-    private JPanel bangunIsi() {
-        JPanel isi = new JPanel(new BorderLayout(14, 0));
-        isi.setBackground(Gaya.KERTAS);
-        isi.setBorder(Gaya.jarak(14, 18, 14, 18));
-        isi.add(bangunPanelRuangKerja(), BorderLayout.WEST);
-        isi.add(bangunPanelTugas(), BorderLayout.CENTER);
-        return isi;
-    }
-
-    private JPanel bangunPanelRuangKerja() {
-        JPanel panel = new JPanel(new BorderLayout(0, 8));
-        panel.setBackground(Gaya.PUTIH);
-        panel.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(Gaya.GARIS, 1),
-                Gaya.jarak(14, 14, 14, 14)));
-        panel.setPreferredSize(new Dimension(300, 400));
-
-        JLabel judul = Gaya.labelKecil("Ruang kerja");
-        panel.add(judul, BorderLayout.NORTH);
-
-        daftarRuangKerja.setFont(Gaya.teks());
-        daftarRuangKerja.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        daftarRuangKerja.setCellRenderer(new RendererRuangKerja());
-        daftarRuangKerja.setFixedCellHeight(52);
-
-        JScrollPane gulungan = Gaya.gulungan(daftarRuangKerja);
-        gulungan.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
-        panel.add(gulungan, BorderLayout.CENTER);
-
-        JButton tambah = Gaya.tombol("Tambah");
-        tombolHapusRuangKerja.setEnabled(false);
-        JPanel tombol = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
-        tombol.setOpaque(false);
-        tombol.add(tambah);
-        tombol.add(tombolHapusRuangKerja);
-        panel.add(tombol, BorderLayout.SOUTH);
-
+        JPanel aksi = new JPanel(new BorderLayout(8, 0));
+        aksi.setOpaque(false);
+        JButton tambah = Gaya.tombolUtama("Ruang kerja", Ikon.TAMBAH);
         tambah.addActionListener(e -> bukaFormRuangKerja());
-        tombolHapusRuangKerja.addActionListener(e -> hapusRuangKerjaTerpilih());
-        return panel;
+        aksi.add(tambah, BorderLayout.CENTER);
+        aksi.add(tombolHapusRuang, BorderLayout.EAST);
+
+        rel.add(merek, BorderLayout.NORTH);
+        rel.add(daftar, BorderLayout.CENTER);
+        rel.add(aksi, BorderLayout.SOUTH);
+        return rel;
     }
 
-    private JPanel bangunPanelTugas() {
-        JPanel panel = new JPanel(new BorderLayout(0, 10));
-        panel.setBackground(Gaya.PUTIH);
-        panel.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(Gaya.GARIS, 1),
-                Gaya.jarak(14, 16, 14, 16)));
+    private JPanel bangunPanelKanan() {
+        panelKanan.setOpaque(false);
 
-        JPanel atas = new JPanel(new BorderLayout());
-        atas.setOpaque(false);
-        JLabel judul = Gaya.labelKecil("Daftar tugas");
-        labelProgresRuangKerja.setFont(Gaya.subJudul());
-        labelProgresRuangKerja.setForeground(Gaya.TINTA_MUDA);
+        JPanel isi = new JPanel(new BorderLayout(0, 0));
+        isi.setOpaque(false);
+        isi.add(bangunKepala(), BorderLayout.NORTH);
+        isi.add(bangunBadan(), BorderLayout.CENTER);
+        isi.add(bangunBilahStatus(), BorderLayout.SOUTH);
+
+        JPanel kosong = new JPanel(new BorderLayout());
+        kosong.setOpaque(false);
+        labelKosong.setFont(Gaya.judulSedang());
+        labelKosong.setForeground(Gaya.TINTA_MUDA);
+        labelKosong.setHorizontalAlignment(JLabel.CENTER);
+        kosong.add(labelKosong, BorderLayout.CENTER);
+
+        panelKanan.add(kosong, KARTU_KOSONG);
+        panelKanan.add(isi, KARTU_ISI);
+        return panelKanan;
+    }
+
+    private JPanel bangunKepala() {
+        JPanel kepala = new JPanel(new BorderLayout(24, 0));
+        kepala.setOpaque(false);
+        kepala.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 0, Gaya.TEBAL, 0, Gaya.TINTA),
+                Gaya.jarak(6, 26, 16, 26)));
 
         JPanel kiri = new JPanel();
         kiri.setLayout(new BoxLayout(kiri, BoxLayout.Y_AXIS));
         kiri.setOpaque(false);
-        kiri.add(judul);
-        kiri.add(Box.createVerticalStrut(2));
-        kiri.add(labelProgresRuangKerja);
 
-        pilihanStrategi.setFont(Gaya.teks());
-        pilihanStrategi.setRenderer(new RendererStrategi());
-        pilihanStrategi.setPreferredSize(new Dimension(180, 30));
+        labelJudul.setFont(Gaya.judulBesar());
+        labelJudul.setForeground(Gaya.TINTA);
+        labelJudul.setAlignmentX(LEFT_ALIGNMENT);
+        labelMeta.setFont(Gaya.monoKecil());
+        labelMeta.setForeground(Gaya.TINTA_MUDA);
+        labelMeta.setAlignmentX(LEFT_ALIGNMENT);
+        labelMeta.setBorder(Gaya.jarak(4, 0, 10, 0));
 
-        JPanel kanan = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
+        JPanel barisProgres = new JPanel(new BorderLayout(12, 0));
+        barisProgres.setOpaque(false);
+        barisProgres.setAlignmentX(LEFT_ALIGNMENT);
+        barisProgres.setMaximumSize(new Dimension(Integer.MAX_VALUE, 24));
+        labelPersen.setFont(Gaya.monoTebal());
+        labelPersen.setForeground(Gaya.TINTA);
+        barisProgres.add(bilah, BorderLayout.CENTER);
+        barisProgres.add(labelPersen, BorderLayout.EAST);
+
+        kiri.add(labelJudul);
+        kiri.add(labelMeta);
+        kiri.add(barisProgres);
+
+        Kotak plakat = new Kotak(new BorderLayout(0, 0), Gaya.PANEL, Gaya.BAYANG);
+        plakat.setBorder(Gaya.jarak(10, 18, 10, 18));
+        labelAktif.setFont(Gaya.judulSedang());
+        labelAktif.setForeground(Gaya.TINTA);
+        JLabel satuan = new JLabel("TUGAS AKTIF");
+        satuan.setFont(Gaya.labelKecil());
+        satuan.setForeground(Gaya.TINTA_MUDA);
+        plakat.add(labelAktif, BorderLayout.NORTH);
+        plakat.add(satuan, BorderLayout.SOUTH);
+
+        kepala.add(kiri, BorderLayout.CENTER);
+        kepala.add(plakat, BorderLayout.EAST);
+        return kepala;
+    }
+
+    private JPanel bangunBadan() {
+        JPanel badan = new JPanel(new BorderLayout(0, 12));
+        badan.setOpaque(false);
+        badan.setBorder(Gaya.jarak(14, 26, 0, 26));
+
+        bangunPeringatan();
+        badan.add(barPeringatan, BorderLayout.NORTH);
+        badan.add(bangunTabel(), BorderLayout.CENTER);
+        return badan;
+    }
+
+    private void bangunPeringatan() {
+        barPeringatan.setOpaque(false);
+        Kotak kotak = new Kotak(new BorderLayout(12, 0), Gaya.MERAH, 4, 3, Gaya.TINTA);
+        kotak.setBorder(Gaya.jarak(8, 14, 8, 14));
+        JLabel tanda = new JLabel("!");
+        tanda.setFont(Gaya.judulSedang());
+        tanda.setForeground(Gaya.TINTA);
+        labelPeringatan.setFont(Gaya.teksTebal());
+        labelPeringatan.setForeground(Gaya.TINTA);
+        kotak.add(tanda, BorderLayout.WEST);
+        kotak.add(labelPeringatan, BorderLayout.CENTER);
+        barPeringatan.add(kotak, BorderLayout.CENTER);
+    }
+
+    private JPanel bangunTabel() {
+        JPanel wadah = new JPanel(new BorderLayout(0, 10));
+        wadah.setOpaque(false);
+
+        JPanel alat = new JPanel(new BorderLayout(12, 0));
+        alat.setOpaque(false);
+
+        JPanel kiri = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+        kiri.setOpaque(false);
+        JLabel labelUrut = new JLabel("URUTKAN");
+        labelUrut.setFont(Gaya.labelKecil());
+        labelUrut.setForeground(Gaya.TINTA_MUDA);
+        labelUrut.setBorder(Gaya.jarak(10, 0, 0, 2));
+        kiri.add(labelUrut);
+        pilihanUrutan.tambah("Skor", Ikon.TARGET);
+        pilihanUrutan.tambah("Deadline", Ikon.JAM);
+        pilihanUrutan.tambah("Bobot", Ikon.LAPISAN);
+        pilihanUrutan.saatUbah(indeks -> segarkanTabel());
+        kiri.add(pilihanUrutan);
+
+        JPanel kanan = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         kanan.setOpaque(false);
-        kanan.add(Gaya.label("Urutkan:"));
-        kanan.add(pilihanStrategi);
+        kanan.add(tombolUndo);
+        kanan.add(tombolRedo);
+        kanan.add(tombolDetail);
+        kanan.add(tombolHapusTugas);
+        kanan.add(tombolTugas);
 
-        atas.add(kiri, BorderLayout.CENTER);
-        atas.add(kanan, BorderLayout.EAST);
-        panel.add(atas, BorderLayout.NORTH);
+        // Dua baris: penyaringan di atas, aksi di bawah supaya tidak berdesakan.
+        JPanel dua = new JPanel();
+        dua.setLayout(new javax.swing.BoxLayout(dua, javax.swing.BoxLayout.Y_AXIS));
+        dua.setOpaque(false);
+        JPanel barisAtas = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+        barisAtas.setOpaque(false);
+        barisAtas.add(kiri);
+        JPanel barisBawah = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+        barisBawah.setOpaque(false);
+        barisBawah.add(kanan);
+        dua.add(barisAtas);
+        dua.add(javax.swing.Box.createVerticalStrut(8));
+        dua.add(barisBawah);
+        alat.add(dua, BorderLayout.CENTER);
 
-        int[] lebarKolom = {230, 130, 95, 55, 120, 90};
-        tabelTugas.setAutoResizeMode(JTable.AUTO_RESIZE_SUBSEQUENT_COLUMNS);
-        for (int i = 0; i < lebarKolom.length; i++) {
-            tabelTugas.getColumnModel().getColumn(i).setPreferredWidth(lebarKolom[i]);
+        TabelGaya.pasang(tabel);
+        tabel.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        tabel.setDefaultRenderer(Object.class, new RendererTugas(modelTabel));
+        TableColumnModel kolom = tabel.getColumnModel();
+        int[] lebar = {230, 165, 100, 60, 140, 95};
+        int[] minimum = {190, 160, 95, 58, 135, 90};
+        for (int i = 0; i < lebar.length && i < kolom.getColumnCount(); i++) {
+            kolom.getColumn(i).setPreferredWidth(lebar[i]);
+            kolom.getColumn(i).setMinWidth(minimum[i]);
         }
-        tabelTugas.setFont(Gaya.teks());
-        tabelTugas.setRowHeight(28);
-        tabelTugas.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        tabelTugas.setGridColor(Gaya.GARIS);
-        tabelTugas.setShowVerticalLines(false);
-        tabelTugas.getTableHeader().setReorderingAllowed(false);
-        tabelTugas.setFillsViewportHeight(true);
-        tabelTugas.setDefaultRenderer(Object.class, new RendererTugas());
-        panel.add(Gaya.gulungan(tabelTugas), BorderLayout.CENTER);
 
-        JPanel bawah = new JPanel(new BorderLayout());
-        bawah.setOpaque(false);
+        JScrollPane gulungan = Gulir.bungkus(tabel);
+        gulungan.setBorder(null);
+        Kotak bingkai = new Kotak(new BorderLayout(), Gaya.PANEL, Gaya.BAYANG);
+        bingkai.add(gulungan, BorderLayout.CENTER);
 
-        JPanel kiriBawah = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
-        kiriBawah.setOpaque(false);
-        kiriBawah.add(tombolTambahTugas);
-        kiriBawah.add(tombolHapusTugas);
-        kiriBawah.add(tombolDetail);
-
-        JPanel kananBawah = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
-        kananBawah.setOpaque(false);
-        kananBawah.add(tombolUndo);
-        kananBawah.add(tombolRedo);
-
-        bawah.add(kiriBawah, BorderLayout.WEST);
-        bawah.add(kananBawah, BorderLayout.EAST);
-        panel.add(bawah, BorderLayout.SOUTH);
-        return panel;
+        wadah.add(alat, BorderLayout.NORTH);
+        wadah.add(bingkai, BorderLayout.CENTER);
+        return wadah;
     }
 
     private JPanel bangunBilahStatus() {
-        JPanel bilah = new JPanel(new BorderLayout());
-        bilah.setBackground(Gaya.PUTIH);
-        bilah.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(1, 0, 0, 0, Gaya.GARIS),
-                Gaya.jarak(7, 18, 7, 18)));
-        labelStatus.setFont(Gaya.teks());
+        JPanel bawah = new JPanel(new BorderLayout());
+        bawah.setOpaque(false);
+        bawah.setBorder(Gaya.jarak(10, 26, 0, 26));
+        labelStatus.setFont(Gaya.monoKecil());
         labelStatus.setForeground(Gaya.TINTA_MUDA);
-        bilah.add(labelStatus, BorderLayout.WEST);
-        return bilah;
+        bawah.add(labelStatus, BorderLayout.WEST);
+        return bawah;
     }
 
+    // ------------------------------------------------------------------- aksi
+
     private void pasangAksi() {
-        daftarRuangKerja.addListSelectionListener(e -> {
-            if (!e.getValueIsAdjusting()) {
-                segarkanTabel();
-                perbaruiTombol();
-            }
-        });
-        pilihanStrategi.addActionListener(e -> segarkanTabel());
-        tombolTambahTugas.addActionListener(e -> bukaFormTugas());
-        tombolHapusTugas.addActionListener(e -> hapusTugasTerpilih());
-        tombolDetail.addActionListener(e -> bukaDetailTerpilih());
-        tombolUndo.addActionListener(e -> lakukanUndo());
-        tombolRedo.addActionListener(e -> lakukanRedo());
-        tabelTugas.addMouseListener(new MouseAdapter() {
+        tombolUndo.addActionListener(e -> lakukan("undo"));
+        tombolRedo.addActionListener(e -> lakukan("redo"));
+        tombolDetail.addActionListener(e -> bukaDetail());
+        tombolHapusTugas.addActionListener(e -> hapusTugas());
+        tombolTugas.addActionListener(e -> bukaFormTugas());
+        tombolHapusRuang.addActionListener(e -> hapusRuangKerja());
+        tabel.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent kejadian) {
                 if (kejadian.getClickCount() == 2) {
-                    bukaDetailTerpilih();
+                    bukaDetail();
                 }
             }
         });
     }
 
-    public void segarkan() {
-        String kodeTerpilih = kodeTerpilih();
-        modelRuangKerja.clear();
-        for (RuangKerja ruangKerja : service.semuaRuangKerja()) {
-            modelRuangKerja.addElement(ruangKerja);
+    private void bukaFormRuangKerja() {
+        FormRuangKerja form = new FormRuangKerja(this, service);
+        form.setVisible(true);
+        if (form.isBerhasil()) {
+            kodeAktif = form.getKodeBaru();
+            segarkanSemua();
+            katakan("Ruang kerja " + kodeAktif + " dibuat.");
         }
-        pulihkanPilihan(kodeTerpilih);
+    }
+
+    private void bukaFormTugas() {
+        String kode = kodeTerpilih();
+        if (kode == null) {
+            return;
+        }
+        FormTugas form = new FormTugas(this, service, kode, kontak);
+        form.setVisible(true);
+        if (form.isBerhasil()) {
+            segarkanSemua();
+            katakan("Tugas baru ditambahkan ke " + kode + ".");
+        }
+    }
+
+    private void bukaDetail() {
+        Tugas tugas = tugasTerpilih();
+        if (tugas == null) {
+            return;
+        }
+        FormDetailTugas detail = new FormDetailTugas(this, service, kodeTerpilih(), tugas.getId());
+        detail.setVisible(true);
+        segarkanSemua();
+    }
+
+    private void hapusTugas() {
+        Tugas tugas = tugasTerpilih();
+        String kode = kodeTerpilih();
+        if (tugas == null || kode == null) {
+            return;
+        }
+        if (!tanya("Hapus tugas \"" + tugas.getJudul() + "\"?")) {
+            return;
+        }
+        try {
+            service.hapusTugas(kode, tugas.getId());
+            segarkanSemua();
+            katakan("Tugas dihapus. Undo bila salah pilih.");
+        } catch (TodoException kesalahan) {
+            tegur(kesalahan.getMessage());
+        }
+    }
+
+    private void hapusRuangKerja() {
+        String kode = kodeTerpilih();
+        if (kode == null || !tanya("Hapus ruang kerja " + kode + " beserta seluruh tugasnya?")) {
+            return;
+        }
+        try {
+            service.hapusRuangKerja(kode);
+            kodeAktif = null;
+            segarkanSemua();
+            katakan("Ruang kerja " + kode + " dihapus.");
+        } catch (TodoException kesalahan) {
+            tegur(kesalahan.getMessage());
+        }
+    }
+
+    private void lakukan(String perintah) {
+        try {
+            String pesan = "undo".equals(perintah) ? service.undo() : service.redo();
+            segarkanSemua();
+            katakan(pesan);
+        } catch (TodoException kesalahan) {
+            tegur(kesalahan.getMessage());
+        }
+    }
+
+    private boolean tanya(String pesan) {
+        return JOptionPane.showConfirmDialog(this, pesan, "Konfirmasi",
+                JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE) == JOptionPane.YES_OPTION;
+    }
+
+    private void tegur(String pesan) {
+        JOptionPane.showMessageDialog(this, pesan, "Tidak bisa dilanjutkan", JOptionPane.WARNING_MESSAGE);
+    }
+
+    private void katakan(String pesan) {
+        labelStatus.setText(pesan);
+    }
+
+    // ---------------------------------------------------------------- segarkan
+
+    /** Memilih strategi urutan ke-n; dipakai saat demo dan pengambilan gambar. */
+    public void urutkanDengan(int indeks) {
+        pilihanUrutan.pilih(indeks);
+        segarkanTabel();
+    }
+
+    /** Memilih satu baris tugas; dipakai saat demo dan pengambilan gambar. */
+    public void pilihBaris(int baris) {
+        if (baris >= 0 && baris < tabel.getRowCount()) {
+            tabel.setRowSelectionInterval(baris, baris);
+            perbaruiTombol();
+            tabel.repaint();
+        }
+    }
+
+    /** Memuat ulang seluruh tampilan dari service. */
+    public void segarkan() {
+        segarkanSemua();
+    }
+
+    /** Indeks baris tugas terpilih, -1 bila tidak ada. Dipakai saat pengambilan gambar. */
+    public int barisTerpilih() {
+        return tabel.getSelectedRow();
+    }
+
+    private void segarkanSemua() {
+        segarkanKartu();
+        segarkanKepala();
         segarkanTabel();
         segarkanPeringatan();
         perbaruiTombol();
-        labelRingkas.setText(service.hitungTugasAktifTotal() + " tugas aktif");
     }
 
-    private void pulihkanPilihan(String kodeTerpilih) {
-        if (kodeTerpilih == null) {
-            if (!modelRuangKerja.isEmpty()) {
-                daftarRuangKerja.setSelectedIndex(0);
+    private void segarkanKartu() {
+        kartu.clear();
+        wadahKartu.removeAll();
+        List<RuangKerja> daftar = service.semuaRuangKerja();
+        if (daftar.isEmpty()) {
+            kodeAktif = null;
+        } else if (kodeAktif == null || cariKode(daftar, kodeAktif) == null) {
+            kodeAktif = daftar.get(0).getKode();
+        }
+        for (RuangKerja ruangKerja : daftar) {
+            KartuRuangKerja satu = new KartuRuangKerja(ruangKerja, this::pilihRuang);
+            satu.setTerpilih(ruangKerja.getKode().equals(kodeAktif));
+            satu.setMaximumSize(new Dimension(Integer.MAX_VALUE, 102));
+            satu.setAlignmentX(LEFT_ALIGNMENT);
+            kartu.add(satu);
+            wadahKartu.add(satu);
+            wadahKartu.add(Box.createRigidArea(new Dimension(0, 10)));
+        }
+        wadahKartu.revalidate();
+        wadahKartu.repaint();
+    }
+
+    private RuangKerja cariKode(List<RuangKerja> daftar, String kode) {
+        for (RuangKerja ruangKerja : daftar) {
+            if (ruangKerja.getKode().equals(kode)) {
+                return ruangKerja;
             }
+        }
+        return null;
+    }
+
+    private void pilihRuang(RuangKerja ruangKerja) {
+        kodeAktif = ruangKerja.getKode();
+        for (KartuRuangKerja satu : kartu) {
+            satu.setTerpilih(satu.getRuangKerja().getKode().equals(kodeAktif));
+        }
+        segarkanKepala();
+        segarkanTabel();
+        perbaruiTombol();
+    }
+
+    private void segarkanKepala() {
+        CardLayout kartuLayout = (CardLayout) panelKanan.getLayout();
+        RuangKerja ruangKerja = ruangAktif();
+        if (ruangKerja == null) {
+            labelKosong.setText("Belum ada ruang kerja. Mulai dari tombol di kiri.");
+            kartuLayout.show(panelKanan, KARTU_KOSONG);
             return;
         }
-        for (int i = 0; i < modelRuangKerja.size(); i++) {
-            if (modelRuangKerja.get(i).getKode().equals(kodeTerpilih)) {
-                daftarRuangKerja.setSelectedIndex(i);
-                return;
-            }
-        }
-        if (!modelRuangKerja.isEmpty()) {
-            daftarRuangKerja.setSelectedIndex(0);
-        }
+        kartuLayout.show(panelKanan, KARTU_ISI);
+        labelJudul.setText(ruangKerja.getNama());
+        labelMeta.setText(ruangKerja.getKode() + "  /  " + ruangKerja.tampilkanInfo());
+        labelPersen.setText(Gaya.formatPersen(ruangKerja.hitungProgres()));
+        bilah.pasangNilai(ruangKerja.hitungProgres() / 100.0);
+        labelAktif.setText(String.valueOf(ruangKerja.hitungTugasAktif()));
     }
 
     private void segarkanTabel() {
-        RuangKerja ruangKerja = ruangKerjaTerpilih();
+        RuangKerja ruangKerja = ruangAktif();
         if (ruangKerja == null) {
-            modelTugas.pasangData(new ArrayList<>());
-            labelProgresRuangKerja.setText("Belum ada ruang kerja. Tambahkan dulu lewat tombol Tambah.");
+            modelTabel.pasangData(List.of());
             return;
         }
-        StrategiPrioritas strategi = (StrategiPrioritas) pilihanStrategi.getSelectedItem();
-        List<Tugas> daftar = strategi.urutkan(ruangKerja.getDaftarTugas());
-        modelTugas.pasangData(daftar);
-        String info = ruangKerja.tampilkanInfo() + " - progres "
-                + Gaya.formatPersen(ruangKerja.hitungProgres()) + " ("
-                + ruangKerja.hitungTugasAktif() + "/" + ruangKerja.getBatasTugasAktif() + " aktif)";
-        labelProgresRuangKerja.setText(potong(info, 58));
-        labelProgresRuangKerja.setToolTipText(info);
+        StrategiPrioritas strategi = daftarStrategi.get(Math.max(0, pilihanUrutan.getTerpilih()));
+        try {
+            modelTabel.pasangData(service.daftarTugas(ruangKerja.getKode(), strategi));
+        } catch (TodoException kesalahan) {
+            modelTabel.pasangData(List.of());
+            tegur(kesalahan.getMessage());
+        }
     }
 
     private void segarkanPeringatan() {
@@ -343,252 +537,61 @@ public final class MenuUtamaFrame extends JFrame {
         pesan.addAll(service.cekBeban());
         pesan.addAll(service.daftarPengingat());
         if (pesan.isEmpty()) {
-            labelPeringatan.setText("Tidak ada deadline menumpuk dan tidak ada tugas yang mendesak.");
-            labelPeringatan.setForeground(Gaya.HIJAU);
+            barPeringatan.setVisible(false);
             return;
         }
-        StringBuilder teks = new StringBuilder("<html>");
-        int tampil = Math.min(pesan.size(), 3);
-        for (int i = 0; i < tampil; i++) {
-            if (i > 0) {
-                teks.append("<br>");
-            }
-            teks.append("&bull; ").append(amanHtml(pesan.get(i)));
+        StringBuilder teks = new StringBuilder(pesan.get(0));
+        if (pesan.size() > 1) {
+            teks.append("   (+").append(pesan.size() - 1).append(" peringatan lain)");
         }
-        int sisa = pesan.size() - tampil;
-        if (sisa > 0) {
-            teks.append("<br>&bull; dan ").append(sisa).append(" peringatan lain.");
-        }
-        teks.append("</html>");
         labelPeringatan.setText(teks.toString());
-        labelPeringatan.setForeground(Gaya.MERAH);
-    }
-
-    private static String amanHtml(String teks) {
-        return teks.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
-    }
-
-    /** Memotong teks panjang supaya tidak menabrak batas kolom. */
-    private static String potong(String teks, int batas) {
-        if (teks.length() <= batas) {
-            return teks;
-        }
-        return teks.substring(0, batas - 1).trim() + "...";
+        barPeringatan.setVisible(true);
     }
 
     private void perbaruiTombol() {
-        boolean adaRuangKerja = ruangKerjaTerpilih() != null;
+        boolean adaRuang = ruangAktif() != null;
         boolean adaTugas = tugasTerpilih() != null;
-        tombolTambahTugas.setEnabled(adaRuangKerja);
-        tombolHapusTugas.setEnabled(adaTugas);
+        tombolTugas.setEnabled(adaRuang);
         tombolDetail.setEnabled(adaTugas);
-        tombolHapusRuangKerja.setEnabled(adaRuangKerja);
+        tombolHapusTugas.setEnabled(adaTugas);
+        tombolHapusRuang.setEnabled(adaRuang);
         tombolUndo.setEnabled(service.bisaUndo());
         tombolRedo.setEnabled(service.bisaRedo());
+        if (adaRuang) {
+            RuangKerja ruangKerja = ruangAktif();
+            katakan(ruangKerja.getKode() + " - " + ruangKerja.getDaftarTugas().size()
+                    + " tugas, " + hitungSelesai(ruangKerja) + " selesai.");
+        }
+        tombolUndo.repaint();
+        tombolRedo.repaint();
     }
 
-    private void bukaFormRuangKerja() {
-        FormRuangKerja form = new FormRuangKerja(this, service);
-        form.setVisible(true);
-        if (form.isBerhasil()) {
-            segarkan();
-            tukarStatus("Ruang kerja " + form.getKodeBaru() + " ditambahkan.");
+    private int hitungSelesai(RuangKerja ruangKerja) {
+        int jumlah = 0;
+        for (Tugas tugas : ruangKerja.getDaftarTugas()) {
+            if (tugas.getStatus() == StatusTugas.SELESAI) {
+                jumlah++;
+            }
         }
+        return jumlah;
     }
 
-    private void bukaFormTugas() {
-        RuangKerja ruangKerja = ruangKerjaTerpilih();
-        if (ruangKerja == null) {
-            return;
-        }
-        FormTugas form = new FormTugas(this, service, ruangKerja.getKode(), kontak);
-        form.setVisible(true);
-        if (form.isBerhasil()) {
-            segarkan();
-            tukarStatus("Tugas baru ditambahkan ke " + ruangKerja.getNama() + ".");
-        }
-    }
-
-    private void bukaDetailTerpilih() {
-        RuangKerja ruangKerja = ruangKerjaTerpilih();
-        Tugas tugas = tugasTerpilih();
-        if (ruangKerja == null || tugas == null) {
-            return;
-        }
-        FormDetailTugas detail = new FormDetailTugas(this, service, ruangKerja.getKode(), tugas.getId());
-        detail.setVisible(true);
-        segarkan();
-    }
-
-    private void hapusTugasTerpilih() {
-        RuangKerja ruangKerja = ruangKerjaTerpilih();
-        Tugas tugas = tugasTerpilih();
-        if (ruangKerja == null || tugas == null) {
-            return;
-        }
-        int jawab = JOptionPane.showConfirmDialog(this,
-                "Hapus tugas \"" + tugas.getJudul() + "\"? Tindakan ini bisa dibatalkan lewat Undo.",
-                "Konfirmasi hapus", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
-        if (jawab != JOptionPane.YES_OPTION) {
-            return;
-        }
-        try {
-            service.hapusTugas(ruangKerja.getKode(), tugas.getId());
-            segarkan();
-            tukarStatus("Tugas \"" + tugas.getJudul() + "\" dihapus. Tekan Undo untuk mengembalikan.");
-        } catch (TodoException kesalahan) {
-            tampilkanKesalahan(kesalahan);
-        }
-    }
-
-    private void hapusRuangKerjaTerpilih() {
-        RuangKerja ruangKerja = ruangKerjaTerpilih();
-        if (ruangKerja == null) {
-            return;
-        }
-        int jawab = JOptionPane.showConfirmDialog(this,
-                "Hapus ruang kerja \"" + ruangKerja.getNama() + "\" beserta seluruh tugasnya?",
-                "Konfirmasi hapus", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
-        if (jawab != JOptionPane.YES_OPTION) {
-            return;
-        }
-        try {
-            service.hapusRuangKerja(ruangKerja.getKode());
-            segarkan();
-            tukarStatus("Ruang kerja " + ruangKerja.getNama() + " dihapus.");
-        } catch (TodoException kesalahan) {
-            tampilkanKesalahan(kesalahan);
-        }
-    }
-
-    private void lakukanUndo() {
-        try {
-            String deskripsi = service.undo();
-            segarkan();
-            tukarStatus(deskripsi == null ? "Tidak ada aksi untuk dibatalkan." : "Undo: " + deskripsi + ".");
-        } catch (TodoException kesalahan) {
-            tampilkanKesalahan(kesalahan);
-        }
-    }
-
-    private void lakukanRedo() {
-        try {
-            String deskripsi = service.redo();
-            segarkan();
-            tukarStatus(deskripsi == null ? "Tidak ada aksi untuk diulang." : "Redo: " + deskripsi + ".");
-        } catch (TodoException kesalahan) {
-            tampilkanKesalahan(kesalahan);
-        }
-    }
-
-    private void tampilkanKesalahan(TodoException kesalahan) {
-        JOptionPane.showMessageDialog(this, kesalahan.getMessage(), "Tidak bisa diproses",
-                JOptionPane.WARNING_MESSAGE);
-    }
-
-    private void tukarStatus(String pesan) {
-        labelStatus.setText(pesan);
-    }
-
-    private RuangKerja ruangKerjaTerpilih() {
-        return daftarRuangKerja.getSelectedValue();
-    }
-
-    private Tugas tugasTerpilih() {
-        int baris = tabelTugas.getSelectedRow();
-        if (baris < 0) {
+    private RuangKerja ruangAktif() {
+        if (kodeAktif == null) {
             return null;
         }
-        int barisModel = tabelTugas.convertRowIndexToModel(baris);
-        return modelTugas.getTugas(barisModel);
+        return cariKode(service.semuaRuangKerja(), kodeAktif);
     }
 
     private String kodeTerpilih() {
-        RuangKerja ruangKerja = ruangKerjaTerpilih();
-        return ruangKerja == null ? null : ruangKerja.getKode();
+        return ruangAktif() == null ? null : kodeAktif;
     }
 
-    /** Satu baris ruang kerja: nama tebal, info kecil, dan progres. */
-    private static final class RendererRuangKerja extends DefaultListCellRenderer {
-
-        private static final long serialVersionUID = 1L;
-
-        @Override
-        public Component getListCellRendererComponent(JList<?> daftar, Object nilai, int indeks,
-                                                      boolean terpilih, boolean fokus) {
-            super.getListCellRendererComponent(daftar, nilai, indeks, terpilih, fokus);
-            RuangKerja ruangKerja = (RuangKerja) nilai;
-            String warna = terpilih ? "#FFFFFF" : "#111111";
-            String warnaKecil = terpilih ? "#E8E8E8" : "#5B5B5B";
-            setText("<html><div style='width:184px'><b style='color:" + warna + "'>"
-                    + amanHtml(potong(ruangKerja.getNama(), 24)) + "</b><br>"
-                    + "<span style='color:" + warnaKecil + ";font-size:10px'>"
-                    + amanHtml(ruangKerja.getKode()) + " &middot; "
-                    + Gaya.formatPersen(ruangKerja.hitungProgres()) + " &middot; "
-                    + ruangKerja.getDaftarTugas().size() + " tugas</span></div></html>");
-            setBackground(terpilih ? Gaya.TINTA : Gaya.PUTIH);
-            setForeground(terpilih ? Gaya.PUTIH : Gaya.TINTA);
-            setOpaque(true);
-            setBorder(Gaya.jarak(6, 8, 6, 8));
-            return this;
+    private Tugas tugasTerpilih() {
+        int baris = tabel.getSelectedRow();
+        if (baris < 0) {
+            return null;
         }
-    }
-
-    /** Menampilkan nama strategi pada combo box. */
-    private static final class RendererStrategi extends DefaultListCellRenderer {
-
-        private static final long serialVersionUID = 1L;
-
-        @Override
-        public Component getListCellRendererComponent(JList<?> daftar, Object nilai, int indeks,
-                                                      boolean terpilih, boolean fokus) {
-            super.getListCellRendererComponent(daftar, nilai, indeks, terpilih, fokus);
-            if (nilai instanceof StrategiPrioritas) {
-                setText(((StrategiPrioritas) nilai).getNama());
-            }
-            return this;
-        }
-    }
-
-    /** Memberi warna pada baris tugas yang terlambat dan kolom pengingat. */
-    private final class RendererTugas extends DefaultTableCellRenderer {
-
-        private static final long serialVersionUID = 1L;
-
-        @Override
-        public Component getTableCellRendererComponent(JTable tabel, Object nilai, boolean terpilih,
-                                                       boolean fokus, int baris, int kolom) {
-            Component komponen = super.getTableCellRendererComponent(tabel, nilai, terpilih, fokus, baris, kolom);
-            int barisModel = tabel.convertRowIndexToModel(baris);
-            Tugas tugas = modelTugas.getTugas(barisModel);
-            boolean terlambat = tugas != null && tugas.isTerlambat();
-            boolean selesai = tugas != null && tugas.getStatus() == StatusTugas.SELESAI;
-
-            if (!terpilih) {
-                if (terlambat) {
-                    komponen.setBackground(Gaya.MERAH_MUDA);
-                    komponen.setForeground(Gaya.MERAH);
-                } else if (selesai) {
-                    komponen.setBackground(Gaya.PUTIH);
-                    komponen.setForeground(Gaya.TINTA_MUDA);
-                } else {
-                    komponen.setBackground(Gaya.PUTIH);
-                    komponen.setForeground(Gaya.TINTA);
-                }
-            }
-            if (kolom == 5 && !terpilih) {
-                setFont(Gaya.teksTebal());
-                setForeground(terlambat ? Gaya.MERAH : Gaya.TINTA_MUDA);
-            } else {
-                setFont(Gaya.teks());
-            }
-            setBorder(Gaya.jarak(0, 8, 0, 8));
-            return komponen;
-        }
-    }
-
-    /** Dipakai layar lain untuk menampilkan batas tanggal yang dipakai form. */
-    public String petunjukFormatTanggal() {
-        return "Format tanggal " + Konstanta.POLA_TANGGAL;
+        return modelTabel.getTugas(tabel.convertRowIndexToModel(baris));
     }
 }

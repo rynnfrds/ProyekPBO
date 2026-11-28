@@ -49,6 +49,8 @@ public final class DataContoh {
         Tugas laporan = new TugasBiasa("TGS-001", "Laporan praktikum 12", hariIni.plusDays(2), 4, 3);
         laporan.tambahSubtask("Tulis bagian analisis", hariIni.plusDays(1));
         laporan.tambahSubtask("Rapikan screenshot", hariIni.plusDays(2));
+        // Satu bagian sudah dicentang supaya progres subtask langsung terlihat.
+        laporan.ubahStatusSubtask(0, true);
         pbo.tambahTugas(laporan);
 
         Tugas rutin = new TugasBerulang("TGS-002", "Laporan praktikum mingguan", hariIni.plusDays(5), 3, 2, 7);
@@ -64,11 +66,18 @@ public final class DataContoh {
         Tugas kuis = new TugasBiasa("TGS-004", "Kuis 2 (deadline lewat)", hariIni.minusDays(1), 3, 1);
         pbo.tambahTugas(kuis);
 
+        // Satu tugas diselesaikan lebih dulu supaya progres ruang kerja tidak nol saat demo.
+        Tugas diskusi = new TugasBiasa("TGS-011", "Diskusi kelompok pekan lalu", hariIni.minusDays(4), 2, 1);
+        diskusi.tandaiSelesai();
+        pbo.tambahTugas(diskusi);
+
         Tugas erd = new TugasBiasa("TGS-005", "ERD perpustakaan", hariIni.plusDays(3), 3, 2);
         erd.mulaiKerjakan();
         basdat.tambahTugas(erd);
 
-        basdat.tambahTugas(new TugasBiasa("TGS-006", "Latihan soal SQL", hariIni.plusDays(3), 2, 1));
+        Tugas latihanSql = new TugasBiasa("TGS-006", "Latihan soal SQL", hariIni.plusDays(3), 2, 1);
+        latihanSql.tandaiSelesai();
+        basdat.tambahTugas(latihanSql);
 
         Tugas proposal = new TugasBiasa("TGS-007", "Susun proposal sponsor", hariIni.plusDays(3), 4, 4);
         proposal.tambahSubtask("Daftar sponsor", hariIni.plusDays(2));

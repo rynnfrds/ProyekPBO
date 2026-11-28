@@ -52,7 +52,10 @@ public final class TangkapLayar {
             jendela[0] = new MenuUtamaFrame(service, kontak);
             jendela[0].setVisible(true);
         });
-        tunggu(1200);
+        tunggu(900);
+        // Baris kedua dipilih supaya tombol Detail/Hapus tampil aktif di lampiran laporan.
+        SwingUtilities.invokeAndWait(() -> jendela[0].pilihBaris(1));
+        tunggu(300);
         simpan(jendela[0], "01-menu-utama.png");
 
         final FormDetailTugas[] detail = new FormDetailTugas[1];
@@ -63,6 +66,16 @@ public final class TangkapLayar {
         tunggu(900);
         simpan(detail[0], "02-detail-tugas.png");
         SwingUtilities.invokeAndWait(() -> detail[0].dispose());
+
+        // Tugas biasa dengan dua subtask, satu sudah dicentang (F-05).
+        final FormDetailTugas[] detailSubtask = new FormDetailTugas[1];
+        SwingUtilities.invokeAndWait(() -> {
+            detailSubtask[0] = new FormDetailTugas(jendela[0], service, "PBO", "TGS-001");
+            tampilkanModeless(detailSubtask[0]);
+        });
+        tunggu(700);
+        simpan(detailSubtask[0], "06-detail-subtask.png");
+        SwingUtilities.invokeAndWait(() -> detailSubtask[0].dispose());
 
         final FormRuangKerja[] formRuang = new FormRuangKerja[1];
         SwingUtilities.invokeAndWait(() -> {
@@ -82,9 +95,13 @@ public final class TangkapLayar {
         simpan(formTugas[0], "04-form-tugas.png");
         SwingUtilities.invokeAndWait(() -> formTugas[0].dispose());
 
-        SwingUtilities.invokeAndWait(() -> jendela[0].segarkan());
+        // Gambar kelima memperlihatkan fitur ganti strategi urutan (F-11).
+        SwingUtilities.invokeAndWait(() -> {
+            jendela[0].segarkan();
+            jendela[0].urutkanDengan(1);
+        });
         tunggu(500);
-        simpan(jendela[0], "05-menu-utama-setelah-segarkan.png");
+        simpan(jendela[0], "05-menu-urut-deadline.png");
         SwingUtilities.invokeAndWait(() -> jendela[0].dispose());
         System.out.println("Selesai. Gambar tersimpan di " + FOLDER.getAbsolutePath());
         System.exit(0);
@@ -103,10 +120,21 @@ public final class TangkapLayar {
      */
     private static void simpan(Window jendela, String nama) {
         try {
-            BufferedImage gambar = new BufferedImage(Math.max(1, jendela.getWidth()),
-                    Math.max(1, jendela.getHeight()), BufferedImage.TYPE_INT_RGB);
+            SwingUtilities.invokeAndWait(() -> gambar(jendela, nama));
+        } catch (Exception kesalahan) {
+            System.out.println("Gagal menyimpan " + nama + ": " + kesalahan.getMessage());
+        }
+    }
+
+    private static void gambar(Window jendela, String nama) {
+        try {
+            // paint(), bukan printAll(): printAll mematikan penanda baris terpilih pada JTable.
+            java.awt.Component akar = jendela instanceof javax.swing.RootPaneContainer
+                    ? ((javax.swing.RootPaneContainer) jendela).getRootPane() : jendela;
+            BufferedImage gambar = new BufferedImage(Math.max(1, akar.getWidth()),
+                    Math.max(1, akar.getHeight()), BufferedImage.TYPE_INT_RGB);
             Graphics2D pena = gambar.createGraphics();
-            jendela.printAll(pena);
+            akar.paint(pena);
             pena.dispose();
             File tujuan = new File(FOLDER, nama);
             ImageIO.write(gambar, "png", tujuan);

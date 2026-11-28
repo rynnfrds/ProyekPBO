@@ -44,7 +44,8 @@ Ringkasan: 15 lulus, 0 gagal.
 
 ## Tangkap layar
 
-Skrip ini membuka setiap layar lalu menggambar isinya ke PNG di `dokumentasi/gambar`.
+Skrip ini membuka setiap layar lalu menggambar isinya ke PNG di `dokumentasi/gambar`,
+tanpa perlu jendela aplikasi tampil di depan layar.
 
 ```bash
 java -Dfile.encoding=UTF-8 -cp out uji.TangkapLayar
@@ -74,8 +75,13 @@ src/
     RuangKerjaTidakDitemukanException, TugasBelumLengkapException,
     InputTidakValidException (unchecked)
   gui/                      lapisan Swing, tanpa logika bisnis di handler
-    MenuUtamaFrame, FormRuangKerja, FormTugas, FormDetailTugas, Gaya
+    MenuUtamaFrame, FormRuangKerja, FormTugas, FormDetailTugas
+    Gaya, Ikon                       palet, tipografi, dan ikon yang digambar sendiri
+    Kotak, TombolKotak, Bilah         komponen dasar bergaya blok dengan bayangan
+    TabBlok, PilihanBlok, Centang     pemilih jenis dan tab
+    KartuRuangKerja, RendererTugas, TabelGaya, Gulir
     TabelTugasModel, TabelSubtaskModel, TabelAnggotaModel, TabelRiwayatModel
+    huruf/                    berkas font Archivo Black, Barlow, Space Mono
   uji/                      harness uji dan penangkap layar
 ```
 

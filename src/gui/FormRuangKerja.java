@@ -7,57 +7,50 @@ import model.Proyek;
 import model.RuangKerja;
 import service.TugasService;
 
-import javax.swing.BorderFactory;
-import javax.swing.ButtonGroup;
-import javax.swing.JButton;
 import javax.swing.JDialog;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import javax.swing.JRadioButton;
 import javax.swing.JTextField;
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.event.ActionEvent;
-import java.io.Serial;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 
 /**
- * Form buat ruang kerja baru. Handler hanya membaca isian, memanggil service,
- * lalu menampilkan pesan; pengecekan aturan tetap di class domain.
+ * Form pembuatan ruang kerja. Dua bentuk ruang kerja dipilih lewat tombol blok,
+ * lalu isian yang tidak relevan disembunyikan supaya form tetap pendek.
  */
 public final class FormRuangKerja extends JDialog {
 
-    @Serial
     private static final long serialVersionUID = 1L;
 
     private final transient TugasService service;
 
-    private final JTextField isiKode = Gaya.isian(220);
-    private final JTextField isiNama = Gaya.isian(220);
-    private final JTextField isiDosen = Gaya.isian(220);
-    private final JTextField isiDeskripsi = Gaya.isian(220);
-    private final JTextField isiTarget = Gaya.isian(220);
-    private final JTextField isiSks = Gaya.isian(220);
-    private final JRadioButton pilihProyek = new JRadioButton("Proyek", true);
-    private final JRadioButton pilihMataKuliah = new JRadioButton("Mata kuliah");
-    private final JLabel labelInfo = new JLabel(" ");
-    private final JLabel labelDosen = Gaya.label("Dosen");
-    private final JLabel labelDeskripsi = Gaya.label("Deskripsi");
-    private final JLabel labelTarget = Gaya.label("Target selesai");
-    private final JLabel labelSks = Gaya.label("SKS");
+    private final PilihanBlok pilihJenis = new PilihanBlok();
+    private final JTextField isiKode = Gaya.isian(260);
+    private final JTextField isiNama = Gaya.isian(260);
+    private final JTextField isiSks = Gaya.isian(260);
+    private final JTextField isiDosen = Gaya.isian(260);
+    private final JTextField isiDeskripsi = Gaya.isian(260);
+    private final JTextField isiTarget = Gaya.isian(260);
+    private final JPanel barisSks = Gaya.baris("SKS (1-6)", isiSks);
+    private final JPanel barisDosen = Gaya.baris("Dosen", isiDosen);
+    private final JPanel barisDeskripsi = Gaya.baris("Deskripsi", isiDeskripsi);
+    private final JPanel barisTarget = Gaya.baris("Target selesai", isiTarget);
+    private final JLabel labelPetunjuk = new JLabel();
 
-    private JPanel barisSks;
-    private JPanel barisDosen;
-    private JPanel barisDeskripsi;
-    private JPanel barisTarget;
+    // Pembungkus baris yang bisa disembunyikan beserta jaraknya.
+    private JPanel bungkusSks;
+    private JPanel bungkusDosen;
+    private JPanel bungkusDeskripsi;
+    private JPanel bungkusTarget;
 
-    private String kodeBaru;
     private boolean berhasil;
+    private String kodeBaru;
 
     public FormRuangKerja(JFrame induk, TugasService service) {
         super(induk, "Ruang kerja baru", true);
@@ -66,98 +59,76 @@ public final class FormRuangKerja extends JDialog {
         pasangAksi();
         perbaruiJenis();
         pack();
-        setSize(Math.max(540, getWidth()), getHeight());
+        setSize(Math.max(600, getWidth()), getHeight());
         setLocationRelativeTo(induk);
     }
 
     private JPanel bangunTampilan() {
         JPanel akar = new JPanel(new BorderLayout());
-        akar.setBackground(Gaya.PUTIH);
-        akar.add(bangunKepala(), BorderLayout.NORTH);
+        akar.setBackground(Gaya.KERTAS);
+        akar.setBorder(Gaya.jarak(18, 18, 18, 18));
+
+        Kotak kotak = new Kotak(new BorderLayout(0, 16), Gaya.PANEL, Gaya.BAYANG);
+        kotak.setBorder(Gaya.jarak(20, 22, 20, 22));
+
+        JPanel kepala = new JPanel(new BorderLayout(0, 4));
+        kepala.setOpaque(false);
+        JLabel judul = new JLabel("Ruang kerja baru");
+        judul.setFont(Gaya.judulSedang());
+        judul.setForeground(Gaya.TINTA);
+        labelPetunjuk.setFont(Gaya.monoKecil());
+        labelPetunjuk.setForeground(Gaya.TINTA_MUDA);
+        kepala.add(judul, BorderLayout.NORTH);
+        kepala.add(labelPetunjuk, BorderLayout.SOUTH);
 
         JPanel isi = new JPanel();
         isi.setLayout(new javax.swing.BoxLayout(isi, javax.swing.BoxLayout.Y_AXIS));
-        isi.setBackground(Gaya.PUTIH);
-        isi.setBorder(Gaya.jarak(16, 20, 8, 20));
+        isi.setOpaque(false);
 
-        ButtonGroup grup = new ButtonGroup();
-        grup.add(pilihProyek);
-        grup.add(pilihMataKuliah);
-        pilihProyek.setOpaque(false);
-        pilihMataKuliah.setOpaque(false);
-        pilihProyek.setFocusPainted(false);
-        pilihMataKuliah.setFocusPainted(false);
-        JPanel jenis = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 0));
-        jenis.setOpaque(false);
-        jenis.add(pilihProyek);
-        jenis.add(pilihMataKuliah);
+        pilihJenis.tambah("Proyek", Ikon.TARGET);
+        pilihJenis.tambah("Mata kuliah", Ikon.LAPISAN);
 
-        isi.add(Gaya.baris("Jenis", jenis));
-        isi.add(jarak());
-        isi.add(Gaya.baris("Kode", isiKode));
-        isi.add(jarak());
-        isi.add(Gaya.baris("Nama", isiNama));
-        isi.add(jarak());
-        barisSks = susunBaris(labelSks, isiSks);
-        isi.add(barisSks);
-        isi.add(jarak());
-        barisDosen = susunBaris(labelDosen, isiDosen);
-        isi.add(barisDosen);
-        isi.add(jarak());
-        barisDeskripsi = susunBaris(labelDeskripsi, isiDeskripsi);
-        isi.add(barisDeskripsi);
-        isi.add(jarak());
-        barisTarget = susunBaris(labelTarget, isiTarget);
-        isi.add(barisTarget);
+        bungkusSks = baris(barisSks);
+        bungkusDosen = baris(barisDosen);
+        bungkusDeskripsi = baris(barisDeskripsi);
+        bungkusTarget = baris(barisTarget);
 
-        labelInfo.setFont(Gaya.teks());
-        labelInfo.setForeground(Gaya.TINTA_MUDA);
-        JPanel info = new JPanel(new BorderLayout());
-        info.setOpaque(false);
-        info.setBorder(Gaya.jarak(10, 0, 0, 0));
-        info.add(labelInfo, BorderLayout.WEST);
-        isi.add(info);
+        isi.add(baris(Gaya.baris("Jenis", pilihJenis)));
+        isi.add(baris(Gaya.baris("Kode", isiKode)));
+        isi.add(baris(Gaya.baris("Nama", isiNama)));
+        isi.add(bungkusSks);
+        isi.add(bungkusDosen);
+        isi.add(bungkusDeskripsi);
+        isi.add(bungkusTarget);
 
-        akar.add(isi, BorderLayout.CENTER);
-        akar.add(bangunTombol(), BorderLayout.SOUTH);
+        kotak.add(kepala, BorderLayout.NORTH);
+        kotak.add(isi, BorderLayout.CENTER);
+        kotak.add(bangunTombol(), BorderLayout.SOUTH);
+        akar.add(kotak, BorderLayout.CENTER);
         return akar;
     }
 
-    private JPanel susunBaris(JLabel label, JTextField isian) {
-        JPanel baris = new JPanel(new BorderLayout(10, 0));
-        baris.setOpaque(false);
-        label.setPreferredSize(new Dimension(140, 26));
-        baris.add(label, BorderLayout.WEST);
-        baris.add(isian, BorderLayout.CENTER);
-        return baris;
-    }
-
-    private JPanel jarak() {
-        JPanel jarak = new JPanel();
-        jarak.setOpaque(false);
-        jarak.setPreferredSize(new Dimension(10, 8));
-        return jarak;
-    }
-
-    private JPanel bangunKepala() {
-        JPanel kepala = new JPanel(new BorderLayout());
-        kepala.setBackground(Gaya.KERTAS);
-        kepala.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(0, 0, 1, 0, Gaya.GARIS),
-                Gaya.jarak(14, 20, 14, 20)));
-        JLabel judul = new JLabel("Ruang kerja baru");
-        judul.setFont(Gaya.huruf(java.awt.Font.BOLD, 18));
-        judul.setForeground(Gaya.TINTA);
-        kepala.add(judul, BorderLayout.WEST);
-        return kepala;
+    /**
+     * Membungkus satu baris isian beserta jarak bawahnya supaya menyembunyikan
+     * baris juga menghilangkan jaraknya, bukan menyisakan lubang.
+     */
+    private JPanel baris(JPanel isian) {
+        JPanel bungkus = new JPanel(new BorderLayout());
+        bungkus.setOpaque(false);
+        bungkus.add(isian, BorderLayout.CENTER);
+        JPanel sela = new JPanel();
+        sela.setOpaque(false);
+        sela.setPreferredSize(new Dimension(10, 12));
+        bungkus.add(sela, BorderLayout.SOUTH);
+        bungkus.setAlignmentX(LEFT_ALIGNMENT);
+        return bungkus;
     }
 
     private JPanel bangunTombol() {
-        JPanel panel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 12));
-        panel.setBackground(Gaya.PUTIH);
-        panel.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, Gaya.GARIS));
-        JButton batal = Gaya.tombol("Batal");
-        JButton simpan = Gaya.tombolUtama("Simpan");
+        JPanel panel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+        panel.setOpaque(false);
+        javax.swing.JButton batal = Gaya.tombol("Batal", Ikon.SILANG);
+        javax.swing.JButton simpan = Gaya.tombolUtama("Simpan", Ikon.CENTANG);
         batal.addActionListener(e -> dispose());
         simpan.addActionListener(this::simpan);
         panel.add(batal);
@@ -166,30 +137,31 @@ public final class FormRuangKerja extends JDialog {
     }
 
     private void pasangAksi() {
-        pilihProyek.addActionListener(e -> perbaruiJenis());
-        pilihMataKuliah.addActionListener(e -> perbaruiJenis());
+        pilihJenis.saatUbah(indeks -> perbaruiJenis());
         isiKode.setToolTipText("Kode unik, contoh PBO atau PROJ1");
         isiTarget.setToolTipText("Format " + Konstanta.POLA_TANGGAL);
         isiTarget.setText(Konstanta.FORMAT_TANGGAL.format(LocalDate.now().plusDays(30)));
-        labelInfo.setText("Tanggal memakai format " + Konstanta.POLA_TANGGAL + ".");
     }
 
     private void perbaruiJenis() {
-        boolean proyek = pilihProyek.isSelected();
-        barisSks.setVisible(!proyek);
-        barisDosen.setVisible(!proyek);
-        barisDeskripsi.setVisible(proyek);
-        barisTarget.setVisible(proyek);
-        revalidate();
-        repaint();
+        boolean proyek = pilihJenis.getTerpilih() == 0;
+        bungkusSks.setVisible(!proyek);
+        bungkusDosen.setVisible(!proyek);
+        bungkusDeskripsi.setVisible(proyek);
+        bungkusTarget.setVisible(proyek);
+        labelPetunjuk.setText(proyek
+                ? "Proyek dibatasi 10 tugas aktif."
+                : "Mata kuliah dibatasi SKS x 2 tugas aktif.");
+        pack();
+        setSize(Math.max(600, getWidth()), getHeight());
     }
 
     private void simpan(ActionEvent kejadian) {
         try {
             RuangKerja ruangKerja;
-            if (pilihProyek.isSelected()) {
+            if (pilihJenis.getTerpilih() == 0) {
                 ruangKerja = new Proyek(isiKode.getText(), isiNama.getText(), isiDeskripsi.getText(),
-                        bacaTanggal(isiTarget.getText()));
+                        LocalDate.parse(isiTarget.getText().trim(), Konstanta.FORMAT_TANGGAL));
             } else {
                 ruangKerja = new MataKuliah(isiKode.getText(), isiNama.getText(),
                         bacaAngka(isiSks.getText(), "SKS"), isiDosen.getText());
@@ -204,10 +176,6 @@ public final class FormRuangKerja extends JDialog {
         } catch (InputTidakValidException kesalahan) {
             peringatan(kesalahan.getMessage());
         }
-    }
-
-    private LocalDate bacaTanggal(String teks) {
-        return LocalDate.parse(teks.trim(), Konstanta.FORMAT_TANGGAL);
     }
 
     private int bacaAngka(String teks, String nama) {
