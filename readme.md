@@ -51,6 +51,17 @@ tanpa perlu jendela aplikasi tampil di depan layar.
 java -Dfile.encoding=UTF-8 -cp out uji.TangkapLayar
 ```
 
+Hasilnya enam berkas di `dokumentasi/gambar`:
+
+| Berkas | Isi |
+| --- | --- |
+| `01-menu-utama.png` | menu utama: rel ruang kerja, peringatan beban, tabel tugas |
+| `02-detail-tugas.png` | detail tugas kelompok beserta tab anggota |
+| `03-form-ruang-kerja.png` | form ruang kerja baru |
+| `04-form-tugas.png` | form tugas baru |
+| `05-menu-urut-deadline.png` | menu utama setelah urutan diganti ke deadline |
+| `06-detail-subtask.png` | detail tugas biasa dengan subtask dan centang |
+
 ## Isi program
 
 ```
@@ -102,5 +113,9 @@ src/
 
 ## Catatan
 
+- Yang dikerjakan adalah fitur wajib F-01 sampai F-15. Fitur opsional F-16 (simpan/muat
+  berkas), F-17 (ekspor laporan), dan F-18 (dashboard) belum dikerjakan.
 - Semua data disimpan di memori; aplikasi selalu mulai dari data contoh.
 - Tanggal selalu ditulis `dd-MM-yyyy`.
+- Tampilan memakai font Archivo Black, Barlow, dan Space Mono yang ikut di `src/gui/huruf`,
+  jadi bentuknya sama di komputer lain tanpa perlu memasang font.
