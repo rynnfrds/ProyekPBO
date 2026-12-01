@@ -17,6 +17,7 @@ import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 import java.awt.Graphics2D;
 import java.awt.Window;
+import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.util.List;
@@ -131,9 +132,14 @@ public final class TangkapLayar {
             // paint(), bukan printAll(): printAll mematikan penanda baris terpilih pada JTable.
             java.awt.Component akar = jendela instanceof javax.swing.RootPaneContainer
                     ? ((javax.swing.RootPaneContainer) jendela).getRootPane() : jendela;
-            BufferedImage gambar = new BufferedImage(Math.max(1, akar.getWidth()),
-                    Math.max(1, akar.getHeight()), BufferedImage.TYPE_INT_RGB);
+            // Gambar memakai skala layar (misalnya 150%) supaya lebar teks sama dengan saat layout dihitung.
+            AffineTransform skala = jendela.getGraphicsConfiguration().getDefaultTransform();
+            BufferedImage gambar = new BufferedImage(
+                    Math.max(1, (int) Math.ceil(akar.getWidth() * skala.getScaleX())),
+                    Math.max(1, (int) Math.ceil(akar.getHeight() * skala.getScaleY())),
+                    BufferedImage.TYPE_INT_RGB);
             Graphics2D pena = gambar.createGraphics();
+            pena.scale(skala.getScaleX(), skala.getScaleY());
             akar.paint(pena);
             pena.dispose();
             File tujuan = new File(FOLDER, nama);
