@@ -79,17 +79,21 @@ public abstract class RuangKerja implements Pengingat {
         return jumlah;
     }
 
+    public int hitungTugasSelesai() {
+        int jumlah = 0;
+        for (Tugas tugas : daftarTugas) {
+            if (tugas.getStatus() == StatusTugas.SELESAI) {
+                jumlah++;
+            }
+        }
+        return jumlah;
+    }
+
     public double hitungProgres() {
         if (daftarTugas.isEmpty()) {
             return 0.0;
         }
-        int selesai = 0;
-        for (Tugas tugas : daftarTugas) {
-            if (tugas.getStatus() == StatusTugas.SELESAI) {
-                selesai++;
-            }
-        }
-        return selesai * 100.0 / daftarTugas.size();
+        return hitungTugasSelesai() * 100.0 / daftarTugas.size();
     }
 
     public abstract int getBatasTugasAktif();

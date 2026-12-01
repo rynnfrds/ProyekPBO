@@ -86,6 +86,7 @@ public final class FormDetailTugas extends JDialog {
         pack();
         setSize(Math.max(760, getWidth()), Math.min(getHeight() + 20, 680));
         setLocationRelativeTo(induk);
+        Gaya.muatkanKeLayar(this);
     }
 
     // ---------------------------------------------------------------- tampilan
@@ -259,20 +260,20 @@ public final class FormDetailTugas extends JDialog {
     }
 
     private void tambahSubtask() {
-        LocalDate deadline = null;
+        String judul = isiSubtask.getText();
         String teksDeadline = isiDeadlineSubtask.getText().trim();
-        if (!teksDeadline.isEmpty()) {
-            try {
-                deadline = LocalDate.parse(teksDeadline, Konstanta.FORMAT_TANGGAL);
-            } catch (DateTimeParseException kesalahan) {
-                tegur("Deadline subtask harus berformat " + Konstanta.POLA_TANGGAL + ".");
-                return;
-            }
-        } else {
-            deadline = currentTugas() == null ? LocalDate.now() : currentTugas().getDeadline();
+        if (teksDeadline.isEmpty()) {
+            jalankanAksi(() -> service.tambahSubtask(kodeRuangKerja, idTugas, judul), "Subtask ditambahkan.");
+            return;
         }
-        final LocalDate dipakai = deadline;
-        jalankanAksi(() -> service.tambahSubtask(kodeRuangKerja, idTugas, isiSubtask.getText(), dipakai),
+        LocalDate deadline;
+        try {
+            deadline = LocalDate.parse(teksDeadline, Konstanta.FORMAT_TANGGAL);
+        } catch (DateTimeParseException kesalahan) {
+            tegur("Deadline subtask harus berformat " + Konstanta.POLA_TANGGAL + ".");
+            return;
+        }
+        jalankanAksi(() -> service.tambahSubtask(kodeRuangKerja, idTugas, judul, deadline),
                 "Subtask ditambahkan.");
     }
 
@@ -314,7 +315,7 @@ public final class FormDetailTugas extends JDialog {
         labelJudul.setText(tugas.getJudul());
         labelJenis.setText(tugas.getId() + "  /  " + tugas.getJenis() + "  /  " + kodeRuangKerja);
         labelDeadline.setText(Konstanta.FORMAT_TANGGAL.format(tugas.getDeadline()));
-        labelBobot.setText(tugas.getBobot() + " / 5");
+        labelBobot.setText(tugas.getBobot() + " / " + Konstanta.BOBOT_MAKS);
         labelEstimasi.setText(Gaya.formatJam(tugas.getEstimasiJam()));
         labelStatus.setText(tugas.getStatus().getLabel());
         labelSkor.setText(String.format(java.util.Locale.ROOT, "%.2f", tugas.hitungPrioritas()));

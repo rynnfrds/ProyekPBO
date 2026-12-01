@@ -1,9 +1,9 @@
 package gui;
 
+import exception.InputTidakValidException;
 import exception.TodoException;
 import model.Pengguna;
 import model.RuangKerja;
-import model.StatusTugas;
 import model.Tugas;
 import service.TugasService;
 import strategi.StrategiPrioritas;
@@ -28,6 +28,7 @@ import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
+import java.awt.Rectangle;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.ArrayList;
@@ -44,6 +45,12 @@ public final class MenuUtamaFrame extends JFrame {
 
     private static final String KARTU_KOSONG = "kosong";
     private static final String KARTU_ISI = "isi";
+
+    private static final int LEBAR_AWAL = 1240;
+    private static final int TINGGI_AWAL = 800;
+    // Minimum harus muat di area logis 1280x720 dikurangi taskbar (layar 1080p berskala 150%).
+    private static final int LEBAR_MINIMUM = 1140;
+    private static final int TINGGI_MINIMUM = 640;
 
     private final transient TugasService service;
     private final transient List<Pengguna> kontak;
@@ -79,12 +86,13 @@ public final class MenuUtamaFrame extends JFrame {
         this.service = service;
         this.kontak = new ArrayList<>(kontak);
         setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
-        setMinimumSize(new Dimension(1140, 700));
-        setSize(1240, 800);
+        setMinimumSize(new Dimension(LEBAR_MINIMUM, TINGGI_MINIMUM));
+        Rectangle area = Gaya.areaLayar();
+        setSize(Math.min(LEBAR_AWAL, area.width), Math.min(TINGGI_AWAL, area.height));
         setContentPane(bangunTampilan());
         pasangAksi();
         segarkanSemua();
-        setLocationRelativeTo(null);
+        setLocation(area.x + (area.width - getWidth()) / 2, area.y + (area.height - getHeight()) / 2);
     }
 
     // ---------------------------------------------------------------- tampilan
@@ -326,6 +334,12 @@ public final class MenuUtamaFrame extends JFrame {
         tombolHapusTugas.addActionListener(e -> hapusTugas());
         tombolTugas.addActionListener(e -> bukaFormTugas());
         tombolHapusRuang.addActionListener(e -> hapusRuangKerja());
+        // Tombol Detail dan Hapus bergantung pada baris terpilih, jadi status tombol diperbarui tiap pilihan berubah.
+        tabel.getSelectionModel().addListSelectionListener(kejadian -> {
+            if (!kejadian.getValueIsAdjusting()) {
+                perbaruiTombol();
+            }
+        });
         tabel.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent kejadian) {
@@ -407,7 +421,7 @@ public final class MenuUtamaFrame extends JFrame {
             String pesan = "undo".equals(perintah) ? service.undo() : service.redo();
             segarkanSemua();
             katakan(pesan);
-        } catch (TodoException kesalahan) {
+        } catch (TodoException | InputTidakValidException kesalahan) {
             tegur(kesalahan.getMessage());
         }
     }
@@ -560,20 +574,10 @@ public final class MenuUtamaFrame extends JFrame {
         if (adaRuang) {
             RuangKerja ruangKerja = ruangAktif();
             katakan(ruangKerja.getKode() + " - " + ruangKerja.getDaftarTugas().size()
-                    + " tugas, " + hitungSelesai(ruangKerja) + " selesai.");
+                    + " tugas, " + ruangKerja.hitungTugasSelesai() + " selesai.");
         }
         tombolUndo.repaint();
         tombolRedo.repaint();
-    }
-
-    private int hitungSelesai(RuangKerja ruangKerja) {
-        int jumlah = 0;
-        for (Tugas tugas : ruangKerja.getDaftarTugas()) {
-            if (tugas.getStatus() == StatusTugas.SELESAI) {
-                jumlah++;
-            }
-        }
-        return jumlah;
     }
 
     private RuangKerja ruangAktif() {

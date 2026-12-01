@@ -24,7 +24,8 @@ public final class RiwayatAksi {
         Aksi aksi = undoStack.pop();
         try {
             aksi.batalkan();
-        } catch (TodoException gagal) {
+        } catch (TodoException | RuntimeException gagal) {
+            // Aksi dikembalikan ke tumpukan supaya tidak hilang saat pembatalannya gagal.
             undoStack.push(aksi);
             throw gagal;
         }
@@ -39,7 +40,7 @@ public final class RiwayatAksi {
         Aksi aksi = redoStack.pop();
         try {
             aksi.jalankan();
-        } catch (TodoException gagal) {
+        } catch (TodoException | RuntimeException gagal) {
             redoStack.push(aksi);
             throw gagal;
         }

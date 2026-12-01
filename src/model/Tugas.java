@@ -41,7 +41,8 @@ public abstract class Tugas implements Pengingat {
             throw new InputTidakValidException(
                     "Bobot harus angka " + Konstanta.BOBOT_MIN + " sampai " + Konstanta.BOBOT_MAKS + ".");
         }
-        if (estimasiJam <= 0) {
+        // NaN dan Infinity lolos dari pembandingan <= 0, jadi ditolak terpisah.
+        if (!Double.isFinite(estimasiJam) || estimasiJam <= 0) {
             throw new InputTidakValidException("Estimasi jam harus lebih dari 0.");
         }
         this.id = id.trim().toUpperCase();
@@ -54,6 +55,7 @@ public abstract class Tugas implements Pengingat {
     }
 
     public void tambahSubtask(String judulSubtask, LocalDate deadlineSubtask) throws DeadlineTidakValidException {
+        tolakJikaSelesai("subtask");
         if (deadlineSubtask == null) {
             throw new InputTidakValidException("Deadline subtask wajib diisi.");
         }
@@ -66,10 +68,22 @@ public abstract class Tugas implements Pengingat {
         riwayat.add(new RiwayatStatus("Subtask \"" + judulSubtask.trim() + "\" ditambahkan"));
     }
 
+    /** Overload untuk subtask tanpa deadline sendiri: ikut deadline tugas induk. */
+    public void tambahSubtask(String judulSubtask) throws DeadlineTidakValidException {
+        tambahSubtask(judulSubtask, deadline);
+    }
+
+    /** Rencana kerja bawaan: persiapan sebelum deadline, lalu penyelesaian tepat di hari deadline. */
+    public void tambahSubtaskBawaan() throws DeadlineTidakValidException {
+        tambahSubtask("Persiapan", deadline.minusDays(Konstanta.JARAK_SUBTASK_PERSIAPAN));
+        tambahSubtask("Penyelesaian", deadline);
+    }
+
     public void ubahStatusSubtask(int nomor, boolean selesai) {
         if (nomor < 0 || nomor >= daftarSubtask.size()) {
             throw new InputTidakValidException("Subtask yang dipilih tidak ada.");
         }
+        tolakJikaSelesai("subtask");
         Subtask subtask = daftarSubtask.get(nomor);
         if (subtask.isSelesai() == selesai) {
             return;
@@ -102,6 +116,17 @@ public abstract class Tugas implements Pengingat {
         }
         status = StatusTugas.BELUM_DIKERJAKAN;
         riwayat.add(new RiwayatStatus("Status dikembalikan menjadi " + status.getLabel()));
+    }
+
+    /**
+     * Menjaga BR-07 dan BR-08: tugas selesai berarti syarat selesainya terpenuhi, jadi
+     * bagian yang menjadi syarat itu dikunci. Protected supaya TugasKelompok ikut memakainya.
+     */
+    protected final void tolakJikaSelesai(String yangDiubah) {
+        if (status == StatusTugas.SELESAI) {
+            throw new InputTidakValidException("Tugas ini sudah selesai. Batalkan status selesai dulu sebelum mengubah "
+                    + yangDiubah + ".");
+        }
     }
 
     /** Dipakai subclass untuk menolak penyelesaian sebelum ada data yang berubah. */
@@ -152,15 +177,20 @@ public abstract class Tugas implements Pengingat {
         if (status == StatusTugas.SELESAI) {
             return false;
         }
-        return isTerlambat() || getSisaHari() == 1;
+        // Sisa 0 berarti deadline hari ini, sisa 1 berarti besok.
+        return isTerlambat() || getSisaHari() <= 1;
     }
 
     @Override
     public String pesanPengingat() {
+        String tanggal = " (" + Konstanta.FORMAT_TANGGAL.format(deadline) + ")";
         if (isTerlambat()) {
-            return judul + " sudah melewati deadline (" + Konstanta.FORMAT_TANGGAL.format(deadline) + ")";
+            return judul + " sudah melewati deadline" + tanggal;
         }
-        return judul + " deadline besok (" + Konstanta.FORMAT_TANGGAL.format(deadline) + ")";
+        if (getSisaHari() == 0) {
+            return judul + " deadline hari ini" + tanggal;
+        }
+        return judul + " deadline besok" + tanggal;
     }
 
     public String getId() {

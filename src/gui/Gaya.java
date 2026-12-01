@@ -15,6 +15,8 @@ import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.FontFormatException;
 import java.awt.GraphicsEnvironment;
+import java.awt.Rectangle;
+import java.awt.Window;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
@@ -214,6 +216,21 @@ public final class Gaya {
 
     public static JScrollPane gulungan(JComponent isi) {
         return Gulir.bungkus(isi);
+    }
+
+    /** Area layar tanpa taskbar; di layar 1080p berskala 150% hanya sekitar 1280x672. */
+    public static Rectangle areaLayar() {
+        return GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
+    }
+
+    /** Memperkecil dan menggeser jendela seperlunya supaya seluruhnya berada di area layar. */
+    public static void muatkanKeLayar(Window jendela) {
+        Rectangle area = areaLayar();
+        int lebar = Math.min(jendela.getWidth(), area.width);
+        int tinggi = Math.min(jendela.getHeight(), area.height);
+        int x = Math.max(area.x, Math.min(jendela.getX(), area.x + area.width - lebar));
+        int y = Math.max(area.y, Math.min(jendela.getY(), area.y + area.height - tinggi));
+        jendela.setBounds(x, y, lebar, tinggi);
     }
 
     /** Warna teks yang tetap terbaca di atas warna latar tertentu. */

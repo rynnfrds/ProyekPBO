@@ -37,7 +37,8 @@ public final class FormRuangKerja extends JDialog {
     private final JTextField isiDosen = Gaya.isian(260);
     private final JTextField isiDeskripsi = Gaya.isian(260);
     private final JTextField isiTarget = Gaya.isian(260);
-    private final JPanel barisSks = Gaya.baris("SKS (1-6)", isiSks);
+    private final JPanel barisSks = Gaya.baris(
+            "SKS (" + Konstanta.SKS_MIN + "-" + Konstanta.SKS_MAKS + ")", isiSks);
     private final JPanel barisDosen = Gaya.baris("Dosen", isiDosen);
     private final JPanel barisDeskripsi = Gaya.baris("Deskripsi", isiDeskripsi);
     private final JPanel barisTarget = Gaya.baris("Target selesai", isiTarget);
@@ -61,6 +62,7 @@ public final class FormRuangKerja extends JDialog {
         pack();
         setSize(Math.max(600, getWidth()), getHeight());
         setLocationRelativeTo(induk);
+        Gaya.muatkanKeLayar(this);
     }
 
     private JPanel bangunTampilan() {
@@ -140,7 +142,7 @@ public final class FormRuangKerja extends JDialog {
         pilihJenis.saatUbah(indeks -> perbaruiJenis());
         isiKode.setToolTipText("Kode unik, contoh PBO atau PROJ1");
         isiTarget.setToolTipText("Format " + Konstanta.POLA_TANGGAL);
-        isiTarget.setText(Konstanta.FORMAT_TANGGAL.format(LocalDate.now().plusDays(30)));
+        isiTarget.setText(Konstanta.FORMAT_TANGGAL.format(LocalDate.now().plusDays(Konstanta.ISIAN_AWAL_TARGET_PROYEK_HARI)));
     }
 
     private void perbaruiJenis() {
@@ -150,10 +152,11 @@ public final class FormRuangKerja extends JDialog {
         bungkusDeskripsi.setVisible(proyek);
         bungkusTarget.setVisible(proyek);
         labelPetunjuk.setText(proyek
-                ? "Proyek dibatasi 10 tugas aktif."
-                : "Mata kuliah dibatasi SKS x 2 tugas aktif.");
+                ? "Proyek dibatasi " + Konstanta.BATAS_TUGAS_PROYEK + " tugas aktif."
+                : "Mata kuliah dibatasi SKS x " + Konstanta.TUGAS_PER_SKS + " tugas aktif.");
         pack();
         setSize(Math.max(600, getWidth()), getHeight());
+        Gaya.muatkanKeLayar(this);
     }
 
     private void simpan(ActionEvent kejadian) {

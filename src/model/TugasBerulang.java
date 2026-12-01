@@ -7,6 +7,9 @@ import java.time.LocalDate;
 /** Tugas rutin yang dibuat ulang dengan deadline baru setiap kali selesai. */
 public final class TugasBerulang extends Tugas {
 
+    /** Separuh tugas biasa: tugas rutin sudah terjadwal dan akan muncul lagi (BR-10). */
+    private static final double PENGALI_BOBOT = 5.0;
+
     private final int intervalHari;
 
     public TugasBerulang(String id, String judul, LocalDate deadline, int bobot, double estimasiJam,
@@ -21,7 +24,7 @@ public final class TugasBerulang extends Tugas {
 
     @Override
     public double hitungPrioritas() {
-        return getBobot() * 5.0 / getSisaHariEfektif();
+        return getBobot() * PENGALI_BOBOT / getSisaHariEfektif();
     }
 
     @Override

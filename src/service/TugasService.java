@@ -1,5 +1,7 @@
 package service;
 
+import aksi.AksiBatalkanSelesai;
+import aksi.AksiHapusRuangKerja;
 import aksi.AksiHapusTugas;
 import aksi.AksiSelesaikanTugas;
 import aksi.AksiTambahTugas;
@@ -39,9 +41,8 @@ public final class TugasService {
         repo.simpan(ruangKerja);
     }
 
-    public boolean hapusRuangKerja(String kode) throws RuangKerjaTidakDitemukanException {
-        RuangKerja ruangKerja = repo.cari(kode);
-        return repo.hapus(ruangKerja.getKode());
+    public void hapusRuangKerja(String kode) throws TodoException {
+        riwayat.eksekusi(new AksiHapusRuangKerja(repo, kode));
     }
 
     public void tambahTugas(String kodeRuangKerja, Tugas tugas) throws TodoException {
@@ -64,6 +65,12 @@ public final class TugasService {
         riwayat.eksekusi(new AksiSelesaikanTugas(ruangKerja, tugas, buatIdTugas()));
     }
 
+    /** Subtask tanpa deadline sendiri, deadline-nya ditentukan oleh Tugas. */
+    public void tambahSubtask(String kodeRuangKerja, String idTugas, String judul) throws TodoException {
+        Tugas tugas = ambilTugas(kodeRuangKerja, idTugas);
+        tugas.tambahSubtask(judul);
+    }
+
     public void tambahSubtask(String kodeRuangKerja, String idTugas, String judul, LocalDate deadline)
             throws TodoException {
         Tugas tugas = ambilTugas(kodeRuangKerja, idTugas);
@@ -83,7 +90,7 @@ public final class TugasService {
 
     public void batalkanSelesai(String kodeRuangKerja, String idTugas) throws TodoException {
         Tugas tugas = ambilTugas(kodeRuangKerja, idTugas);
-        tugas.batalkanSelesai();
+        riwayat.eksekusi(new AksiBatalkanSelesai(tugas));
     }
 
     public void tandaiBagianSelesai(String kodeRuangKerja, String idTugas, String idPengguna)

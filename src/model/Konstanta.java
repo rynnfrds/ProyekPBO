@@ -28,6 +28,16 @@ public final class Konstanta {
 
     public static final int MIN_ANGGOTA_KELOMPOK = 2;
 
+    /** Subtask bawaan "Persiapan" jatuh tempo sekian hari sebelum deadline tugas. */
+    public static final int JARAK_SUBTASK_PERSIAPAN = 1;
+
+    // Isian awal form: hanya saran yang bisa diubah pengguna, bukan aturan bisnis.
+    public static final int ISIAN_AWAL_BOBOT = 3;
+    public static final int ISIAN_AWAL_ESTIMASI_JAM = 2;
+    public static final int ISIAN_AWAL_INTERVAL_HARI = 7;
+    public static final int ISIAN_AWAL_DEADLINE_HARI = 7;
+    public static final int ISIAN_AWAL_TARGET_PROYEK_HARI = 30;
+
     /** Pola tanggal untuk pengguna. uuuu dipakai supaya parsing berlaku ketat. */
     public static final String POLA_TANGGAL = "dd-MM-uuuu";
 
