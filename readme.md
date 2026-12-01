@@ -10,7 +10,7 @@ Duelivra adalah aplikasi to-do list desktop berbasis Java Swing untuk mengatur t
 - Ada tiga jenis tugas. Tugas biasa selesai sekali. Tugas berulang otomatis dibuat lagi dengan deadline baru setelah diselesaikan. Tugas kelompok butuh minimal 2 anggota dan baru bisa selesai setelah bagian semua anggota dicentang.
 - Tugas bisa dipecah menjadi subtask. Deadline subtask tidak boleh melewati deadline tugasnya, dan tugas tidak bisa diselesaikan selama masih ada subtask yang belum selesai.
 - Status tugas berjalan dari belum dikerjakan, sedang dikerjakan, sampai selesai. Setiap perubahan tercatat di riwayat tugas.
-- Menambah, menghapus, dan menyelesaikan tugas bisa dibatalkan (undo) dan diulang (redo).
+- Menambah, menghapus, menyelesaikan, dan membatalkan selesai tugas, serta menghapus ruang kerja, bisa dibatalkan (undo) dan diulang (redo).
 - Daftar tugas bisa diurutkan berdasarkan deadline terdekat, bobot tertinggi, atau skor prioritas. Pada urutan skor prioritas, tugas yang terlambat selalu di atas.
 - Bilah peringatan muncul kalau ada tanggal dengan lebih dari 3 deadline, atau ada tugas yang terlambat, deadline hari ini, atau deadline besok.
 - Setiap ruang kerja menampilkan persentase tugas yang sudah selesai.
@@ -60,10 +60,10 @@ Setelah compile dengan salah satu perintah di atas, jalankan:
 java -cp out uji.UjiSkenario
 ```
 
-Uji ini menjalankan 16 skenario (T-01 sampai T-16) tanpa membuka GUI. Setiap skenario dicetak sebagai `[LULUS]` atau `[GAGAL]`, dan baris terakhir harus berbunyi:
+Uji ini menjalankan 18 skenario (T-01 sampai T-18) tanpa membuka GUI. Setiap skenario dicetak sebagai `[LULUS]` atau `[GAGAL]`, dan baris terakhir harus berbunyi:
 
 ```
-Ringkasan: 16 lulus, 0 gagal.
+Ringkasan: 18 lulus, 0 gagal.
 ```
 
 Kalau ada skenario yang gagal, program berhenti dengan exit code 1 dan mencetak daftar skenario yang gagal.
@@ -73,13 +73,13 @@ Kalau ada skenario yang gagal, program berhenti dengan exit code 1 dan mencetak 
 | Package | Isi |
 |---|---|
 | `model` | Class domain: `RuangKerja` (abstract) dengan turunan `Proyek` dan `MataKuliah`, `Tugas` (abstract) dengan turunan `TugasBiasa`, `TugasBerulang`, dan `TugasKelompok`, lalu `Subtask`, `RiwayatStatus`, `Pengguna`, enum `StatusTugas`, interface `Pengingat`, dan `Konstanta` |
-| `aksi` | Interface `Aksi`, tiga aksi yang bisa dibatalkan (tambah, hapus, selesaikan tugas), dan `RiwayatAksi` yang menyimpan tumpukan undo dan redo |
+| `aksi` | Interface `Aksi`, lima aksi yang bisa dibatalkan (tambah, hapus, selesaikan, dan batalkan selesai tugas, serta hapus ruang kerja), dan `RiwayatAksi` yang menyimpan tumpukan undo dan redo |
 | `strategi` | Interface `StrategiPrioritas` dengan tiga cara urut: `UrutDeadline`, `UrutBobot`, `UrutSkorPrioritas` |
 | `repository` | Interface `RuangKerjaRepository` dan implementasinya di memori, `MemoriRuangKerjaRepository` |
 | `service` | `TugasService` sebagai pintu GUI untuk mengubah data, `AnalisisBeban` untuk mendeteksi hari padat, dan `DataContoh` |
 | `exception` | `TodoException` (checked) dan turunannya untuk pelanggaran aturan bisnis, serta `InputTidakValidException` (unchecked) untuk isian yang salah |
 | `gui` | Empat layar Swing (menu utama, form ruang kerja, form tugas, detail tugas) beserta komponen tampilannya |
-| `uji` | `UjiSkenario` untuk skenario T-01 sampai T-16 dan `TangkapLayar` untuk mengambil gambar layar |
+| `uji` | `UjiSkenario` untuk skenario T-01 sampai T-18 dan `TangkapLayar` untuk mengambil gambar layar |
 
 Huruf yang dipakai (Archivo Black, Barlow, dan Space Mono) berlisensi SIL Open Font License. Teks lisensinya ada di `src/gui/huruf`.
 

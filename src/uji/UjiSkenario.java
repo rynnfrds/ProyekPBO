@@ -30,7 +30,8 @@ import java.util.List;
 
 /**
  * Harness uji manual untuk skenario T-01 sampai T-15 pada PRD, ditambah T-16
- * untuk pengingat deadline hari ini. Dijalankan
+ * (pengingat deadline hari ini), T-17 (undo hapus ruang kerja), dan T-18
+ * (undo batalkan selesai). Dijalankan
  * tanpa GUI: java -cp out uji.UjiSkenario
  */
 public final class UjiSkenario {
@@ -60,6 +61,8 @@ public final class UjiSkenario {
         ujiT14KodeDuplikat();
         ujiT15DataContoh();
         ujiT16PengingatHariIni();
+        ujiT17UndoHapusRuangKerja();
+        ujiT18UndoBatalkanSelesai();
 
         System.out.println();
         System.out.println("Ringkasan: " + lulus + " lulus, " + gagal + " gagal.");
@@ -419,6 +422,53 @@ public final class UjiSkenario {
             pesan = hariIni.pesanPengingat();
         }
         lapor("T-16", "Tugas dengan deadline hari ini ikut diingatkan", benar, pesan);
+    }
+
+    private static void ujiT17UndoHapusRuangKerja() {
+        TugasService service = serviceBaru();
+        MataKuliah mataKuliah = new MataKuliah("PBO", "PBO", 3, "Dosen");
+        service.buatRuangKerja(mataKuliah);
+        String pesan = "";
+        boolean benar = false;
+        try {
+            service.tambahTugas("PBO", new TugasBiasa("TGS-001", "Laporan", LocalDate.now().plusDays(3), 3, 1));
+            service.hapusRuangKerja("PBO");
+            boolean terhapus = service.semuaRuangKerja().isEmpty();
+            String undo = service.undo();
+            // Objek yang kembali harus sama persis, lengkap dengan tugasnya.
+            boolean kembali = service.cariRuangKerja("PBO") == mataKuliah
+                    && mataKuliah.cariTugas("TGS-001") != null;
+            service.redo();
+            boolean terhapusLagi = service.semuaRuangKerja().isEmpty();
+            benar = terhapus && kembali && terhapusLagi;
+            pesan = undo;
+        } catch (TodoException kesalahan) {
+            pesan = kesalahan.getMessage();
+        }
+        lapor("T-17", "Hapus ruang kerja lalu undo dan redo", benar, pesan);
+    }
+
+    private static void ujiT18UndoBatalkanSelesai() {
+        TugasService service = serviceBaru();
+        service.buatRuangKerja(new MataKuliah("PBO", "PBO", 3, "Dosen"));
+        String pesan = "";
+        boolean benar = false;
+        try {
+            service.tambahTugas("PBO", new TugasBiasa("TGS-001", "Laporan", LocalDate.now().plusDays(3), 3, 1));
+            service.selesaikanTugas("PBO", "TGS-001");
+            Tugas tugas = service.ambilTugas("PBO", "TGS-001");
+            service.batalkanSelesai("PBO", "TGS-001");
+            boolean dibatalkan = tugas.getStatus() == StatusTugas.BELUM_DIKERJAKAN;
+            String undo = service.undo();
+            boolean selesaiLagi = tugas.getStatus() == StatusTugas.SELESAI;
+            service.redo();
+            boolean dibatalkanLagi = tugas.getStatus() == StatusTugas.BELUM_DIKERJAKAN;
+            benar = dibatalkan && selesaiLagi && dibatalkanLagi;
+            pesan = undo;
+        } catch (TodoException kesalahan) {
+            pesan = kesalahan.getMessage();
+        }
+        lapor("T-18", "Batalkan selesai lalu undo dan redo", benar, pesan);
     }
 
     private static TugasService serviceBaru() {
