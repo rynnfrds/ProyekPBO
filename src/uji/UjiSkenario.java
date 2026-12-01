@@ -31,7 +31,8 @@ import java.util.List;
 /**
  * Harness uji manual untuk skenario T-01 sampai T-15 pada PRD, ditambah T-16
  * (pengingat deadline hari ini), T-17 (undo hapus ruang kerja), dan T-18
- * (undo batalkan selesai). Dijalankan
+ * (undo batalkan selesai), T-19 (undo ditolak karena kode sudah dipakai), dan
+ * T-20 (subtask terkunci saat tugas selesai). Dijalankan
  * tanpa GUI: java -cp out uji.UjiSkenario
  */
 public final class UjiSkenario {
@@ -63,6 +64,8 @@ public final class UjiSkenario {
         ujiT16PengingatHariIni();
         ujiT17UndoHapusRuangKerja();
         ujiT18UndoBatalkanSelesai();
+        ujiT19UndoKodeSudahDipakai();
+        ujiT20SubtaskTerkunciSaatSelesai();
 
         System.out.println();
         System.out.println("Ringkasan: " + lulus + " lulus, " + gagal + " gagal.");
@@ -139,9 +142,20 @@ public final class UjiSkenario {
         } catch (InputTidakValidException kesalahan) {
             estimasiDitolak = kesalahan.getMessage().contains("Estimasi");
         }
-        lapor("T-03", "Bobot 0, judul kosong, dan estimasi 0 ditolak",
-                bobotDitolak && judulDitolak && estimasiDitolak, "bobot=" + bobotDitolak
-                        + ", judul=" + judulDitolak + ", estimasi=" + estimasiDitolak);
+        int estimasiAnehDitolak = 0;
+        double[] estimasiAneh = {Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY};
+        for (double nilai : estimasiAneh) {
+            try {
+                new TugasBiasa("TGS-4", "Judul", LocalDate.now().plusDays(1), 3, nilai);
+            } catch (InputTidakValidException kesalahan) {
+                estimasiAnehDitolak++;
+            }
+        }
+        boolean anehDitolak = estimasiAnehDitolak == estimasiAneh.length;
+        lapor("T-03", "Bobot 0, judul kosong, estimasi 0, NaN, dan Infinity ditolak",
+                bobotDitolak && judulDitolak && estimasiDitolak && anehDitolak, "bobot=" + bobotDitolak
+                        + ", judul=" + judulDitolak + ", estimasi=" + estimasiDitolak
+                        + ", NaN/Infinity=" + anehDitolak);
     }
 
     private static void ujiT04DeadlineSubtask() {
@@ -469,6 +483,92 @@ public final class UjiSkenario {
             pesan = kesalahan.getMessage();
         }
         lapor("T-18", "Batalkan selesai lalu undo dan redo", benar, pesan);
+    }
+
+    private static void ujiT19UndoKodeSudahDipakai() {
+        RuangKerjaRepository repo = new MemoriRuangKerjaRepository();
+        TugasService service = new TugasService(repo, new RiwayatAksi(), new AnalisisBeban());
+        Proyek lama = new Proyek("PROJ1", "Kepanitiaan", "Divisi acara", LocalDate.now().plusDays(30));
+        service.buatRuangKerja(lama);
+        String pesan = "";
+        boolean benar = false;
+        try {
+            service.hapusRuangKerja("PROJ1");
+            Proyek baru = new Proyek("PROJ1", "Proyek baru", "Kode sama", LocalDate.now().plusDays(10));
+            service.buatRuangKerja(baru);
+            boolean ditolak = false;
+            try {
+                service.undo();
+            } catch (TodoException kesalahan) {
+                ditolak = kesalahan.getMessage().contains("sudah dipakai");
+                pesan = kesalahan.getMessage();
+            }
+            boolean baruTetapAda = service.cariRuangKerja("PROJ1") == baru;
+            boolean masihBisaUndo = service.bisaUndo();
+            // Kode dibebaskan langsung lewat repository supaya tidak menambah aksi baru di tumpukan.
+            repo.hapus("PROJ1");
+            service.undo();
+            boolean lamaKembali = service.cariRuangKerja("PROJ1") == lama;
+            benar = ditolak && baruTetapAda && masihBisaUndo && lamaKembali;
+        } catch (TodoException kesalahan) {
+            pesan = kesalahan.getMessage();
+        }
+        lapor("T-19", "Undo hapus ruang kerja ditolak saat kodenya sudah dipakai", benar, pesan);
+    }
+
+    private static void ujiT20SubtaskTerkunciSaatSelesai() {
+        Tugas tugas = new TugasBiasa("TGS-001", "Laporan", LocalDate.now().plusDays(3), 3, 1);
+        String pesan = "";
+        boolean benar = false;
+        try {
+            tugas.tambahSubtask("Tulis bab 1", LocalDate.now().plusDays(2));
+            tugas.ubahStatusSubtask(0, true);
+            tugas.tandaiSelesai();
+            boolean tambahDitolak = false;
+            try {
+                tugas.tambahSubtask("Subtask susulan", LocalDate.now().plusDays(2));
+            } catch (InputTidakValidException kesalahan) {
+                tambahDitolak = true;
+                pesan = kesalahan.getMessage();
+            }
+            boolean batalCentangDitolak = false;
+            try {
+                tugas.ubahStatusSubtask(0, false);
+            } catch (InputTidakValidException kesalahan) {
+                batalCentangDitolak = true;
+            }
+            boolean tetapKonsisten = tugas.isSelesai() && tugas.getDaftarSubtask().size() == 1
+                    && tugas.getDaftarSubtask().get(0).isSelesai();
+            tugas.batalkanSelesai();
+            tugas.tambahSubtask("Subtask susulan", LocalDate.now().plusDays(2));
+            boolean bisaSetelahDibatalkan = tugas.getDaftarSubtask().size() == 2;
+            // BR-08: bagian anggota tugas kelompok yang sudah selesai juga terkunci.
+            TugasKelompok kelompok = new TugasKelompok("TGS-002", "Makalah", LocalDate.now().plusDays(3), 3, 2);
+            kelompok.tambahAnggota(new Pengguna("P-01", "Saya"));
+            kelompok.tambahAnggota(new Pengguna("P-02", "Anggota A"));
+            kelompok.tandaiBagianSelesai("P-01");
+            kelompok.tandaiBagianSelesai("P-02");
+            kelompok.tandaiSelesai();
+            boolean bagianDitolak = false;
+            try {
+                kelompok.batalkanBagianSelesai("P-02");
+            } catch (InputTidakValidException kesalahan) {
+                bagianDitolak = kesalahan.getMessage().contains("bagian anggota");
+            }
+            boolean anggotaDitolak = false;
+            try {
+                kelompok.tambahAnggota(new Pengguna("P-03", "Anggota B"));
+            } catch (InputTidakValidException kesalahan) {
+                anggotaDitolak = kesalahan.getMessage().contains("anggota");
+            }
+            boolean kelompokKonsisten = kelompok.isSelesai() && kelompok.isBagianSelesai("P-02")
+                    && kelompok.getAnggota().size() == 2;
+            benar = tambahDitolak && batalCentangDitolak && tetapKonsisten && bisaSetelahDibatalkan
+                    && bagianDitolak && anggotaDitolak && kelompokKonsisten;
+        } catch (TodoException kesalahan) {
+            pesan = kesalahan.getMessage();
+        }
+        lapor("T-20", "Subtask, bagian anggota, dan anggota tugas selesai tidak bisa diubah", benar, pesan);
     }
 
     private static TugasService serviceBaru() {

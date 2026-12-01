@@ -41,7 +41,8 @@ public abstract class Tugas implements Pengingat {
             throw new InputTidakValidException(
                     "Bobot harus angka " + Konstanta.BOBOT_MIN + " sampai " + Konstanta.BOBOT_MAKS + ".");
         }
-        if (estimasiJam <= 0) {
+        // NaN dan Infinity lolos dari pembandingan <= 0, jadi ditolak terpisah.
+        if (!Double.isFinite(estimasiJam) || estimasiJam <= 0) {
             throw new InputTidakValidException("Estimasi jam harus lebih dari 0.");
         }
         this.id = id.trim().toUpperCase();
@@ -54,6 +55,7 @@ public abstract class Tugas implements Pengingat {
     }
 
     public void tambahSubtask(String judulSubtask, LocalDate deadlineSubtask) throws DeadlineTidakValidException {
+        tolakJikaSelesai("subtask");
         if (deadlineSubtask == null) {
             throw new InputTidakValidException("Deadline subtask wajib diisi.");
         }
@@ -81,6 +83,7 @@ public abstract class Tugas implements Pengingat {
         if (nomor < 0 || nomor >= daftarSubtask.size()) {
             throw new InputTidakValidException("Subtask yang dipilih tidak ada.");
         }
+        tolakJikaSelesai("subtask");
         Subtask subtask = daftarSubtask.get(nomor);
         if (subtask.isSelesai() == selesai) {
             return;
@@ -113,6 +116,17 @@ public abstract class Tugas implements Pengingat {
         }
         status = StatusTugas.BELUM_DIKERJAKAN;
         riwayat.add(new RiwayatStatus("Status dikembalikan menjadi " + status.getLabel()));
+    }
+
+    /**
+     * Menjaga BR-07 dan BR-08: tugas selesai berarti syarat selesainya terpenuhi, jadi
+     * bagian yang menjadi syarat itu dikunci. Protected supaya TugasKelompok ikut memakainya.
+     */
+    protected final void tolakJikaSelesai(String yangDiubah) {
+        if (status == StatusTugas.SELESAI) {
+            throw new InputTidakValidException("Tugas ini sudah selesai. Batalkan status selesai dulu sebelum mengubah "
+                    + yangDiubah + ".");
+        }
     }
 
     /** Dipakai subclass untuk menolak penyelesaian sebelum ada data yang berubah. */

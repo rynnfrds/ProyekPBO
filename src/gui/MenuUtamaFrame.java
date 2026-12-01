@@ -1,5 +1,6 @@
 package gui;
 
+import exception.InputTidakValidException;
 import exception.TodoException;
 import model.Pengguna;
 import model.RuangKerja;
@@ -420,7 +421,7 @@ public final class MenuUtamaFrame extends JFrame {
             String pesan = "undo".equals(perintah) ? service.undo() : service.redo();
             segarkanSemua();
             katakan(pesan);
-        } catch (TodoException kesalahan) {
+        } catch (TodoException | InputTidakValidException kesalahan) {
             tegur(kesalahan.getMessage());
         }
     }

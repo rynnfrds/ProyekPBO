@@ -26,6 +26,7 @@ public final class TugasKelompok extends Tugas {
     }
 
     public void tambahAnggota(Pengguna pengguna) {
+        tolakJikaSelesai("anggota");
         if (pengguna == null) {
             throw new InputTidakValidException("Anggota yang ditambahkan tidak boleh kosong.");
         }
@@ -46,6 +47,7 @@ public final class TugasKelompok extends Tugas {
     }
 
     public void batalkanBagianSelesai(String idPengguna) {
+        tolakJikaSelesai("bagian anggota");
         Pengguna pengguna = cariAnggota(idPengguna);
         if (pengguna == null) {
             throw new InputTidakValidException("Anggota dengan ID " + idPengguna + " tidak ada di tugas ini.");

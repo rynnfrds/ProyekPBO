@@ -27,10 +27,19 @@ public final class AksiHapusRuangKerja implements Aksi {
     }
 
     @Override
-    public void batalkan() {
-        if (ruangKerjaTerhapus != null) {
-            repo.simpan(ruangKerjaTerhapus);
+    public void batalkan() throws TodoException {
+        if (ruangKerjaTerhapus == null) {
+            return;
         }
+        // Kode bisa sudah dipakai ruang kerja baru sejak dihapus; tolak sebelum repository melempar error input.
+        String kodeTerhapus = ruangKerjaTerhapus.getKode();
+        for (RuangKerja ruangKerja : repo.semua()) {
+            if (ruangKerja.getKode().equals(kodeTerhapus)) {
+                throw new TodoException("Kode " + kodeTerhapus
+                        + " sudah dipakai ruang kerja lain, undo tidak bisa dilakukan.");
+            }
+        }
+        repo.simpan(ruangKerjaTerhapus);
     }
 
     @Override
