@@ -333,6 +333,12 @@ public final class MenuUtamaFrame extends JFrame {
         tombolHapusTugas.addActionListener(e -> hapusTugas());
         tombolTugas.addActionListener(e -> bukaFormTugas());
         tombolHapusRuang.addActionListener(e -> hapusRuangKerja());
+        // Tombol Detail dan Hapus bergantung pada baris terpilih, jadi status tombol diperbarui tiap pilihan berubah.
+        tabel.getSelectionModel().addListSelectionListener(kejadian -> {
+            if (!kejadian.getValueIsAdjusting()) {
+                perbaruiTombol();
+            }
+        });
         tabel.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent kejadian) {
