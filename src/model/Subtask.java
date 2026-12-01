@@ -34,11 +34,12 @@ public final class Subtask {
         return deadline;
     }
 
-    public void tandaiSelesai() {
+    // Package-private: status subtask hanya boleh diubah lewat Tugas supaya riwayatnya tercatat.
+    void tandaiSelesai() {
         selesai = true;
     }
 
-    public void batalkanSelesai() {
+    void batalkanSelesai() {
         selesai = false;
     }
 

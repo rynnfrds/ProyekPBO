@@ -66,6 +66,17 @@ public abstract class Tugas implements Pengingat {
         riwayat.add(new RiwayatStatus("Subtask \"" + judulSubtask.trim() + "\" ditambahkan"));
     }
 
+    /** Overload untuk subtask tanpa deadline sendiri: ikut deadline tugas induk. */
+    public void tambahSubtask(String judulSubtask) throws DeadlineTidakValidException {
+        tambahSubtask(judulSubtask, deadline);
+    }
+
+    /** Rencana kerja bawaan: persiapan sebelum deadline, lalu penyelesaian tepat di hari deadline. */
+    public void tambahSubtaskBawaan() throws DeadlineTidakValidException {
+        tambahSubtask("Persiapan", deadline.minusDays(Konstanta.JARAK_SUBTASK_PERSIAPAN));
+        tambahSubtask("Penyelesaian", deadline);
+    }
+
     public void ubahStatusSubtask(int nomor, boolean selesai) {
         if (nomor < 0 || nomor >= daftarSubtask.size()) {
             throw new InputTidakValidException("Subtask yang dipilih tidak ada.");
@@ -152,15 +163,20 @@ public abstract class Tugas implements Pengingat {
         if (status == StatusTugas.SELESAI) {
             return false;
         }
-        return isTerlambat() || getSisaHari() == 1;
+        // Sisa 0 berarti deadline hari ini, sisa 1 berarti besok.
+        return isTerlambat() || getSisaHari() <= 1;
     }
 
     @Override
     public String pesanPengingat() {
+        String tanggal = " (" + Konstanta.FORMAT_TANGGAL.format(deadline) + ")";
         if (isTerlambat()) {
-            return judul + " sudah melewati deadline (" + Konstanta.FORMAT_TANGGAL.format(deadline) + ")";
+            return judul + " sudah melewati deadline" + tanggal;
         }
-        return judul + " deadline besok (" + Konstanta.FORMAT_TANGGAL.format(deadline) + ")";
+        if (getSisaHari() == 0) {
+            return judul + " deadline hari ini" + tanggal;
+        }
+        return judul + " deadline besok" + tanggal;
     }
 
     public String getId() {

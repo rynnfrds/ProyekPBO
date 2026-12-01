@@ -103,7 +103,7 @@ public final class FormTugas extends JDialog {
         garis.setForeground(Gaya.TINTA_MUDA);
         bobotEstimasi.add(garis);
         bobotEstimasi.add(isiEstimasi);
-        JLabel satuan = new JLabel("bobot 1-5   jam");
+        JLabel satuan = new JLabel("bobot " + Konstanta.BOBOT_MIN + "-" + Konstanta.BOBOT_MAKS + "   jam");
         satuan.setFont(Gaya.monoKecil());
         satuan.setForeground(Gaya.TINTA_MUDA);
         bobotEstimasi.add(satuan);
@@ -161,14 +161,15 @@ public final class FormTugas extends JDialog {
     private void pasangAksi() {
         pilihJenis.saatUbah(indeks -> perbaruiJenis());
         isiDeadline.setToolTipText("Format " + Konstanta.POLA_TANGGAL);
-        isiDeadline.setText(Konstanta.FORMAT_TANGGAL.format(LocalDate.now().plusDays(7)));
-        isiBobot.setText("3");
-        isiEstimasi.setText("2");
-        isiInterval.setText("7");
+        isiDeadline.setText(Konstanta.FORMAT_TANGGAL.format(
+                LocalDate.now().plusDays(Konstanta.ISIAN_AWAL_DEADLINE_HARI)));
+        isiBobot.setText(String.valueOf(Konstanta.ISIAN_AWAL_BOBOT));
+        isiEstimasi.setText(String.valueOf(Konstanta.ISIAN_AWAL_ESTIMASI_JAM));
+        isiInterval.setText(String.valueOf(Konstanta.ISIAN_AWAL_INTERVAL_HARI));
         for (Pengguna pengguna : kontak) {
             daftarAnggota.tambah(pengguna);
         }
-        daftarAnggota.pilihAwal(2);
+        daftarAnggota.pilihAwal(Konstanta.MIN_ANGGOTA_KELOMPOK);
     }
 
     private void perbaruiJenis() {
@@ -178,7 +179,7 @@ public final class FormTugas extends JDialog {
         centangSubtask.setVisible(jenis == 0);
         labelPetunjuk.setText(switch (jenis) {
             case 1 -> "Tugas berulang dibuat lagi otomatis setelah diselesaikan.";
-            case 2 -> "Tugas kelompok butuh minimal dua anggota.";
+            case 2 -> "Tugas kelompok butuh minimal " + Konstanta.MIN_ANGGOTA_KELOMPOK + " anggota.";
             default -> "Tugas biasa bisa diberi subtask sebagai daftar periksa.";
         });
         pack();
@@ -225,8 +226,7 @@ public final class FormTugas extends JDialog {
         }
         Tugas biasa = new TugasBiasa(id, judul, deadline, bobot, estimasi);
         if (centangSubtask.isTerpilih()) {
-            biasa.tambahSubtask("Persiapan", deadline.minusDays(1));
-            biasa.tambahSubtask("Penyelesaian", deadline);
+            biasa.tambahSubtaskBawaan();
         }
         return biasa;
     }

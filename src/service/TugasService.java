@@ -64,6 +64,12 @@ public final class TugasService {
         riwayat.eksekusi(new AksiSelesaikanTugas(ruangKerja, tugas, buatIdTugas()));
     }
 
+    /** Subtask tanpa deadline sendiri, deadline-nya ditentukan oleh Tugas. */
+    public void tambahSubtask(String kodeRuangKerja, String idTugas, String judul) throws TodoException {
+        Tugas tugas = ambilTugas(kodeRuangKerja, idTugas);
+        tugas.tambahSubtask(judul);
+    }
+
     public void tambahSubtask(String kodeRuangKerja, String idTugas, String judul, LocalDate deadline)
             throws TodoException {
         Tugas tugas = ambilTugas(kodeRuangKerja, idTugas);

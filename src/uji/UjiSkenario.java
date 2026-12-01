@@ -29,7 +29,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Harness uji manual untuk skenario T-01 sampai T-15 pada PRD. Dijalankan
+ * Harness uji manual untuk skenario T-01 sampai T-15 pada PRD, ditambah T-16
+ * untuk pengingat deadline hari ini. Dijalankan
  * tanpa GUI: java -cp out uji.UjiSkenario
  */
 public final class UjiSkenario {
@@ -58,6 +59,7 @@ public final class UjiSkenario {
         ujiT13TugasTerlambat();
         ujiT14KodeDuplikat();
         ujiT15DataContoh();
+        ujiT16PengingatHariIni();
 
         System.out.println();
         System.out.println("Ringkasan: " + lulus + " lulus, " + gagal + " gagal.");
@@ -392,6 +394,31 @@ public final class UjiSkenario {
             pesan = semua.size() + " ruang kerja, " + totalTugas + " tugas contoh";
         }
         lapor("T-15", "Data contoh tampil dan progres bisa dihitung", lengkap, pesan);
+    }
+
+    private static void ujiT16PengingatHariIni() {
+        TugasService service = serviceBaru();
+        Proyek proyek = new Proyek("PROJ1", "Kepanitiaan", "Divisi acara", LocalDate.now().plusDays(30));
+        service.buatRuangKerja(proyek);
+        String pesan = "";
+        try {
+            service.tambahTugas("PROJ1", new TugasBiasa("TGS-001", "Kumpul hari ini", LocalDate.now(), 3, 1));
+            service.tambahTugas("PROJ1", new TugasBiasa("TGS-002", "Kumpul besok",
+                    LocalDate.now().plusDays(1), 3, 1));
+        } catch (TodoException kesalahan) {
+            pesan = kesalahan.getMessage();
+        }
+        Tugas hariIni = proyek.cariTugas("TGS-001");
+        Tugas besok = proyek.cariTugas("TGS-002");
+        boolean benar = hariIni != null && besok != null
+                && !hariIni.isTerlambat()
+                && hariIni.perluDiingatkan() && hariIni.pesanPengingat().contains("hari ini")
+                && besok.perluDiingatkan() && besok.pesanPengingat().contains("besok")
+                && service.daftarPengingat().size() == 2;
+        if (benar) {
+            pesan = hariIni.pesanPengingat();
+        }
+        lapor("T-16", "Tugas dengan deadline hari ini ikut diingatkan", benar, pesan);
     }
 
     private static TugasService serviceBaru() {

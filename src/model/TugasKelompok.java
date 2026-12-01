@@ -13,6 +13,11 @@ import java.util.Set;
 /** Tugas bersama yang baru boleh selesai kalau semua bagian anggota sudah beres. */
 public final class TugasKelompok extends Tugas {
 
+    /** Sama dengan tugas biasa (BR-10). */
+    private static final double PENGALI_BOBOT = 10.0;
+    /** Didahulukan karena anggota lain ikut bergantung pada tugas ini (BR-10). */
+    private static final double PENGALI_KELOMPOK = 1.5;
+
     private final List<Pengguna> anggota = new ArrayList<>();
     private final Set<String> anggotaSelesai = new LinkedHashSet<>();
 
@@ -72,7 +77,7 @@ public final class TugasKelompok extends Tugas {
 
     @Override
     public double hitungPrioritas() {
-        return getBobot() * 10.0 / getSisaHariEfektif() * 1.5;
+        return getBobot() * PENGALI_BOBOT / getSisaHariEfektif() * PENGALI_KELOMPOK;
     }
 
     @Override
@@ -97,7 +102,9 @@ public final class TugasKelompok extends Tugas {
     }
 
     public boolean isBagianSelesai(String idPengguna) {
-        return anggotaSelesai.contains(idPengguna);
+        // Lewat cariAnggota supaya ID dengan huruf kecil atau spasi tetap cocok.
+        Pengguna pengguna = cariAnggota(idPengguna);
+        return pengguna != null && anggotaSelesai.contains(pengguna.getId());
     }
 
     public int hitungBagianSelesai() {

@@ -3,7 +3,6 @@ package gui;
 import exception.TodoException;
 import model.Pengguna;
 import model.RuangKerja;
-import model.StatusTugas;
 import model.Tugas;
 import service.TugasService;
 import strategi.StrategiPrioritas;
@@ -560,20 +559,10 @@ public final class MenuUtamaFrame extends JFrame {
         if (adaRuang) {
             RuangKerja ruangKerja = ruangAktif();
             katakan(ruangKerja.getKode() + " - " + ruangKerja.getDaftarTugas().size()
-                    + " tugas, " + hitungSelesai(ruangKerja) + " selesai.");
+                    + " tugas, " + ruangKerja.hitungTugasSelesai() + " selesai.");
         }
         tombolUndo.repaint();
         tombolRedo.repaint();
-    }
-
-    private int hitungSelesai(RuangKerja ruangKerja) {
-        int jumlah = 0;
-        for (Tugas tugas : ruangKerja.getDaftarTugas()) {
-            if (tugas.getStatus() == StatusTugas.SELESAI) {
-                jumlah++;
-            }
-        }
-        return jumlah;
     }
 
     private RuangKerja ruangAktif() {
