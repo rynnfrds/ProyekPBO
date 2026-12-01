@@ -86,6 +86,7 @@ public final class FormDetailTugas extends JDialog {
         pack();
         setSize(Math.max(760, getWidth()), Math.min(getHeight() + 20, 680));
         setLocationRelativeTo(induk);
+        Gaya.muatkanKeLayar(this);
     }
 
     // ---------------------------------------------------------------- tampilan

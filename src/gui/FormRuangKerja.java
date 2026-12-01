@@ -62,6 +62,7 @@ public final class FormRuangKerja extends JDialog {
         pack();
         setSize(Math.max(600, getWidth()), getHeight());
         setLocationRelativeTo(induk);
+        Gaya.muatkanKeLayar(this);
     }
 
     private JPanel bangunTampilan() {
@@ -155,6 +156,7 @@ public final class FormRuangKerja extends JDialog {
                 : "Mata kuliah dibatasi SKS x " + Konstanta.TUGAS_PER_SKS + " tugas aktif.");
         pack();
         setSize(Math.max(600, getWidth()), getHeight());
+        Gaya.muatkanKeLayar(this);
     }
 
     private void simpan(ActionEvent kejadian) {

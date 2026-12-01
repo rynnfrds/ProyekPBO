@@ -27,6 +27,7 @@ import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
+import java.awt.Rectangle;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.ArrayList;
@@ -43,6 +44,12 @@ public final class MenuUtamaFrame extends JFrame {
 
     private static final String KARTU_KOSONG = "kosong";
     private static final String KARTU_ISI = "isi";
+
+    private static final int LEBAR_AWAL = 1240;
+    private static final int TINGGI_AWAL = 800;
+    // Minimum harus muat di area logis 1280x720 dikurangi taskbar (layar 1080p berskala 150%).
+    private static final int LEBAR_MINIMUM = 1140;
+    private static final int TINGGI_MINIMUM = 640;
 
     private final transient TugasService service;
     private final transient List<Pengguna> kontak;
@@ -78,12 +85,13 @@ public final class MenuUtamaFrame extends JFrame {
         this.service = service;
         this.kontak = new ArrayList<>(kontak);
         setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
-        setMinimumSize(new Dimension(1140, 700));
-        setSize(1240, 800);
+        setMinimumSize(new Dimension(LEBAR_MINIMUM, TINGGI_MINIMUM));
+        Rectangle area = Gaya.areaLayar();
+        setSize(Math.min(LEBAR_AWAL, area.width), Math.min(TINGGI_AWAL, area.height));
         setContentPane(bangunTampilan());
         pasangAksi();
         segarkanSemua();
-        setLocationRelativeTo(null);
+        setLocation(area.x + (area.width - getWidth()) / 2, area.y + (area.height - getHeight()) / 2);
     }
 
     // ---------------------------------------------------------------- tampilan

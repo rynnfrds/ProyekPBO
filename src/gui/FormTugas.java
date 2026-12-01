@@ -67,6 +67,7 @@ public final class FormTugas extends JDialog {
         pack();
         setSize(Math.max(640, getWidth()), Math.min(getHeight(), 660));
         setLocationRelativeTo(induk);
+        Gaya.muatkanKeLayar(this);
     }
 
     private JPanel bangunTampilan() {
@@ -184,6 +185,8 @@ public final class FormTugas extends JDialog {
         });
         pack();
         setSize(Math.max(640, getWidth()), Math.min(getHeight(), 660));
+        // Jenis Kelompok menambah daftar anggota, jadi dialog bisa memanjang melewati taskbar.
+        Gaya.muatkanKeLayar(this);
     }
 
     private void simpan(ActionEvent kejadian) {
