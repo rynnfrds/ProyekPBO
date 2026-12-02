@@ -41,4 +41,9 @@ public final class TugasBerulang extends Tugas {
     public int getIntervalHari() {
         return intervalHari;
     }
+
+    @Override
+    public String getKodeJenis() {
+        return Konstanta.KODE_TUGAS_BERULANG;
+    }
 }

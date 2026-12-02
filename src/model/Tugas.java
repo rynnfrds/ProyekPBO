@@ -172,6 +172,15 @@ public abstract class Tugas implements Pengingat {
 
     public abstract String getJenis();
 
+    /** Kode jenis yang tetap untuk penyimpanan; getJenis() berisi teks tampilan yang bisa berubah. */
+    public abstract String getKodeJenis();
+
+    /** Package-private: riwayat hanya boleh diganti dari dalam model, lewat PemulihTugas. */
+    void gantiRiwayat(List<RiwayatStatus> riwayatBaru) {
+        riwayat.clear();
+        riwayat.addAll(riwayatBaru);
+    }
+
     @Override
     public boolean perluDiingatkan() {
         if (status == StatusTugas.SELESAI) {

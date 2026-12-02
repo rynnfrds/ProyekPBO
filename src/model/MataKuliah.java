@@ -38,4 +38,9 @@ public final class MataKuliah extends RuangKerja {
     public String getDosen() {
         return dosen;
     }
+
+    @Override
+    public String getKodeJenis() {
+        return Konstanta.KODE_MATA_KULIAH;
+    }
 }

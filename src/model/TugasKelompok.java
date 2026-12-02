@@ -117,4 +117,8 @@ public final class TugasKelompok extends Tugas {
         catatRiwayat(keterangan);
     }
 
+    @Override
+    public String getKodeJenis() {
+        return Konstanta.KODE_TUGAS_KELOMPOK;
+    }
 }

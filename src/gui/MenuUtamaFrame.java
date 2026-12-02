@@ -1,26 +1,31 @@
 package gui;
 
+import exception.GagalMenyimpanException;
 import exception.InputTidakValidException;
 import exception.TodoException;
 import model.Pengguna;
 import model.RuangKerja;
 import model.Tugas;
+import repository.Penyimpan;
 import service.TugasService;
 import strategi.StrategiPrioritas;
 import strategi.UrutBobot;
 import strategi.UrutDeadline;
 import strategi.UrutSkorPrioritas;
 
+import javax.swing.AbstractAction;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
+import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
+import javax.swing.KeyStroke;
 import javax.swing.ListSelectionModel;
 import javax.swing.WindowConstants;
 import javax.swing.table.TableColumnModel;
@@ -29,8 +34,13 @@ import java.awt.CardLayout;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Rectangle;
+import java.awt.event.ActionEvent;
+import java.awt.event.InputEvent;
+import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -79,18 +89,31 @@ public final class MenuUtamaFrame extends JFrame {
     private final JButton tombolTugas = Gaya.tombolUtama("Tugas baru", Ikon.TAMBAH);
     private final JButton tombolHapusRuang = Gaya.tombol("Hapus", Ikon.HAPUS);
 
+    private final transient Penyimpan penyimpan;
+
     private String kodeAktif;
 
+    /** Tanpa penyimpanan permanen, misalnya saat uji atau pengambilan gambar. */
     public MenuUtamaFrame(TugasService service, List<Pengguna> kontak) {
+        this(service, kontak, null);
+    }
+
+    /** Penyimpan berupa interface, jadi jendela ini tidak tahu data disimpan ke mana (Dependency Inversion). */
+    public MenuUtamaFrame(TugasService service, List<Pengguna> kontak, Penyimpan penyimpan) {
         super("Duelivra - Tugas kuliah dan proyek");
         this.service = service;
         this.kontak = new ArrayList<>(kontak);
-        setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
+        this.penyimpan = penyimpan;
+        setDefaultCloseOperation(penyimpan == null
+                ? WindowConstants.EXIT_ON_CLOSE : WindowConstants.DO_NOTHING_ON_CLOSE);
         setMinimumSize(new Dimension(LEBAR_MINIMUM, TINGGI_MINIMUM));
         Rectangle area = Gaya.areaLayar();
         setSize(Math.min(LEBAR_AWAL, area.width), Math.min(TINGGI_AWAL, area.height));
         setContentPane(bangunTampilan());
         pasangAksi();
+        if (penyimpan != null) {
+            pasangPenyimpanan();
+        }
         segarkanSemua();
         setLocation(area.x + (area.width - getWidth()) / 2, area.y + (area.height - getHeight()) / 2);
     }
@@ -322,6 +345,12 @@ public final class MenuUtamaFrame extends JFrame {
         labelStatus.setFont(Gaya.monoKecil());
         labelStatus.setForeground(Gaya.TINTA_MUDA);
         bawah.add(labelStatus, BorderLayout.WEST);
+        if (penyimpan != null) {
+            JLabel petunjuk = new JLabel("Ctrl+S untuk menyimpan");
+            petunjuk.setFont(Gaya.monoKecil());
+            petunjuk.setForeground(Gaya.TINTA_MUDA);
+            bawah.add(petunjuk, BorderLayout.EAST);
+        }
         return bawah;
     }
 
@@ -414,6 +443,47 @@ public final class MenuUtamaFrame extends JFrame {
         } catch (TodoException kesalahan) {
             tegur(kesalahan.getMessage());
         }
+    }
+
+    private void pasangPenyimpanan() {
+        // WHEN_IN_FOCUSED_WINDOW: Ctrl+S tetap bekerja walau fokus sedang di tabel atau tombol.
+        getRootPane().getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW)
+                .put(KeyStroke.getKeyStroke(KeyEvent.VK_S, InputEvent.CTRL_DOWN_MASK), "simpan");
+        getRootPane().getActionMap().put("simpan", new AbstractAction() {
+            private static final long serialVersionUID = 1L;
+
+            @Override
+            public void actionPerformed(ActionEvent kejadian) {
+                simpanData();
+            }
+        });
+        addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent kejadian) {
+                tutupDenganSimpan();
+            }
+        });
+    }
+
+    private void simpanData() {
+        try {
+            penyimpan.simpanSemua();
+            katakan("Data tersimpan.");
+        } catch (GagalMenyimpanException kesalahan) {
+            tegur(kesalahan.getMessage());
+        }
+    }
+
+    private void tutupDenganSimpan() {
+        try {
+            penyimpan.simpanSemua();
+        } catch (GagalMenyimpanException kesalahan) {
+            if (!tanya(kesalahan.getMessage() + "\nTutup tanpa menyimpan?")) {
+                return;
+            }
+        }
+        dispose();
+        System.exit(0);
     }
 
     private void lakukan(String perintah) {

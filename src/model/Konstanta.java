@@ -38,6 +38,13 @@ public final class Konstanta {
     public static final int ISIAN_AWAL_DEADLINE_HARI = 7;
     public static final int ISIAN_AWAL_TARGET_PROYEK_HARI = 30;
 
+    // Kode jenis untuk berkas simpanan; berupa konstanta supaya bisa dipakai sebagai label case pada switch.
+    public static final String KODE_TUGAS_BIASA = "BIASA";
+    public static final String KODE_TUGAS_BERULANG = "BERULANG";
+    public static final String KODE_TUGAS_KELOMPOK = "KELOMPOK";
+    public static final String KODE_PROYEK = "PROYEK";
+    public static final String KODE_MATA_KULIAH = "MATKUL";
+
     /** Pola tanggal untuk pengguna. uuuu dipakai supaya parsing berlaku ketat. */
     public static final String POLA_TANGGAL = "dd-MM-uuuu";
 
