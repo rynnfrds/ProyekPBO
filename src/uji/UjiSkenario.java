@@ -40,7 +40,8 @@ import java.util.List;
  * Harness uji manual untuk skenario T-01 sampai T-15 pada PRD, ditambah T-16
  * (pengingat deadline hari ini), T-17 (undo hapus ruang kerja), T-18 (undo
  * batalkan selesai), T-19 (undo ditolak karena kode sudah dipakai), T-20 (tugas
- * selesai terkunci), T-21 (simpan lalu muat berkas), dan T-22 (berkas rusak).
+ * selesai terkunci), T-21 (simpan lalu muat berkas), T-22 (berkas rusak), dan
+ * T-23 (kasus tepi berkas: karakter khusus, BOM, anggota tak dikenal).
  * Dijalankan tanpa GUI: java -cp out uji.UjiSkenario
  */
 public final class UjiSkenario {
@@ -76,6 +77,7 @@ public final class UjiSkenario {
         ujiT20SubtaskTerkunciSaatSelesai();
         ujiT21SimpanLaluMuat();
         ujiT22BerkasRusak();
+        ujiT23KasusTepiBerkas();
 
         System.out.println();
         System.out.println("Ringkasan: " + lulus + " lulus, " + gagal + " gagal.");
@@ -669,6 +671,54 @@ public final class UjiSkenario {
             hapusBerkasUji(cadangan);
         }
         lapor("T-22", "Berkas rusak ditolak dengan pesan dan dicadangkan", benar, pesan);
+    }
+
+    private static void ujiT23KasusTepiBerkas() {
+        Path berkas = null;
+        String pesan = "";
+        boolean benar = false;
+        try {
+            berkas = Files.createTempFile("duelivra-uji", ".txt");
+            LocalDate target = LocalDate.now().plusDays(30);
+
+            // (a) Pemisah, backslash, enter, dan emoji (pasangan surrogate) harus kembali persis sama.
+            String judulKhusus = "A | B \\ C\nbaris dua \uD83C\uDF93";
+            FileRuangKerjaRepository repo = FileRuangKerjaRepository.mulaiKosong(berkas);
+            Proyek proyek = new Proyek("PROJ1", "Kepanitiaan", "Divisi", target);
+            proyek.tambahTugas(new TugasBiasa("TGS-001", judulKhusus, LocalDate.now().plusDays(6), 2, 1.5));
+            repo.simpan(proyek);
+            repo.simpanSemua();
+            FileRuangKerjaRepository dimuat = new FileRuangKerjaRepository(berkas);
+            boolean judulSama = judulKhusus.equals(dimuat.cari("PROJ1").getDaftarTugas().get(0).getJudul());
+
+            // (b) Berkas yang diawali BOM, seperti hasil simpan ulang Notepad, tetap terbaca.
+            Files.writeString(berkas, "\uFEFFDUELIVRA|1\nRUANG|PROYEK|PROJ1|Kepanitiaan|Divisi|" + target + "\n",
+                    StandardCharsets.UTF_8);
+            boolean bomTerbaca = new FileRuangKerjaRepository(berkas).semua().size() == 1;
+
+            // (c) Anggota harus merujuk kontak yang ada di berkas.
+            Files.writeString(berkas, "DUELIVRA|1\nKONTAK|P-01|Ani\n"
+                    + "RUANG|PROYEK|PROJ1|Kepanitiaan|Divisi|" + target + "\n"
+                    + "TUGAS|KELOMPOK|TGS-001|Laporan|" + LocalDate.now().plusDays(6) + "|3|1.0|BELUM_DIKERJAKAN|\n"
+                    + "ANGGOTA|P-99|0\n", StandardCharsets.UTF_8);
+            boolean anggotaDitolak = false;
+            try {
+                new FileRuangKerjaRepository(berkas);
+            } catch (BerkasRusakException kesalahan) {
+                anggotaDitolak = kesalahan.getMessage().startsWith("Baris 5");
+                pesan = kesalahan.getMessage();
+            }
+            benar = judulSama && bomTerbaca && anggotaDitolak;
+            if (!benar) {
+                pesan = "judul sama " + judulSama + ", BOM terbaca " + bomTerbaca + ", anggota ditolak " + anggotaDitolak
+                        + (pesan.isEmpty() ? "" : " (" + pesan + ")");
+            }
+        } catch (TodoException | IOException kesalahan) {
+            pesan = kesalahan.getMessage();
+        } finally {
+            hapusBerkasUji(berkas);
+        }
+        lapor("T-23", "Karakter khusus, BOM, dan anggota tak dikenal di berkas", benar, pesan);
     }
 
     /** Ringkasan seluruh data dalam satu teks supaya hasil simpan dan muat bisa dibandingkan utuh. */

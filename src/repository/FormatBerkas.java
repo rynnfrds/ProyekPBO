@@ -21,6 +21,7 @@ import java.io.BufferedWriter;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -38,6 +39,7 @@ public final class FormatBerkas {
     private static final String PENANDA = "DUELIVRA";
     private static final String VERSI = "1";
     private static final String PEMISAH = "|";
+    private static final String BOM = "\uFEFF";
 
     private static final String BARIS_KONTAK = "KONTAK";
     private static final String BARIS_RUANG = "RUANG";
@@ -228,6 +230,10 @@ public final class FormatBerkas {
             while ((baris = pembaca.readLine()) != null) {
                 nomor++;
                 if (nomor == 1) {
+                    // Notepad Windows bisa menambahkan BOM saat menyimpan ulang; pembaca UTF-8 Java tidak membuangnya.
+                    if (baris.startsWith(BOM)) {
+                        baris = baris.substring(BOM.length());
+                    }
                     periksaPenanda(baris);
                     continue;
                 }
@@ -405,8 +411,18 @@ public final class FormatBerkas {
             }
         }
 
+        /** Pesan parse bawaan Java berbahasa Inggris dan teknis, jadi diganti dengan pesan yang bisa dibaca pengguna. */
         private static BerkasRusakException rusak(int nomor, Exception sebab) {
-            String pesan = sebab.getMessage() == null ? sebab.getClass().getSimpleName() : sebab.getMessage();
+            String pesan;
+            if (sebab instanceof DateTimeParseException) {
+                pesan = "format tanggal tidak valid";
+            } else if (sebab instanceof NumberFormatException) {
+                pesan = "angka tidak valid";
+            } else if (sebab.getMessage() == null) {
+                pesan = sebab.getClass().getSimpleName();
+            } else {
+                pesan = sebab.getMessage();
+            }
             return new BerkasRusakException("Baris " + nomor + ": " + pesan);
         }
     }

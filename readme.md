@@ -69,10 +69,10 @@ Setelah compile dengan salah satu perintah di atas, jalankan:
 java -cp out uji.UjiSkenario
 ```
 
-Uji ini menjalankan 22 skenario (T-01 sampai T-22) tanpa membuka GUI. Setiap skenario dicetak sebagai `[LULUS]` atau `[GAGAL]`, dan baris terakhir harus berbunyi:
+Uji ini menjalankan 23 skenario (T-01 sampai T-23) tanpa membuka GUI. Setiap skenario dicetak sebagai `[LULUS]` atau `[GAGAL]`, dan baris terakhir harus berbunyi:
 
 ```
-Ringkasan: 22 lulus, 0 gagal.
+Ringkasan: 23 lulus, 0 gagal.
 ```
 
 Kalau ada skenario yang gagal, program berhenti dengan exit code 1 dan mencetak daftar skenario yang gagal.
@@ -88,7 +88,7 @@ Kalau ada skenario yang gagal, program berhenti dengan exit code 1 dan mencetak 
 | `service` | `TugasService` sebagai pintu GUI untuk mengubah data, `AnalisisBeban` untuk mendeteksi hari padat, dan `DataContoh` |
 | `exception` | `TodoException` (checked) dan turunannya untuk pelanggaran aturan bisnis, termasuk `BerkasRusakException` dan `GagalMenyimpanException`, serta `InputTidakValidException` (unchecked) untuk isian yang salah |
 | `gui` | Empat layar Swing (menu utama, form ruang kerja, form tugas, detail tugas) beserta komponen tampilannya |
-| `uji` | `UjiSkenario` untuk skenario T-01 sampai T-22 dan `TangkapLayar` untuk mengambil gambar layar |
+| `uji` | `UjiSkenario` untuk skenario T-01 sampai T-23 dan `TangkapLayar` untuk mengambil gambar layar |
 
 Huruf yang dipakai (Archivo Black, Barlow, dan Space Mono) berlisensi SIL Open Font License. Teks lisensinya ada di `src/gui/huruf`.
 
