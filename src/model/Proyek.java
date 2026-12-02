@@ -38,4 +38,9 @@ public final class Proyek extends RuangKerja {
     public LocalDate getTargetSelesai() {
         return targetSelesai;
     }
+
+    @Override
+    public String getKodeJenis() {
+        return Konstanta.KODE_PROYEK;
+    }
 }

@@ -12,7 +12,12 @@ public final class RiwayatStatus {
     private final String keterangan;
 
     RiwayatStatus(String keterangan) {
-        this.waktu = LocalDateTime.now();
+        this(LocalDateTime.now(), keterangan);
+    }
+
+    /** Untuk memulihkan riwayat tersimpan dengan waktu aslinya; tetap package-private demi composition. */
+    RiwayatStatus(LocalDateTime waktu, String keterangan) {
+        this.waktu = waktu;
         this.keterangan = keterangan;
     }
 

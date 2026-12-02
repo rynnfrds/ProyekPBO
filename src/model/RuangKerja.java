@@ -100,6 +100,9 @@ public abstract class RuangKerja implements Pengingat {
 
     public abstract String tampilkanInfo();
 
+    /** Kode jenis yang tetap untuk penyimpanan, di-override tiap subclass. */
+    public abstract String getKodeJenis();
+
     @Override
     public boolean perluDiingatkan() {
         for (Tugas tugas : daftarTugas) {

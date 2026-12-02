@@ -21,4 +21,9 @@ public final class TugasBiasa extends Tugas {
     public String getJenis() {
         return "Biasa";
     }
+
+    @Override
+    public String getKodeJenis() {
+        return Konstanta.KODE_TUGAS_BIASA;
+    }
 }

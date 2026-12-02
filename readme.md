@@ -14,8 +14,17 @@ Duelivra adalah aplikasi to-do list desktop berbasis Java Swing untuk mengatur t
 - Daftar tugas bisa diurutkan berdasarkan deadline terdekat, bobot tertinggi, atau skor prioritas. Pada urutan skor prioritas, tugas yang terlambat selalu di atas.
 - Bilah peringatan muncul kalau ada tanggal dengan lebih dari 3 deadline, atau ada tugas yang terlambat, deadline hari ini, atau deadline besok.
 - Setiap ruang kerja menampilkan persentase tugas yang sudah selesai.
+- Data tersimpan ke berkas teks dan dimuat lagi saat aplikasi dibuka. Tekan Ctrl+S untuk menyimpan kapan saja. Data juga disimpan otomatis saat jendela ditutup.
 
-Aplikasi dibuka dengan data contoh supaya langsung bisa dicoba. Data disimpan di memori, jadi perubahan hilang saat aplikasi ditutup.
+## Penyimpanan data
+
+Data disimpan di `Duelivra/duelivra-data.txt` di dalam folder pengguna, misalnya `C:\Users\<nama>\Duelivra\duelivra-data.txt` di Windows. Folder ini dipilih karena selalu bisa ditulisi dan tidak bergantung pada folder tempat aplikasi dijalankan. Lokasi lain bisa dipakai dengan opsi `-Dduelivra.data`:
+
+```
+java -Dduelivra.data=data/demo.txt -cp out Main
+```
+
+Pada pembukaan pertama berkas belum ada, jadi aplikasi memuat data contoh. Kalau berkas tidak bisa dibaca, aplikasi menampilkan baris yang bermasalah, mengganti nama berkas itu menjadi cadangan (misalnya `duelivra-data.rusak-20261202-153000.txt`), lalu mulai dengan data contoh. Isi berkas berupa teks biasa, satu baris per data. Riwayat undo tidak ikut disimpan.
 
 ## Kebutuhan
 
@@ -60,10 +69,10 @@ Setelah compile dengan salah satu perintah di atas, jalankan:
 java -cp out uji.UjiSkenario
 ```
 
-Uji ini menjalankan 18 skenario (T-01 sampai T-18) tanpa membuka GUI. Setiap skenario dicetak sebagai `[LULUS]` atau `[GAGAL]`, dan baris terakhir harus berbunyi:
+Uji ini menjalankan 23 skenario (T-01 sampai T-23) tanpa membuka GUI. Setiap skenario dicetak sebagai `[LULUS]` atau `[GAGAL]`, dan baris terakhir harus berbunyi:
 
 ```
-Ringkasan: 18 lulus, 0 gagal.
+Ringkasan: 23 lulus, 0 gagal.
 ```
 
 Kalau ada skenario yang gagal, program berhenti dengan exit code 1 dan mencetak daftar skenario yang gagal.
@@ -72,14 +81,14 @@ Kalau ada skenario yang gagal, program berhenti dengan exit code 1 dan mencetak 
 
 | Package | Isi |
 |---|---|
-| `model` | Class domain: `RuangKerja` (abstract) dengan turunan `Proyek` dan `MataKuliah`, `Tugas` (abstract) dengan turunan `TugasBiasa`, `TugasBerulang`, dan `TugasKelompok`, lalu `Subtask`, `RiwayatStatus`, `Pengguna`, enum `StatusTugas`, interface `Pengingat`, dan `Konstanta` |
+| `model` | Class domain: `RuangKerja` (abstract) dengan turunan `Proyek` dan `MataKuliah`, `Tugas` (abstract) dengan turunan `TugasBiasa`, `TugasBerulang`, dan `TugasKelompok`, lalu `Subtask`, `RiwayatStatus`, `Pengguna`, enum `StatusTugas`, interface `Pengingat`, `Konstanta`, dan `PemulihTugas` untuk mengembalikan riwayat tersimpan |
 | `aksi` | Interface `Aksi`, lima aksi yang bisa dibatalkan (tambah, hapus, selesaikan, dan batalkan selesai tugas, serta hapus ruang kerja), dan `RiwayatAksi` yang menyimpan tumpukan undo dan redo |
 | `strategi` | Interface `StrategiPrioritas` dengan tiga cara urut: `UrutDeadline`, `UrutBobot`, `UrutSkorPrioritas` |
-| `repository` | Interface `RuangKerjaRepository` dan implementasinya di memori, `MemoriRuangKerjaRepository` |
+| `repository` | Interface `RuangKerjaRepository` dengan dua implementasi, `MemoriRuangKerjaRepository` dan `FileRuangKerjaRepository`, interface `Penyimpan`, dan `FormatBerkas` yang mengubah data menjadi baris teks dan sebaliknya |
 | `service` | `TugasService` sebagai pintu GUI untuk mengubah data, `AnalisisBeban` untuk mendeteksi hari padat, dan `DataContoh` |
-| `exception` | `TodoException` (checked) dan turunannya untuk pelanggaran aturan bisnis, serta `InputTidakValidException` (unchecked) untuk isian yang salah |
+| `exception` | `TodoException` (checked) dan turunannya untuk pelanggaran aturan bisnis, termasuk `BerkasRusakException` dan `GagalMenyimpanException`, serta `InputTidakValidException` (unchecked) untuk isian yang salah |
 | `gui` | Empat layar Swing (menu utama, form ruang kerja, form tugas, detail tugas) beserta komponen tampilannya |
-| `uji` | `UjiSkenario` untuk skenario T-01 sampai T-18 dan `TangkapLayar` untuk mengambil gambar layar |
+| `uji` | `UjiSkenario` untuk skenario T-01 sampai T-23 dan `TangkapLayar` untuk mengambil gambar layar |
 
 Huruf yang dipakai (Archivo Black, Barlow, dan Space Mono) berlisensi SIL Open Font License. Teks lisensinya ada di `src/gui/huruf`.
 
