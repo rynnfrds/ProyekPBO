@@ -35,7 +35,7 @@ public abstract class RuangKerja implements Pengingat {
         if (cariTugas(tugas.getId()) != null) {
             throw new InputTidakValidException("ID tugas " + tugas.getId() + " sudah dipakai di ruang kerja ini.");
         }
-        if (hitungTugasAktif() >= getBatasTugasAktif()) {
+        if (!tugas.isSelesai() && hitungTugasAktif() >= getBatasTugasAktif()) {
             throw new BatasTugasTerlampauiException(
                     "Ruang kerja " + nama + " sudah menampung " + hitungTugasAktif()
                             + " tugas aktif. Selesaikan atau hapus salah satu tugas dulu (batas "

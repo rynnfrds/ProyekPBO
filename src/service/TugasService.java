@@ -89,8 +89,13 @@ public final class TugasService {
     }
 
     public void batalkanSelesai(String kodeRuangKerja, String idTugas) throws TodoException {
-        Tugas tugas = ambilTugas(kodeRuangKerja, idTugas);
-        riwayat.eksekusi(new AksiBatalkanSelesai(tugas));
+        RuangKerja ruangKerja = repo.cari(kodeRuangKerja);
+        Tugas tugas = ruangKerja.cariTugas(idTugas);
+        if (tugas == null) {
+            throw new RuangKerjaTidakDitemukanException(
+                    "Tugas dengan ID " + idTugas + " tidak ada di ruang kerja " + ruangKerja.getNama() + ".");
+        }
+        riwayat.eksekusi(new AksiBatalkanSelesai(ruangKerja, tugas));
     }
 
     public void tandaiBagianSelesai(String kodeRuangKerja, String idTugas, String idPengguna)

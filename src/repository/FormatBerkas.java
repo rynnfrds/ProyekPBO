@@ -302,7 +302,7 @@ public final class FormatBerkas {
                         throw new BerkasRusakException("Baris " + nomor + ": anggota untuk tugas yang bukan kelompok.");
                     }
                     TugasKelompok kelompok = (TugasKelompok) tugasSekarang;
-                    Pengguna anggota = kontakPerId.get(kolom[1]);
+                    Pengguna anggota = kontakPerId.get(kolom[1].trim().toUpperCase());
                     if (anggota == null) {
                         throw new BerkasRusakException("Baris " + nomor + ": kontak " + kolom[1] + " tidak ditemukan.");
                     }

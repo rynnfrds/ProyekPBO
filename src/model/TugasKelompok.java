@@ -37,6 +37,7 @@ public final class TugasKelompok extends Tugas {
     }
 
     public void tandaiBagianSelesai(String idPengguna) {
+        tolakJikaSelesai("bagian anggota");
         Pengguna pengguna = cariAnggota(idPengguna);
         if (pengguna == null) {
             throw new InputTidakValidException("Anggota dengan ID " + idPengguna + " tidak ada di tugas ini.");
@@ -59,6 +60,7 @@ public final class TugasKelompok extends Tugas {
 
     @Override
     public void tandaiSelesai() throws TugasBelumLengkapException {
+        tolakJikaSudahSelesai();
         validasiSubtaskSelesai();
         validasiAnggotaLengkap();
         simpanStatusSelesai();

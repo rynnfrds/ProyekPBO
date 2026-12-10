@@ -106,6 +106,7 @@ public abstract class Tugas implements Pengingat {
     }
 
     public void tandaiSelesai() throws TugasBelumLengkapException {
+        tolakJikaSudahSelesai();
         validasiSubtaskSelesai();
         simpanStatusSelesai();
     }
@@ -126,6 +127,12 @@ public abstract class Tugas implements Pengingat {
         if (status == StatusTugas.SELESAI) {
             throw new InputTidakValidException("Tugas ini sudah selesai. Batalkan status selesai dulu sebelum mengubah "
                     + yangDiubah + ".");
+        }
+    }
+
+    protected final void tolakJikaSudahSelesai() {
+        if (status == StatusTugas.SELESAI) {
+            throw new InputTidakValidException("Tugas ini sudah selesai.");
         }
     }
 

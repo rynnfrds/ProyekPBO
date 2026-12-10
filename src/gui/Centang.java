@@ -75,7 +75,10 @@ public final class Centang extends JComponent {
         if (terpilih) {
             p.setColor(Gaya.AKSEN);
             p.fillRect(3, atas + 3, sisi - 6, sisi - 6);
-            Ikon.CENTANG.gambar(p, sisi - 2, Gaya.TINTA);
+            Graphics2D q = (Graphics2D) p.create();
+            q.translate(1, atas + 1);
+            Ikon.CENTANG.gambar(q, sisi - 2, Gaya.TINTA);
+            q.dispose();
         }
         p.setFont(Gaya.teks());
         p.setColor(Gaya.TINTA);

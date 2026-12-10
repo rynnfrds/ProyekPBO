@@ -66,6 +66,7 @@ public final class FormDetailTugas extends JDialog {
     private final JTextField isiDeadlineSubtask = Gaya.isian(140);
 
     private final TabBlok tab = new TabBlok();
+    private final javax.swing.JButton tombolTambahSubtask = Gaya.tombol("Tambah", Ikon.TAMBAH);
     private final javax.swing.JButton tombolMulai = Gaya.tombol("Mulai", Ikon.JAM);
     private final javax.swing.JButton tombolSelesai = Gaya.tombolUtama("Tandai selesai", Ikon.CENTANG);
     private final javax.swing.JButton tombolBatal = Gaya.tombol("Batalkan", Ikon.UNDO);
@@ -212,9 +213,8 @@ public final class FormDetailTugas extends JDialog {
         isiDeadlineSubtask.setToolTipText("Deadline subtask, format " + Konstanta.POLA_TANGGAL);
         kiri.add(isiSubtask);
         kiri.add(isiDeadlineSubtask);
-        javax.swing.JButton tambah = Gaya.tombol("Tambah", Ikon.TAMBAH);
-        tambah.addActionListener(e -> tambahSubtask());
-        kiri.add(tambah);
+        tombolTambahSubtask.addActionListener(e -> tambahSubtask());
+        kiri.add(tombolTambahSubtask);
         baris.add(kiri, BorderLayout.WEST);
         return baris;
     }
@@ -263,7 +263,11 @@ public final class FormDetailTugas extends JDialog {
         String judul = isiSubtask.getText();
         String teksDeadline = isiDeadlineSubtask.getText().trim();
         if (teksDeadline.isEmpty()) {
-            jalankanAksi(() -> service.tambahSubtask(kodeRuangKerja, idTugas, judul), "Subtask ditambahkan.");
+            jalankanAksi(() -> {
+                service.tambahSubtask(kodeRuangKerja, idTugas, judul);
+                isiSubtask.setText("");
+                isiDeadlineSubtask.setText("");
+            }, "Subtask ditambahkan.");
             return;
         }
         LocalDate deadline;
@@ -273,8 +277,11 @@ public final class FormDetailTugas extends JDialog {
             tegur("Deadline subtask harus berformat " + Konstanta.POLA_TANGGAL + ".");
             return;
         }
-        jalankanAksi(() -> service.tambahSubtask(kodeRuangKerja, idTugas, judul, deadline),
-                "Subtask ditambahkan.");
+        jalankanAksi(() -> {
+            service.tambahSubtask(kodeRuangKerja, idTugas, judul, deadline);
+            isiSubtask.setText("");
+            isiDeadlineSubtask.setText("");
+        }, "Subtask ditambahkan.");
     }
 
     private void jalankanAksi(AksiLayanan aksi, String pesan) {
@@ -348,8 +355,14 @@ public final class FormDetailTugas extends JDialog {
             tab.pilih(tugas instanceof TugasKelompok ? 2 : 0);
         }
 
+        boolean bisaUbah = !tugas.isSelesai();
+        isiSubtask.setEnabled(bisaUbah);
+        isiDeadlineSubtask.setEnabled(bisaUbah);
+        tombolTambahSubtask.setEnabled(bisaUbah);
+        tombolTambahSubtask.repaint();
+
         tombolMulai.setEnabled(tugas.getStatus() == StatusTugas.BELUM_DIKERJAKAN);
-        tombolSelesai.setEnabled(!tugas.isSelesai());
+        tombolSelesai.setEnabled(bisaUbah);
         tombolBatal.setEnabled(tugas.getStatus() == StatusTugas.SELESAI);
         tombolMulai.repaint();
         tombolSelesai.repaint();

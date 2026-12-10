@@ -21,7 +21,7 @@ public final class Pengguna {
         if (nama == null || nama.isBlank()) {
             throw new InputTidakValidException("Nama pengguna wajib diisi.");
         }
-        this.id = id.trim();
+        this.id = id.trim().toUpperCase();
         this.nama = nama.trim();
     }
 

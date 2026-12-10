@@ -88,6 +88,11 @@ public final class FileRuangKerjaRepository implements RuangKerjaRepository, Pen
             }
             Files.move(sementara, berkas, StandardCopyOption.REPLACE_EXISTING);
         } catch (IOException gagalTulis) {
+            try {
+                Files.deleteIfExists(sementara);
+            } catch (IOException diabaikan) {
+                // Pembersihan berkas sementara gagal, tetap laporkan kesalahan simpan utama.
+            }
             // Nama class penyebab ikut ditampilkan karena sebagian pesan IOException hanya berisi path.
             throw new GagalMenyimpanException("Data gagal disimpan ke " + berkas + ". Penyebab: "
                     + gagalTulis.getClass().getSimpleName() + " (" + gagalTulis.getMessage() + ").");

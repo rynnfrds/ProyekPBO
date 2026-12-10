@@ -218,8 +218,9 @@ public final class FormTugas extends JDialog {
         }
         if (jenis == 2) {
             List<Pengguna> terpilih = daftarAnggota.terpilih();
-            if (terpilih.isEmpty()) {
-                throw new InputTidakValidException("Pilih dulu anggota untuk tugas kelompok.");
+            if (terpilih.size() < Konstanta.MIN_ANGGOTA_KELOMPOK) {
+                throw new InputTidakValidException(
+                        "Tugas kelompok butuh minimal " + Konstanta.MIN_ANGGOTA_KELOMPOK + " anggota.");
             }
             TugasKelompok kelompok = new TugasKelompok(id, judul, deadline, bobot, estimasi);
             for (Pengguna pengguna : terpilih) {
