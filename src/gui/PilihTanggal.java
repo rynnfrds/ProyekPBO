@@ -372,12 +372,12 @@ final class PilihTanggal extends JPanel {
 
     @Override
     public Dimension getPreferredSize() {
-        return new Dimension(Math.max(lebar, tombolPilih.getMinimumSize().width), 36);
+        return new Dimension(Math.max(lebar, tombolPilih.getMinimumSize().width), 34);
     }
 
     @Override
     public Dimension getMaximumSize() {
-        return new Dimension(Integer.MAX_VALUE, 36);
+        return new Dimension(Integer.MAX_VALUE, 34);
     }
 
     private void perbaruiTampilanTombol() {

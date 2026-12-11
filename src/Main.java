@@ -9,7 +9,6 @@ import service.DataContoh;
 import service.TugasService;
 import aksi.RiwayatAksi;
 
-import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 import java.io.IOException;
@@ -69,7 +68,7 @@ public final class Main {
             MenuUtamaFrame jendela = new MenuUtamaFrame(service, repo.getKontak(), repo);
             jendela.setVisible(true);
             if (pesanAwal != null) {
-                JOptionPane.showMessageDialog(jendela, pesanAwal, "Berkas simpanan rusak", JOptionPane.WARNING_MESSAGE);
+                Gaya.peringatan(jendela, "Berkas simpanan rusak", pesanAwal);
             }
         });
     }

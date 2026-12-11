@@ -21,7 +21,6 @@ import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
@@ -36,9 +35,8 @@ import javax.swing.table.TableColumnModel;
 import javax.swing.JMenuItem;
 import javax.swing.JPopupMenu;
 import java.awt.BorderLayout;
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
 import java.awt.CardLayout;
+import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Rectangle;
@@ -82,7 +80,6 @@ public final class MenuUtamaFrame extends JFrame {
     }
 
     private final transient TugasService service;
-    private final transient List<Pengguna> kontak;
     private final transient List<StrategiPrioritas> daftarStrategi =
             List.of(new UrutSkorPrioritas(), new UrutDeadline(), new UrutBobot());
     private final transient List<KartuRuangKerja> kartu = new ArrayList<>();
@@ -115,7 +112,9 @@ public final class MenuUtamaFrame extends JFrame {
     private final JLabel labelStatus = new JLabel();
     private final JLabel labelUmpanBalik = new JLabel();
     private final JButton tombolUrungkan = Gaya.tombol("Urungkan");
-    private final JPanel panelUmpanBalik = new JPanel(new BorderLayout(10, 0));
+    private final Kotak panelUmpanBalik = new Kotak(new BorderLayout(10, 0),
+            Gaya.HIJAU_LEMBUT, Gaya.RADIUS_KONTROL, Gaya.TEBAL, Gaya.HIJAU_GARIS);
+    private final JPanel wadahUmpanBalik = new JPanel(new BorderLayout());
     private final JLabel labelSimpan = new JLabel();
     private final JLabel labelKosong = new JLabel();
     private final Bilah bilah = new Bilah(Gaya.GARIS_TINTA, 3);
@@ -150,7 +149,7 @@ public final class MenuUtamaFrame extends JFrame {
     public MenuUtamaFrame(TugasService service, List<Pengguna> kontak, Penyimpan penyimpan) {
         super("Duelivra - Tugas kuliah dan proyek");
         this.service = service;
-        this.kontak = new ArrayList<>(kontak);
+        service.daftarkanKontak(kontak);
         this.penyimpan = penyimpan;
         this.pratinjau = new PanelPratinjau(
                 () -> lakukanAksiTugas(service::mulaiKerjakan, "Tugas mulai dikerjakan", false),
@@ -265,7 +264,6 @@ public final class MenuUtamaFrame extends JFrame {
         wadahKartu.setOpaque(false);
 
         JScrollPane gulungan = Gulir.bungkus(wadahKartu);
-        gulungan.setBorder(null);
         gulungan.setOpaque(false);
         gulungan.getViewport().setOpaque(true);
         gulungan.getViewport().setBackground(Gaya.REL);
@@ -388,13 +386,13 @@ public final class MenuUtamaFrame extends JFrame {
 
             @Override
             public Dimension getPreferredSize() {
-                return new Dimension(8, 16);
+                return new Dimension(8, 22);
             }
 
             @Override
             protected void paintComponent(Graphics g) {
                 g.setColor(Gaya.MERAH);
-                g.fillRect(1, 5, 6, 6);
+                g.fillRect(1, 8, 6, 6);
             }
         };
         tanda.setOpaque(false);
@@ -408,7 +406,7 @@ public final class MenuUtamaFrame extends JFrame {
             tombolSemuaPeringatan.requestFocusInWindow();
         });
 
-        gulirPeringatan.setBorder(null);
+        gulirPeringatan.setViewportBorder(null);
         gulirPeringatan.setOpaque(false);
         gulirPeringatan.getViewport().setOpaque(false);
         gulirPeringatan.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
@@ -475,8 +473,8 @@ public final class MenuUtamaFrame extends JFrame {
         });
         TabelGaya.rataTengahKepala(tabel, TabelTugasModel.KOLOM_SKOR);
         TableColumnModel kolom = tabel.getColumnModel();
-        int[] lebar = {182, 155, 202, 62, 145, 92, 66};
-        int[] minimum = {115, 118, 175, 58, 129, 85, 56};
+        int[] lebar = {235, 140, 185, 56, 140, 88, 64};
+        int[] minimum = {140, 115, 165, 52, 128, 84, 56};
         for (int i = 0; i < lebar.length && i < kolom.getColumnCount(); i++) {
             kolom.getColumn(i).setCellRenderer(renderer);
             kolom.getColumn(i).setPreferredWidth(lebar[i]);
@@ -484,7 +482,6 @@ public final class MenuUtamaFrame extends JFrame {
         }
 
         JScrollPane gulungan = Gulir.bungkus(tabel);
-        gulungan.setBorder(null);
         tabel.setFillsViewportHeight(false);
         tabel.getTableHeader().setToolTipText("Klik judul kolom untuk mengurutkan. Skor dihitung dari bobot, sisa hari, dan jenis tugas");
         gulungan.setOpaque(false);
@@ -493,56 +490,34 @@ public final class MenuUtamaFrame extends JFrame {
         gulungan.setColumnHeaderView(tabel.getTableHeader());
         gulungan.getColumnHeader().setOpaque(false);
 
-        JPanel isi = new JPanel(new GridBagLayout());
-        isi.addComponentListener(new java.awt.event.ComponentAdapter() {
+        JPanel dockBawah = new JPanel(new BorderLayout(0, 8));
+        dockBawah.setOpaque(false);
+        dockBawah.add(aksiBaris, BorderLayout.NORTH);
+        dockBawah.add(pratinjau, BorderLayout.CENTER);
+
+        wadah.addComponentListener(new java.awt.event.ComponentAdapter() {
             @Override
             public void componentResized(java.awt.event.ComponentEvent e) {
-                sesuaikanTinggiTabel(gulungan, isi, aksiBaris);
+                pratinjau.setRingkas(getHeight() < 730);
             }
         });
-        isi.setOpaque(false);
-        GridBagConstraints letak = new GridBagConstraints();
-        letak.gridx = 0;
-        letak.gridy = 0;
-        letak.weightx = 1;
-        letak.fill = GridBagConstraints.BOTH;
-        isi.add(gulungan, letak);
-        letak.gridy++;
-        letak.insets = new java.awt.Insets(8, 0, 0, 0);
-        isi.add(aksiBaris, letak);
-        letak.gridy++;
-        isi.add(pratinjau, letak);
-        letak.gridy++;
-        letak.weighty = 1;
-        isi.add(Box.createGlue(), letak);
-
-        modelTabel.addTableModelListener(e -> sesuaikanTinggiTabel(gulungan, isi, aksiBaris));
         wadah.add(alat, BorderLayout.NORTH);
-        wadah.add(isi, BorderLayout.CENTER);
+        wadah.add(gulungan, BorderLayout.CENTER);
+        wadah.add(dockBawah, BorderLayout.SOUTH);
         return wadah;
     }
 
-    private void sesuaikanTinggiTabel(JScrollPane gulungan, JPanel isi, JPanel aksiBaris) {
-        pratinjau.setRingkas(getHeight() < 730);
-        int kepala = tabel.getTableHeader().getPreferredSize().height;
-        int tinggiBaris = tabel.getRowHeight();
-        int tinggi = kepala + modelTabel.getRowCount() * tinggiBaris + 2;
-        int tersedia = isi.getHeight() - pratinjau.getPreferredSize().height - aksiBaris.getPreferredSize().height - 24;
-        if (isi.getHeight() > 0) {
-            tinggi = Math.min(tinggi, Math.max(kepala + tinggiBaris, tersedia));
-        }
-        gulungan.setPreferredSize(new Dimension(0, tinggi));
-        gulungan.setMinimumSize(new Dimension(0, kepala));
-    }
-
     private JPanel bangunUmpanBalik() {
-        panelUmpanBalik.setBorder(Gaya.jarak(4, 10, 4, 10));
+        panelUmpanBalik.setBorder(Gaya.jarak(6, 12, 6, 10));
         labelUmpanBalik.setFont(Gaya.teks());
         panelUmpanBalik.add(labelUmpanBalik, BorderLayout.CENTER);
         panelUmpanBalik.add(tombolUrungkan, BorderLayout.EAST);
         tombolUrungkan.addActionListener(e -> lakukan("undo"));
-        panelUmpanBalik.setVisible(false);
-        return panelUmpanBalik;
+        wadahUmpanBalik.setOpaque(false);
+        wadahUmpanBalik.setBorder(Gaya.jarak(10, 0, 0, 0));
+        wadahUmpanBalik.add(panelUmpanBalik, BorderLayout.CENTER);
+        wadahUmpanBalik.setVisible(false);
+        return wadahUmpanBalik;
     }
 
     private JPanel bangunBilahStatus() {
@@ -563,6 +538,8 @@ public final class MenuUtamaFrame extends JFrame {
             labelSimpan.setFont(Gaya.labelKecil());
             labelSimpan.setForeground(Gaya.TINTA_SEKUNDER);
             labelSimpan.setText("Simpan saat menutup");
+            kanan.add(Box.createHorizontalStrut(12));
+            kanan.add(Gaya.sekatVertikal());
             kanan.add(Box.createHorizontalStrut(12));
             kanan.add(labelSimpan);
             tambahPintasanBawah(kanan, "Ctrl+S", "Simpan", true);
@@ -635,7 +612,13 @@ public final class MenuUtamaFrame extends JFrame {
             }
         });
         JPopupMenu menuBaris = new JPopupMenu();
+        menuBaris.setBackground(Gaya.PANEL);
+        menuBaris.setBorder(BorderFactory.createLineBorder(Gaya.GARIS_KUAT, 1));
         JMenuItem ubahBaris = new JMenuItem("Ubah tugas");
+        ubahBaris.setFont(Gaya.teks());
+        ubahBaris.setForeground(Gaya.TINTA);
+        ubahBaris.setBackground(Gaya.PANEL);
+        ubahBaris.setBorder(Gaya.jarak(6, 12, 6, 16));
         ubahBaris.addActionListener(e -> bukaFormUbah());
         menuBaris.add(ubahBaris);
         tabel.addMouseListener(new MouseAdapter() {
@@ -781,11 +764,14 @@ public final class MenuUtamaFrame extends JFrame {
             return;
         }
         String kode = ruang.getKode();
-        FormTugas form = new FormTugas(this, service, kode, kontak);
+        FormTugas form = new FormTugas(this, service, kode, service.semuaKontak());
         form.setVisible(true);
         if (form.isBerhasil()) {
             segarkanSemua();
             katakan("Tugas baru ditambahkan ke " + kode, true);
+        } else if (form.isKontakBerubah()) {
+            segarkanSemua();
+            katakan("Daftar anggota diperbarui");
         }
     }
 
@@ -794,13 +780,18 @@ public final class MenuUtamaFrame extends JFrame {
         if (tugas == null) {
             return;
         }
-        FormTugas form = new FormTugas(this, service, kodeTerpilih(), kontak, tugas);
+        String idTerpilih = tugas.getId();
+        FormTugas form = new FormTugas(this, service, kodeTerpilih(), service.semuaKontak(), tugas);
         form.setVisible(true);
         if (form.isBerhasil()) {
             isiCari.setText("");
             segarkanSemua();
-            pilihTugasDenganId(tugas.getId());
+            pilihTugasDenganId(idTerpilih);
             katakan("Perubahan tugas disimpan di sesi ini", true);
+        } else if (form.isKontakBerubah()) {
+            segarkanSemua();
+            pilihTugasDenganId(idTerpilih);
+            katakan("Daftar anggota diperbarui");
         }
     }
 
@@ -810,7 +801,7 @@ public final class MenuUtamaFrame extends JFrame {
             return;
         }
         String idTerpilih = tugas.getId();
-        FormDetailTugas detail = new FormDetailTugas(this, service, kodeTerpilih(), idTerpilih, kontak);
+        FormDetailTugas detail = new FormDetailTugas(this, service, kodeTerpilih(), idTerpilih, service.semuaKontak());
         detail.setVisible(true);
         segarkanSemua();
         pilihTugasDenganId(idTerpilih);
@@ -853,7 +844,8 @@ public final class MenuUtamaFrame extends JFrame {
 
     private void hapusRuangKerja() {
         String kode = kodeTerpilih();
-        if (kode == null || !tanya("Hapus ruang kerja " + kode + " beserta seluruh tugasnya?")) {
+        if (kode == null || !Gaya.konfirmasi(this, "Hapus ruang kerja",
+                "Hapus ruang kerja " + kode + " beserta seluruh tugasnya?", "Hapus ruang")) {
             return;
         }
         try {
@@ -900,7 +892,8 @@ public final class MenuUtamaFrame extends JFrame {
         try {
             penyimpan.simpanSemua();
         } catch (GagalMenyimpanException kesalahan) {
-            if (!tanya(kesalahan.getMessage() + "\nTutup tanpa menyimpan?")) {
+            if (!Gaya.konfirmasi(this, "Gagal menyimpan",
+                    kesalahan.getMessage() + "\n\nTutup aplikasi tanpa menyimpan?", "Tutup tanpa simpan")) {
                 return;
             }
         }
@@ -921,11 +914,6 @@ public final class MenuUtamaFrame extends JFrame {
         }
     }
 
-    private boolean tanya(String pesan) {
-        return JOptionPane.showConfirmDialog(this, pesan, "Konfirmasi",
-                JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE) == JOptionPane.YES_OPTION;
-    }
-
     private void tegur(String pesan) {
         tampilkanUmpanBalik(pesan, true, false);
     }
@@ -943,9 +931,10 @@ public final class MenuUtamaFrame extends JFrame {
         labelUmpanBalik.setText(pesan);
         labelUmpanBalik.setToolTipText(pesan);
         labelUmpanBalik.setForeground(galat ? Gaya.MERAH_TEKS : Gaya.HIJAU);
-        panelUmpanBalik.setBackground(galat ? Gaya.MERAH_LEMBUT : Gaya.HIJAU_LEMBUT);
+        panelUmpanBalik.setBingkai(galat ? Gaya.MERAH_LEMBUT : Gaya.HIJAU_LEMBUT, Gaya.TEBAL,
+                galat ? Gaya.MERAH_GARIS : Gaya.HIJAU_GARIS);
         tombolUrungkan.setVisible(bisaUrungkan && service.bisaUndo());
-        panelUmpanBalik.setVisible(true);
+        wadahUmpanBalik.setVisible(true);
     }
 
     // ---------------------------------------------------------------- segarkan
@@ -1153,9 +1142,36 @@ public final class MenuUtamaFrame extends JFrame {
             baris.setFont(Gaya.teksTebal());
             baris.setHorizontalAlignment(SwingConstants.LEFT);
             baris.setForeground(Gaya.MERAH_TEKS);
+            baris.setBorderPainted(false);
+            baris.setFocusPainted(false);
             baris.setContentAreaFilled(false);
+            baris.setOpaque(false);
+            baris.setBorder(Gaya.jarak(3, 0, 3, 4));
+            baris.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
             baris.setToolTipText(peringatan.teks());
             baris.setAlignmentX(LEFT_ALIGNMENT);
+            baris.addMouseListener(new MouseAdapter() {
+                @Override
+                public void mouseEntered(MouseEvent e) {
+                    baris.setForeground(Gaya.MERAH);
+                }
+
+                @Override
+                public void mouseExited(MouseEvent e) {
+                    baris.setForeground(Gaya.MERAH_TEKS);
+                }
+            });
+            baris.addFocusListener(new java.awt.event.FocusAdapter() {
+                @Override
+                public void focusGained(java.awt.event.FocusEvent e) {
+                    baris.setForeground(Gaya.AKSEN_TEKAN);
+                }
+
+                @Override
+                public void focusLost(java.awt.event.FocusEvent e) {
+                    baris.setForeground(Gaya.MERAH_TEKS);
+                }
+            });
             baris.addActionListener(e -> {
                 isiCari.setText("");
                 pilihTugasDenganId(peringatan.idTugas());
@@ -1167,8 +1183,8 @@ public final class MenuUtamaFrame extends JFrame {
             });
             wadahPeringatan.add(baris);
         }
-        gulirPeringatan.setPreferredSize(new Dimension(0, Math.min(3, batas)
-                * wadahPeringatan.getComponent(0).getPreferredSize().height));
+        int tinggiBaris = Math.max(22, wadahPeringatan.getComponent(0).getPreferredSize().height);
+        gulirPeringatan.setPreferredSize(new Dimension(0, Math.min(3, batas) * tinggiBaris));
         tombolSemuaPeringatan.setVisible(daftarPeringatan.size() > 1);
         tombolSemuaPeringatan.setText(peringatanTerbuka ? "Ringkas" : "Lihat semua (" + daftarPeringatan.size() + ")");
         barPeringatan.setVisible(true);

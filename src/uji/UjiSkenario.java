@@ -42,7 +42,7 @@ import java.util.List;
  * batalkan selesai), T-19 (undo ditolak karena kode sudah dipakai), T-20 (tugas
  * selesai terkunci), T-21 (simpan lalu muat berkas), T-22 (berkas rusak),
  * T-23 (kasus tepi berkas: karakter khusus, BOM, anggota tak dikenal), dan
- * T-24 sampai T-26 (kapasitas tugas selesai, selesai ganda, ID pengguna seragam).
+ * T-24 sampai T-27 (kapasitas tugas selesai, selesai ganda, ID pengguna seragam, anggota kelompok dinamis).
  * Dijalankan tanpa GUI: java -cp out uji.UjiSkenario
  */
 public final class UjiSkenario {
@@ -82,6 +82,7 @@ public final class UjiSkenario {
         ujiT24KapasitasDenganTugasSelesai();
         ujiT25SelesaiGandaDanKunciAnggota();
         ujiT26IdPenggunaSeragam();
+        ujiT27AnggotaKelompokDinamis();
 
         System.out.println();
         System.out.println("Ringkasan: " + lulus + " lulus, " + gagal + " gagal.");
@@ -840,6 +841,113 @@ public final class UjiSkenario {
             hapusBerkasUji(berkas);
         }
         lapor("T-26", "ID pengguna diseragamkan uppercase saat dibuat dan dimuat", benar, pesan);
+    }
+
+    private static void ujiT27AnggotaKelompokDinamis() {
+        Path berkas = null;
+        String pesan = "";
+        boolean benar = false;
+        try {
+            berkas = Files.createTempFile("duelivra-t27", ".txt");
+            Files.delete(berkas);
+            FileRuangKerjaRepository repo = new FileRuangKerjaRepository(berkas);
+            List<Pengguna> kontakAwal = service.DataContoh.buatKontak();
+            repo.pasangKontak(kontakAwal);
+            service.DataContoh.isi(repo, kontakAwal);
+            TugasService layanan = new TugasService(repo, new RiwayatAksi(), new AnalisisBeban());
+
+            Pengguna citra = layanan.tambahKontak("Citra");
+            boolean idCitraBenar = "P-04".equals(citra.getId()) && "Citra".equals(citra.getNama());
+            boolean kontakKosongDitolak = false;
+            try {
+                layanan.tambahKontak("   ");
+            } catch (InputTidakValidException kesalahan) {
+                kontakKosongDitolak = true;
+            }
+            boolean kontakGandaDitolak = false;
+            try {
+                layanan.tambahKontak("citra");
+            } catch (InputTidakValidException kesalahan) {
+                kontakGandaDitolak = true;
+            }
+
+            TugasKelompok kelompok = (TugasKelompok) layanan.ambilTugas("PBO", "TGS-003");
+            Pengguna dina = layanan.tambahAnggotaTugas("PBO", "TGS-003", "Dina");
+            boolean tambahBaruOk = "P-05".equals(dina.getId())
+                    && kelompok.getAnggota().size() == 4
+                    && layanan.semuaKontak().size() == 5;
+            layanan.undo();
+            boolean undoTambahOk = kelompok.getAnggota().size() == 3 && !kelompok.getAnggota().contains(dina);
+            layanan.redo();
+            boolean redoTambahOk = kelompok.getAnggota().size() == 4 && kelompok.getAnggota().contains(dina);
+
+            boolean duplikatDiTugasDitolak = false;
+            try {
+                layanan.tambahAnggotaTugas("PBO", "TGS-003", "dina");
+            } catch (InputTidakValidException kesalahan) {
+                duplikatDiTugasDitolak = true;
+            }
+            Pengguna citraMasuk = layanan.tambahAnggotaTugas("PBO", "TGS-003", "citra");
+            boolean pakaiKontakAda = "P-04".equals(citraMasuk.getId())
+                    && layanan.semuaKontak().size() == 5
+                    && kelompok.getAnggota().size() == 5;
+
+            layanan.tandaiBagianSelesai("PBO", "TGS-003", dina.getId());
+            layanan.hapusAnggotaTugas("PBO", "TGS-003", dina.getId());
+            boolean keluarOk = kelompok.getAnggota().size() == 4 && !kelompok.isBagianSelesai(dina.getId());
+            layanan.undo();
+            boolean undoKeluarOk = kelompok.getAnggota().size() == 5 && kelompok.isBagianSelesai(dina.getId());
+
+            TugasKelompok minimal = new TugasKelompok("TGS-099", "Kelompok dua", LocalDate.now().plusDays(5), 2, 1);
+            minimal.tambahAnggota(layanan.semuaKontak().get(0));
+            minimal.tambahAnggota(layanan.semuaKontak().get(1));
+            layanan.tambahTugas("PBO", minimal);
+            boolean batasMinimalDitolak = false;
+            try {
+                layanan.hapusAnggotaTugas("PBO", "TGS-099", "P-02");
+            } catch (InputTidakValidException kesalahan) {
+                batasMinimalDitolak = true;
+            }
+
+            layanan.tandaiBagianSelesai("PBO", "TGS-003", "P-02");
+            layanan.ubahNamaKontak("P-02", "fabian");
+            boolean ubahKapitalSendiriOk = "fabian".equals(kelompok.cariAnggota("P-02").getNama())
+                    && kelompok.isBagianSelesai("P-02");
+            layanan.ubahNamaKontak("P-02", "Fabian");
+            boolean ubahNamaDiterapkan = "Fabian".equals(kelompok.cariAnggota("P-02").getNama())
+                    && kelompok.isBagianSelesai("P-01") && kelompok.isBagianSelesai("P-02");
+
+            boolean gantiNamaBentrokDitolak = false;
+            try {
+                layanan.ubahNamaKontak("P-02", "Saya");
+            } catch (InputTidakValidException kesalahan) {
+                gantiNamaBentrokDitolak = true;
+            }
+
+            repo.simpanSemua();
+            FileRuangKerjaRepository dimuat = new FileRuangKerjaRepository(berkas);
+            TugasKelompok kelompokDimuat = (TugasKelompok) dimuat.cari("PBO").cariTugas("TGS-003");
+            boolean berkasSesuai = dimuat.getKontak().size() == 5
+                    && kelompokDimuat.getAnggota().size() == 5
+                    && "Fabian".equals(kelompokDimuat.cariAnggota("P-02").getNama())
+                    && "Citra".equals(kelompokDimuat.cariAnggota("P-04").getNama())
+                    && "Dina".equals(kelompokDimuat.cariAnggota("P-05").getNama())
+                    && kelompokDimuat.isBagianSelesai("P-02")
+                    && kelompokDimuat.isBagianSelesai("P-05");
+
+            benar = idCitraBenar && kontakKosongDitolak && kontakGandaDitolak
+                    && tambahBaruOk && undoTambahOk && redoTambahOk && duplikatDiTugasDitolak && pakaiKontakAda
+                    && keluarOk && undoKeluarOk && batasMinimalDitolak
+                    && ubahKapitalSendiriOk && ubahNamaDiterapkan && gantiNamaBentrokDitolak && berkasSesuai;
+            pesan = "kontak=" + dimuat.getKontak().size() + ", anggota=" + kelompokDimuat.getAnggota().size()
+                    + ", berkas=" + berkasSesuai;
+        } catch (TodoException | IOException kesalahan) {
+            pesan = kesalahan.getMessage();
+        } finally {
+            hapusBerkasUji(berkas);
+        }
+        lapor("T-27", "Tambah anggota baru, ganti nama anggota, keluarkan, undo/redo, dan simpan berkas",
+                benar, pesan);
     }
 
     /** Ringkasan seluruh data dalam satu teks supaya hasil simpan dan muat bisa dibandingkan utuh. */

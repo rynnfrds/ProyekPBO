@@ -33,6 +33,9 @@ public final class DataContoh {
     }
 
     public static void isi(RuangKerjaRepository repo, List<Pengguna> kontak) throws TodoException {
+        if (kontak != null && repo.semuaKontak().isEmpty()) {
+            repo.pasangKontak(kontak);
+        }
         LocalDate hariIni = LocalDate.now();
 
         MataKuliah pbo = new MataKuliah("PBO", "Pemrograman Berorientasi Objek", 3, "Dr. Noor Falih");

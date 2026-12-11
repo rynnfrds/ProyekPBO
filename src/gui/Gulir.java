@@ -6,6 +6,7 @@ import javax.swing.JComponent;
 import javax.swing.JScrollBar;
 import javax.swing.JScrollPane;
 import javax.swing.plaf.basic.BasicScrollBarUI;
+import javax.swing.plaf.basic.BasicScrollPaneUI;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
@@ -25,7 +26,9 @@ public final class Gulir {
 
     public static JScrollPane bungkus(JComponent isi) {
         JScrollPane gulungan = new JScrollPane(isi);
+        gulungan.setUI(new BasicScrollPaneUI());
         gulungan.setBorder(BorderFactory.createEmptyBorder());
+        gulungan.setViewportBorder(null);
         gulungan.setOpaque(false);
         gulungan.getViewport().setOpaque(true);
         gulungan.getViewport().setBackground(Gaya.PANEL);

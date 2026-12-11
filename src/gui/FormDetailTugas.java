@@ -56,7 +56,6 @@ public final class FormDetailTugas extends JDialog {
     private final transient TugasService service;
     private final String kodeRuangKerja;
     private final String idTugas;
-    private final transient List<Pengguna> kontak;
 
     private final JLabel labelJudul = new JLabel();
     private final JLabel labelJenis = new JLabel();
@@ -84,9 +83,14 @@ public final class FormDetailTugas extends JDialog {
     private final PilihTanggal pilihDeadlineSubtask = new PilihTanggal(
             null, true, "Deadline (ikut induk)", 300);
 
+    private final JTextField isiNamaAnggota = Gaya.isian(220, "Nama anggota baru…");
     private final TabBlok tab = new TabBlok();
     private final JButton tombolUbahDetail = Gaya.tombol("Ubah tugas");
-    private final JButton tombolUbahAnggota = Gaya.tombol("Ubah anggota");
+    private final JButton tombolTambahAnggota = Gaya.tombol("Tambah");
+    private final JButton tombolBatalAnggota = Gaya.tombol("Batal");
+    private final JButton tombolGantiNamaAnggota = Gaya.tombol("Ganti nama");
+    private final JButton tombolKeluarkanAnggota = Gaya.tombolBahaya("Keluarkan");
+    private final JButton tombolUbahAnggota = Gaya.tombol("Pilih dari daftar");
     private final JButton tombolUbahSubtask = Gaya.tombol("Ubah subtask");
     private final JButton tombolHapusSubtask = Gaya.tombolBahaya("Hapus subtask");
     private final JButton tombolBatalSubtask = Gaya.tombol("Batal");
@@ -103,6 +107,7 @@ public final class FormDetailTugas extends JDialog {
     private boolean berubah;
     private boolean bisaUrungkanPerubahan;
     private int subtaskDiedit = -1;
+    private String idAnggotaDiedit;
 
     public FormDetailTugas(JFrame induk, TugasService service, String kodeRuangKerja, String idTugas) {
         this(induk, service, kodeRuangKerja, idTugas, List.of());
@@ -111,8 +116,8 @@ public final class FormDetailTugas extends JDialog {
     FormDetailTugas(JFrame induk, TugasService service, String kodeRuangKerja, String idTugas,
                     List<Pengguna> kontak) {
         super(induk, "Detail tugas", true);
-        this.kontak = List.copyOf(kontak);
         this.service = service;
+        service.daftarkanKontak(kontak);
         this.kodeRuangKerja = kodeRuangKerja;
         this.idTugas = idTugas;
         setContentPane(bangunTampilan());
@@ -227,8 +232,10 @@ public final class FormDetailTugas extends JDialog {
 
         TabelGaya.pasang(tabelAnggota);
         TabelGaya.pasangCentang(tabelAnggota, 1);
-        panelAnggota.add(Gaya.deret(8, tombolUbahAnggota), BorderLayout.NORTH);
+        panelAnggota.add(barisTambahAnggota(), BorderLayout.NORTH);
         panelAnggota.add(bungkusTabel(tabelAnggota, labelAnggotaKosong), BorderLayout.CENTER);
+        panelAnggota.add(Gaya.deret(8, tombolGantiNamaAnggota, tombolKeluarkanAnggota, tombolUbahAnggota),
+                BorderLayout.SOUTH);
 
         tab.tambahTab("Subtask", null, panelSubtask);
         tab.tambahTab("Riwayat", null, panelRiwayat);
@@ -241,7 +248,6 @@ public final class FormDetailTugas extends JDialog {
         panel.setOpaque(false);
         tabel.setFillsViewportHeight(true);
         JScrollPane gulungan = Gulir.bungkus(tabel);
-        gulungan.setBorder(null);
         Kotak bingkai = new Kotak(new BorderLayout(), Gaya.PANEL, Gaya.RADIUS_KONTROL, 1, Gaya.GARIS);
         bingkai.add(gulungan, BorderLayout.CENTER);
         panel.add(bingkai, BorderLayout.CENTER);
@@ -252,6 +258,34 @@ public final class FormDetailTugas extends JDialog {
             panel.add(kosong, BorderLayout.SOUTH);
         }
         return panel;
+    }
+
+    private JPanel barisTambahAnggota() {
+        JPanel baris = new JPanel(new BorderLayout(8, 0));
+        baris.setOpaque(false);
+        isiNamaAnggota.getAccessibleContext().setAccessibleName("Nama anggota baru");
+        tombolBatalAnggota.setVisible(false);
+        tombolTambahAnggota.addActionListener(e -> simpanAnggota());
+        isiNamaAnggota.addActionListener(e -> simpanAnggota());
+        tombolBatalAnggota.addActionListener(e -> kosongkanIsianAnggota());
+        isiNamaAnggota.getInputMap(JComponent.WHEN_FOCUSED)
+                .put(KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), "batalUbahAnggota");
+        isiNamaAnggota.getActionMap().put("batalUbahAnggota", new AbstractAction() {
+            private static final long serialVersionUID = 1L;
+
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                if (idAnggotaDiedit != null) {
+                    kosongkanIsianAnggota();
+                } else {
+                    dispose();
+                }
+            }
+        });
+
+        baris.add(isiNamaAnggota, BorderLayout.CENTER);
+        baris.add(Gaya.deret(8, tombolTambahAnggota, tombolBatalAnggota), BorderLayout.EAST);
+        return baris;
     }
 
     private JPanel barisTambahSubtask() {
@@ -298,12 +332,17 @@ public final class FormDetailTugas extends JDialog {
     private void pasangAksi() {
         tombolUbahDetail.addActionListener(e -> bukaFormUbah());
         tombolUbahAnggota.addActionListener(e -> bukaFormUbah());
+        tombolGantiNamaAnggota.addActionListener(e -> mulaiGantiNamaAnggota());
+        tombolKeluarkanAnggota.addActionListener(e -> keluarkanAnggota());
         tombolUbahSubtask.addActionListener(e -> mulaiUbahSubtask());
         tombolHapusSubtask.addActionListener(e -> hapusSubtask());
         tombolUrungkan.addActionListener(e -> urungkan());
         tabelSubtask.getSelectionModel().addListSelectionListener(e -> perbaruiAksiSubtask());
-        pasangPintasanSubtask(KeyEvent.VK_F2, "ubahSubtask", this::mulaiUbahSubtask);
-        pasangPintasanSubtask(KeyEvent.VK_DELETE, "hapusSubtask", this::hapusSubtask);
+        tabelAnggota.getSelectionModel().addListSelectionListener(e -> perbaruiAksiAnggota());
+        pasangPintasanTabel(tabelSubtask, KeyEvent.VK_F2, "ubahSubtask", this::mulaiUbahSubtask);
+        pasangPintasanTabel(tabelSubtask, KeyEvent.VK_DELETE, "hapusSubtask", this::hapusSubtask);
+        pasangPintasanTabel(tabelAnggota, KeyEvent.VK_F2, "gantiNamaAnggota", this::mulaiGantiNamaAnggota);
+        pasangPintasanTabel(tabelAnggota, KeyEvent.VK_DELETE, "keluarkanAnggota", this::keluarkanAnggota);
 
         modelSubtask.setPendengar((nomor, selesai) ->
                 jalankanAksi(() -> service.ubahStatusSubtask(kodeRuangKerja, idTugas, nomor, selesai),
@@ -324,10 +363,10 @@ public final class FormDetailTugas extends JDialog {
                 jalankanAksi(() -> service.batalkanSelesai(kodeRuangKerja, idTugas), "Tugas dibuka kembali", true));
     }
 
-    private void pasangPintasanSubtask(int kode, String nama, Runnable aksi) {
-        tabelSubtask.getInputMap(JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT)
+    private void pasangPintasanTabel(JTable tabel, int kode, String nama, Runnable aksi) {
+        tabel.getInputMap(JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT)
                 .put(KeyStroke.getKeyStroke(kode, 0), nama);
-        tabelSubtask.getActionMap().put(nama, new AbstractAction() {
+        tabel.getActionMap().put(nama, new AbstractAction() {
             private static final long serialVersionUID = 1L;
 
             @Override
@@ -340,14 +379,87 @@ public final class FormDetailTugas extends JDialog {
     private void bukaFormUbah() {
         Tugas tugas = currentTugas();
         if (tugas != null) {
-            FormTugas form = new FormTugas(this, service, kodeRuangKerja, kontak, tugas);
+            FormTugas form = new FormTugas(this, service, kodeRuangKerja, service.semuaKontak(), tugas);
             form.setVisible(true);
             if (form.isBerhasil()) {
                 muatUlang();
                 berubah = true;
                 katakan("Detail tugas diperbarui", true);
+            } else if (form.isKontakBerubah()) {
+                muatUlang();
+                berubah = true;
+                katakan("Daftar anggota diperbarui", false);
             }
         }
+    }
+
+    private void perbaruiAksiAnggota() {
+        boolean bisaUbah = isiNamaAnggota.isEnabled() && idAnggotaDiedit == null;
+        boolean adaBaris = tabelAnggota.getSelectedRow() >= 0;
+        boolean lebihDariMinimum = modelAnggota.getRowCount() > Konstanta.MIN_ANGGOTA_KELOMPOK;
+        tombolGantiNamaAnggota.setEnabled(bisaUbah && adaBaris);
+        tombolKeluarkanAnggota.setEnabled(bisaUbah && adaBaris && lebihDariMinimum);
+        tombolKeluarkanAnggota.setToolTipText(bisaUbah && adaBaris && !lebihDariMinimum
+                ? "Tugas kelompok butuh minimal " + Konstanta.MIN_ANGGOTA_KELOMPOK + " anggota" : null);
+        tombolUbahAnggota.setEnabled(bisaUbah);
+    }
+
+    private void mulaiGantiNamaAnggota() {
+        if (!tombolGantiNamaAnggota.isEnabled()) {
+            return;
+        }
+        int baris = tabelAnggota.convertRowIndexToModel(tabelAnggota.getSelectedRow());
+        Pengguna anggota = modelAnggota.getAnggota(baris);
+        if (anggota == null) {
+            return;
+        }
+        idAnggotaDiedit = anggota.getId();
+        isiNamaAnggota.setText(anggota.getNama());
+        tombolTambahAnggota.setText("Simpan nama");
+        tombolBatalAnggota.setVisible(true);
+        perbaruiAksiAnggota();
+        isiNamaAnggota.requestFocusInWindow();
+        isiNamaAnggota.selectAll();
+    }
+
+    private void kosongkanIsianAnggota() {
+        idAnggotaDiedit = null;
+        isiNamaAnggota.setText("");
+        tombolTambahAnggota.setText("Tambah");
+        tombolBatalAnggota.setVisible(false);
+        perbaruiAksiAnggota();
+    }
+
+    private void simpanAnggota() {
+        String nama = isiNamaAnggota.getText();
+        if (nama.isBlank()) {
+            tegur("Isi nama anggota terlebih dahulu");
+            isiNamaAnggota.requestFocusInWindow();
+            return;
+        }
+        boolean modeUbah = idAnggotaDiedit != null;
+        String targetId = idAnggotaDiedit;
+        jalankanAksi(() -> {
+            if (modeUbah) {
+                service.ubahNamaKontak(targetId, nama);
+            } else {
+                service.tambahAnggotaTugas(kodeRuangKerja, idTugas, nama);
+            }
+            kosongkanIsianAnggota();
+        }, modeUbah ? "Nama anggota diperbarui" : "Anggota ditambahkan", !modeUbah);
+    }
+
+    private void keluarkanAnggota() {
+        if (!tombolKeluarkanAnggota.isEnabled()) {
+            return;
+        }
+        int baris = tabelAnggota.convertRowIndexToModel(tabelAnggota.getSelectedRow());
+        Pengguna anggota = modelAnggota.getAnggota(baris);
+        if (anggota == null) {
+            return;
+        }
+        jalankanAksi(() -> service.hapusAnggotaTugas(kodeRuangKerja, idTugas, anggota.getId()),
+                "Anggota dikeluarkan dari tugas", true);
     }
 
     private void perbaruiAksiSubtask() {
@@ -431,6 +543,7 @@ public final class FormDetailTugas extends JDialog {
             String pesan = service.undo();
             if (pesan != null) {
                 kosongkanIsianSubtask();
+                kosongkanIsianAnggota();
                 muatUlang();
                 katakan("Dibatalkan: " + pesan, false);
             }
@@ -538,11 +651,17 @@ public final class FormDetailTugas extends JDialog {
         boolean bisaUbah = !tugas.isSelesai();
         isiSubtask.setEnabled(bisaUbah);
         modelSubtask.setBisaDiubah(bisaUbah);
-        tombolUbahAnggota.setEnabled(bisaUbah);
+        isiNamaAnggota.setEnabled(bisaUbah);
+        tombolTambahAnggota.setEnabled(bisaUbah);
+        tombolTambahAnggota.repaint();
         if (!bisaUbah && subtaskDiedit >= 0) {
             kosongkanIsianSubtask();
         }
+        if (!bisaUbah && idAnggotaDiedit != null) {
+            kosongkanIsianAnggota();
+        }
         perbaruiAksiSubtask();
+        perbaruiAksiAnggota();
         pilihDeadlineSubtask.setBatasMaks(tugas.getDeadline());
         pilihDeadlineSubtask.setEnabled(bisaUbah);
         tombolTambahSubtask.setEnabled(bisaUbah);
@@ -556,6 +675,7 @@ public final class FormDetailTugas extends JDialog {
             String pengingat = labelPengingat.getText();
             labelPengingat.setText(pengingat.isEmpty() ? alasan : pengingat + " · " + alasan);
         }
+        labelPengingat.setVisible(!labelPengingat.getText().isEmpty());
         tombolBatal.setEnabled(tugas.getStatus() == StatusTugas.SELESAI);
         tombolMulai.repaint();
         tombolSelesai.repaint();

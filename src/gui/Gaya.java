@@ -10,8 +10,10 @@ import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.KeyStroke;
+import javax.swing.SwingConstants;
 import javax.swing.UIManager;
 import javax.swing.border.AbstractBorder;
 import javax.swing.border.Border;
@@ -19,6 +21,7 @@ import java.awt.BasicStroke;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
+import java.awt.Dialog;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.FontFormatException;
@@ -99,6 +102,7 @@ public final class Gaya {
 
     public static final Color HIJAU = new Color(0x2E6444);
     public static final Color HIJAU_LEMBUT = new Color(0xE6EFE9);
+    public static final Color HIJAU_GARIS = new Color(0xB8D4C2);
     public static final Color PROSES = new Color(0x2C5282);
 
     // Skala sudut cetak tajam dan garis tipis.
@@ -363,7 +367,9 @@ public final class Gaya {
         }
         label.setFont(teksMedium());
         label.setForeground(TINTA_SEKUNDER);
-        label.setPreferredSize(new Dimension(136, 36));
+        label.setPreferredSize(new Dimension(136, 34));
+        label.setVerticalAlignment(SwingConstants.TOP);
+        label.setBorder(jarak(8, 0, 0, 0));
         baris.add(label, BorderLayout.WEST);
         baris.add(komponen, BorderLayout.CENTER);
         return baris;
@@ -413,7 +419,7 @@ public final class Gaya {
         isian.setCaretColor(TINTA);
         isian.setSelectionColor(AKSEN_LEMBUT);
         isian.setSelectedTextColor(TINTA);
-        isian.setPreferredSize(new Dimension(lebar, 36));
+        isian.setPreferredSize(new Dimension(lebar, 34));
         isian.setBorder(new BingkaiIsian());
         isian.addFocusListener(new FocusAdapter() {
             @Override
@@ -450,14 +456,106 @@ public final class Gaya {
 
         @Override
         public Insets getBorderInsets(Component c) {
-            return new Insets(6, 12, 6, 12);
+            return new Insets(5, 12, 5, 12);
         }
 
         @Override
         public Insets getBorderInsets(Component c, Insets insets) {
-            insets.set(6, 12, 6, 12);
+            insets.set(5, 12, 5, 12);
             return insets;
         }
+    }
+
+    /** Dialog konfirmasi bergaya Editorial Ink & Paper sebagai pengganti JOptionPane bawaan. */
+    public static boolean konfirmasi(Window induk, String judul, String pesan, String labelYa) {
+        return tampilkanDialogPesan(induk, judul, pesan, "Batal", labelYa);
+    }
+
+    /** Dialog pemberitahuan atau peringatan bergaya Editorial Ink & Paper. */
+    public static void peringatan(Window induk, String judul, String pesan) {
+        tampilkanDialogPesan(induk, judul, pesan, null, "Mengerti");
+    }
+
+    private static boolean tampilkanDialogPesan(Window induk, String judul, String pesan,
+                                                String labelBatal, String labelUtama) {
+        final boolean[] setuju = {false};
+        JDialog dialog = new JDialog(induk, judul, Dialog.ModalityType.APPLICATION_MODAL);
+        JPanel akar = new JPanel(new BorderLayout(0, 16));
+        akar.setBackground(KERTAS);
+        akar.setBorder(jarak(22, 24, 20, 24));
+
+        JPanel tanda = new JPanel() {
+            private static final long serialVersionUID = 1L;
+
+            @Override
+            public Dimension getPreferredSize() {
+                return new Dimension(8, 22);
+            }
+
+            @Override
+            protected void paintComponent(Graphics g) {
+                g.setColor(AKSEN);
+                g.fillRect(0, (getHeight() - 8) / 2, 8, 8);
+            }
+        };
+        tanda.setOpaque(false);
+
+        JLabel kepalaJudul = new JLabel(judul);
+        kepalaJudul.setFont(judulSedang());
+        kepalaJudul.setForeground(TINTA);
+
+        JPanel kepala = new JPanel(new BorderLayout(10, 0));
+        kepala.setOpaque(false);
+        kepala.add(tanda, BorderLayout.WEST);
+        kepala.add(kepalaJudul, BorderLayout.CENTER);
+
+        JTextArea teksPesan = new JTextArea(pesan);
+        teksPesan.setEditable(false);
+        teksPesan.setFocusable(false);
+        teksPesan.setOpaque(false);
+        teksPesan.setBackground(KERTAS);
+        teksPesan.setLineWrap(true);
+        teksPesan.setWrapStyleWord(true);
+        teksPesan.setFont(teks());
+        teksPesan.setForeground(TINTA_SEKUNDER);
+        teksPesan.setBorder(null);
+        teksPesan.setSize(380, Short.MAX_VALUE);
+        Dimension ukuranTeks = teksPesan.getPreferredSize();
+        teksPesan.setPreferredSize(new Dimension(380, ukuranTeks.height));
+
+        JPanel kaki = new JPanel(new BorderLayout());
+        kaki.setOpaque(false);
+        kaki.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(1, 0, 0, 0, GARIS),
+                jarak(16, 0, 0, 0)));
+
+        JButton tombolUtama = tombolUtama(labelUtama);
+        tombolUtama.addActionListener(e -> {
+            setuju[0] = true;
+            dialog.dispose();
+        });
+        if (labelBatal != null) {
+            JButton tombolBatal = tombol(labelBatal);
+            tombolBatal.addActionListener(e -> dialog.dispose());
+            kaki.add(deret(8, tombolBatal, tombolUtama), BorderLayout.EAST);
+        } else {
+            kaki.add(deret(8, tombolUtama), BorderLayout.EAST);
+        }
+        dialog.getRootPane().setDefaultButton(tombolUtama);
+
+        akar.add(kepala, BorderLayout.NORTH);
+        akar.add(teksPesan, BorderLayout.CENTER);
+        akar.add(kaki, BorderLayout.SOUTH);
+
+        dialog.setContentPane(akar);
+        dialog.setResizable(false);
+        pasangTutupEscape(dialog);
+        dialog.setMinimumSize(new Dimension(420, 0));
+        dialog.pack();
+        dialog.setLocationRelativeTo(induk);
+        muatkanKeLayar(dialog);
+        dialog.setVisible(true);
+        return setuju[0];
     }
 
     /** Memungkinkan dialog ditutup cepat dengan tombol Escape. */
@@ -538,6 +636,12 @@ public final class Gaya {
         UIManager.put("OptionPane.messageFont", teks());
         UIManager.put("OptionPane.buttonFont", teksTebal());
         UIManager.put("TabbedPane.font", teksTebal());
+        UIManager.put("PopupMenu.background", PANEL);
+        UIManager.put("MenuItem.font", teks());
+        UIManager.put("MenuItem.background", PANEL);
+        UIManager.put("MenuItem.foreground", TINTA);
+        UIManager.put("MenuItem.selectionBackground", TERPILIH);
+        UIManager.put("MenuItem.selectionForeground", TINTA);
     }
 
     /** Angka jam tanpa nol yang tidak perlu: 2 bukan 2.0. */

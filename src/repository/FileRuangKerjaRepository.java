@@ -31,7 +31,6 @@ public final class FileRuangKerjaRepository implements RuangKerjaRepository, Pen
 
     private final Path berkas;
     private final RuangKerjaRepository memori = new MemoriRuangKerjaRepository();
-    private final List<Pengguna> kontak = new ArrayList<>();
     private final boolean dimuatDariBerkas;
 
     /** Memuat isi berkas bila sudah ada; bila belum ada, repository mulai kosong. */
@@ -61,11 +60,13 @@ public final class FileRuangKerjaRepository implements RuangKerjaRepository, Pen
 
     private void muat() throws BerkasRusakException {
         List<RuangKerja> daftar = new ArrayList<>();
+        List<Pengguna> kontakDimuat = new ArrayList<>();
         try (BufferedReader pembaca = Files.newBufferedReader(berkas, StandardCharsets.UTF_8)) {
-            FormatBerkas.baca(pembaca, kontak, daftar);
+            FormatBerkas.baca(pembaca, kontakDimuat, daftar);
         } catch (IOException gagalBaca) {
             throw new BerkasRusakException("Berkas " + berkas + " tidak bisa dibaca: " + gagalBaca.getMessage());
         }
+        memori.pasangKontak(kontakDimuat);
         for (RuangKerja ruangKerja : daftar) {
             memori.simpan(ruangKerja);
         }
@@ -84,7 +85,7 @@ public final class FileRuangKerjaRepository implements RuangKerjaRepository, Pen
                 Files.createDirectories(folder);
             }
             try (BufferedWriter penulis = Files.newBufferedWriter(sementara, StandardCharsets.UTF_8)) {
-                FormatBerkas.tulis(penulis, kontak, memori.semua());
+                FormatBerkas.tulis(penulis, memori.semuaKontak(), memori.semua());
             }
             Files.move(sementara, berkas, StandardCopyOption.REPLACE_EXISTING);
         } catch (IOException gagalTulis) {
@@ -123,15 +124,22 @@ public final class FileRuangKerjaRepository implements RuangKerjaRepository, Pen
     }
 
     public List<Pengguna> getKontak() {
-        return Collections.unmodifiableList(new ArrayList<>(kontak));
+        return Collections.unmodifiableList(memori.semuaKontak());
     }
 
+    @Override
+    public List<Pengguna> semuaKontak() {
+        return memori.semuaKontak();
+    }
+
+    @Override
+    public void simpanKontak(Pengguna pengguna) {
+        memori.simpanKontak(pengguna);
+    }
+
+    @Override
     public void pasangKontak(List<Pengguna> kontakBaru) {
-        if (kontakBaru == null) {
-            throw new InputTidakValidException("Daftar kontak tidak boleh kosong.");
-        }
-        kontak.clear();
-        kontak.addAll(kontakBaru);
+        memori.pasangKontak(kontakBaru);
     }
 
     @Override

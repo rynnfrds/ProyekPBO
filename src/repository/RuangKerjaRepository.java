@@ -1,6 +1,7 @@
 package repository;
 
 import exception.RuangKerjaTidakDitemukanException;
+import model.Pengguna;
 import model.RuangKerja;
 
 import java.util.List;
@@ -18,4 +19,10 @@ public interface RuangKerjaRepository {
     List<RuangKerja> semua();
 
     boolean hapus(String kode);
+
+    List<Pengguna> semuaKontak();
+
+    void simpanKontak(Pengguna pengguna);
+
+    void pasangKontak(List<Pengguna> kontakBaru);
 }

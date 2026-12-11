@@ -11,18 +11,22 @@ import java.util.Objects;
 public final class Pengguna {
 
     private final String id;
-    private final String nama;
+    private String nama;
     private final List<RuangKerja> daftarRuangKerja = new ArrayList<>();
 
     public Pengguna(String id, String nama) {
         if (id == null || id.isBlank()) {
             throw new InputTidakValidException("ID pengguna wajib diisi.");
         }
-        if (nama == null || nama.isBlank()) {
+        this.id = id.trim().toUpperCase();
+        setNama(nama);
+    }
+
+    public void setNama(String namaBaru) {
+        if (namaBaru == null || namaBaru.isBlank()) {
             throw new InputTidakValidException("Nama pengguna wajib diisi.");
         }
-        this.id = id.trim().toUpperCase();
-        this.nama = nama.trim();
+        this.nama = namaBaru.trim();
     }
 
     public void tambahRuangKerja(RuangKerja ruangKerja) {

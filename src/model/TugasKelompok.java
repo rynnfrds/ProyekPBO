@@ -71,6 +71,21 @@ public final class TugasKelompok extends Tugas {
         }
     }
 
+    public void hapusAnggota(String idPengguna) {
+        tolakJikaSelesai("anggota");
+        Pengguna pengguna = cariAnggota(idPengguna);
+        if (pengguna == null) {
+            throw new InputTidakValidException("Anggota dengan ID " + idPengguna + " tidak ada di tugas ini.");
+        }
+        if (anggota.size() <= Konstanta.MIN_ANGGOTA_KELOMPOK) {
+            throw new InputTidakValidException(
+                    "Tugas kelompok butuh minimal " + Konstanta.MIN_ANGGOTA_KELOMPOK + " anggota.");
+        }
+        anggota.remove(pengguna);
+        anggotaSelesai.remove(pengguna.getId());
+        catatRiwayat("Anggota " + pengguna.getNama() + " dikeluarkan dari tugas kelompok");
+    }
+
     public void tandaiBagianSelesai(String idPengguna) {
         tolakJikaSelesai("bagian anggota");
         Pengguna pengguna = cariAnggota(idPengguna);

@@ -13,6 +13,7 @@ import aksi.RiwayatAksi;
 import exception.InputTidakValidException;
 import exception.RuangKerjaTidakDitemukanException;
 import exception.TodoException;
+import model.Pengguna;
 import model.RuangKerja;
 import model.Subtask;
 import model.Tugas;
@@ -22,8 +23,10 @@ import strategi.StrategiPrioritas;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 /**
  * Satu-satunya pintu masuk perubahan data dari GUI. Perubahan utama seperti
@@ -123,20 +126,169 @@ public final class TugasService {
 
     public void tandaiBagianSelesai(String kodeRuangKerja, String idTugas, String idPengguna)
             throws TodoException {
-        Tugas tugas = ambilTugas(kodeRuangKerja, idTugas);
-        if (!(tugas instanceof TugasKelompok)) {
-            throw new InputTidakValidException("Tugas ini bukan tugas kelompok.");
-        }
-        ((TugasKelompok) tugas).tandaiBagianSelesai(idPengguna);
+        ambilTugasKelompok(kodeRuangKerja, idTugas).tandaiBagianSelesai(idPengguna);
     }
 
     public void batalkanBagianSelesai(String kodeRuangKerja, String idTugas, String idPengguna)
             throws TodoException {
+        ambilTugasKelompok(kodeRuangKerja, idTugas).batalkanBagianSelesai(idPengguna);
+    }
+
+    public List<Pengguna> semuaKontak() {
+        return repo.semuaKontak();
+    }
+
+    public void daftarkanKontak(List<Pengguna> daftar) {
+        if (daftar == null) {
+            return;
+        }
+        List<Pengguna> tersimpan = repo.semuaKontak();
+        for (Pengguna pengguna : daftar) {
+            if (pengguna != null && !tersimpan.contains(pengguna)) {
+                repo.simpanKontak(pengguna);
+                tersimpan.add(pengguna);
+            }
+        }
+    }
+
+    /** ID kontak berurutan (P-01, P-02, dst.), dihitung dari ID terbesar yang sudah dipakai. */
+    public String buatIdKontak() {
+        int terbesar = 0;
+        for (Pengguna pengguna : semuaPenggunaTerkumpul()) {
+            String id = pengguna.getId().toUpperCase(Locale.ROOT);
+            if (id.startsWith("P-")) {
+                try {
+                    terbesar = Math.max(terbesar, Integer.parseInt(id.substring(2)));
+                } catch (NumberFormatException diabaikan) {
+                    terbesar = Math.max(terbesar, 0);
+                }
+            }
+        }
+        return String.format("P-%02d", terbesar + 1);
+    }
+
+    public Pengguna tambahKontak(String nama) {
+        if (nama == null || nama.isBlank()) {
+            throw new InputTidakValidException("Nama pengguna wajib diisi.");
+        }
+        String namaBersih = nama.trim();
+        for (Pengguna pengguna : semuaPenggunaTerkumpul()) {
+            if (pengguna.getNama().equalsIgnoreCase(namaBersih)) {
+                throw new InputTidakValidException("Nama anggota \"" + namaBersih + "\" sudah ada di daftar.");
+            }
+        }
+        Pengguna baru = new Pengguna(buatIdKontak(), namaBersih);
+        repo.simpanKontak(baru);
+        return baru;
+    }
+
+    public Pengguna ubahNamaKontak(String idPengguna, String namaBaru) {
+        if (idPengguna == null || idPengguna.isBlank()) {
+            throw new InputTidakValidException("ID pengguna wajib diisi.");
+        }
+        if (namaBaru == null || namaBaru.isBlank()) {
+            throw new InputTidakValidException("Nama pengguna wajib diisi.");
+        }
+        String idDicari = idPengguna.trim().toUpperCase(Locale.ROOT);
+        String namaBersih = namaBaru.trim();
+        for (Pengguna pengguna : semuaPenggunaTerkumpul()) {
+            if (!pengguna.getId().equals(idDicari) && pengguna.getNama().equalsIgnoreCase(namaBersih)) {
+                throw new InputTidakValidException("Nama anggota \"" + namaBersih + "\" sudah dipakai.");
+            }
+        }
+        Pengguna diperbarui = null;
+        for (Pengguna pengguna : repo.semuaKontak()) {
+            if (pengguna.getId().equals(idDicari)) {
+                pengguna.setNama(namaBersih);
+                diperbarui = pengguna;
+            }
+        }
+        for (Tugas tugas : semuaTugas()) {
+            if (tugas instanceof TugasKelompok kelompok) {
+                Pengguna anggota = kelompok.cariAnggota(idDicari);
+                if (anggota != null) {
+                    anggota.setNama(namaBersih);
+                    if (diperbarui == null) {
+                        diperbarui = anggota;
+                    }
+                }
+            }
+        }
+        if (diperbarui == null) {
+            throw new InputTidakValidException("Anggota dengan ID " + idPengguna + " tidak ditemukan.");
+        }
+        return diperbarui;
+    }
+
+    public Pengguna tambahAnggotaTugas(String kodeRuangKerja, String idTugas, String namaAnggota)
+            throws TodoException {
+        TugasKelompok kelompok = ambilTugasKelompok(kodeRuangKerja, idTugas);
+        if (kelompok.isSelesai()) {
+            throw new InputTidakValidException(
+                    "Tugas ini sudah selesai. Batalkan status selesai dulu sebelum mengubah anggota.");
+        }
+        if (namaAnggota == null || namaAnggota.isBlank()) {
+            throw new InputTidakValidException("Nama anggota wajib diisi.");
+        }
+        String namaBersih = namaAnggota.trim();
+        for (Pengguna ada : kelompok.getAnggota()) {
+            if (ada.getNama().equalsIgnoreCase(namaBersih)) {
+                throw new InputTidakValidException("Anggota \"" + ada.getNama() + "\" sudah ada di tugas ini.");
+            }
+        }
+        Pengguna anggota = null;
+        for (Pengguna pengguna : semuaPenggunaTerkumpul()) {
+            if (pengguna.getNama().equalsIgnoreCase(namaBersih)) {
+                anggota = pengguna;
+                break;
+            }
+        }
+        boolean kontakBaru = anggota == null;
+        if (kontakBaru) {
+            anggota = new Pengguna(buatIdKontak(), namaBersih);
+        }
+        TugasKelompok rancangan = (TugasKelompok) kelompok.salinDetail();
+        rancangan.tambahAnggota(anggota);
+        ubahTugas(kodeRuangKerja, rancangan);
+        if (kontakBaru) {
+            repo.simpanKontak(anggota);
+        }
+        return anggota;
+    }
+
+    public void hapusAnggotaTugas(String kodeRuangKerja, String idTugas, String idPengguna) throws TodoException {
+        TugasKelompok kelompok = ambilTugasKelompok(kodeRuangKerja, idTugas);
+        if (kelompok.isSelesai()) {
+            throw new InputTidakValidException(
+                    "Tugas ini sudah selesai. Batalkan status selesai dulu sebelum mengubah anggota.");
+        }
+        TugasKelompok rancangan = (TugasKelompok) kelompok.salinDetail();
+        rancangan.hapusAnggota(idPengguna);
+        ubahTugas(kodeRuangKerja, rancangan);
+    }
+
+    private TugasKelompok ambilTugasKelompok(String kodeRuangKerja, String idTugas)
+            throws RuangKerjaTidakDitemukanException {
         Tugas tugas = ambilTugas(kodeRuangKerja, idTugas);
         if (!(tugas instanceof TugasKelompok)) {
             throw new InputTidakValidException("Tugas ini bukan tugas kelompok.");
         }
-        ((TugasKelompok) tugas).batalkanBagianSelesai(idPengguna);
+        return (TugasKelompok) tugas;
+    }
+
+    private List<Pengguna> semuaPenggunaTerkumpul() {
+        Map<String, Pengguna> peta = new LinkedHashMap<>();
+        for (Pengguna pengguna : repo.semuaKontak()) {
+            peta.put(pengguna.getId(), pengguna);
+        }
+        for (Tugas tugas : semuaTugas()) {
+            if (tugas instanceof TugasKelompok kelompok) {
+                for (Pengguna anggota : kelompok.getAnggota()) {
+                    peta.putIfAbsent(anggota.getId(), anggota);
+                }
+            }
+        }
+        return new ArrayList<>(peta.values());
     }
 
     public Tugas ambilTugas(String kodeRuangKerja, String idTugas) throws RuangKerjaTidakDitemukanException {

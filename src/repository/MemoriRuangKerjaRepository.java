@@ -2,6 +2,7 @@ package repository;
 
 import exception.InputTidakValidException;
 import exception.RuangKerjaTidakDitemukanException;
+import model.Pengguna;
 import model.RuangKerja;
 
 import java.util.ArrayList;
@@ -13,6 +14,7 @@ import java.util.Map;
 public final class MemoriRuangKerjaRepository implements RuangKerjaRepository {
 
     private final Map<String, RuangKerja> data = new LinkedHashMap<>();
+    private final List<Pengguna> kontak = new ArrayList<>();
 
     @Override
     public void simpan(RuangKerja ruangKerja) {
@@ -50,5 +52,34 @@ public final class MemoriRuangKerjaRepository implements RuangKerjaRepository {
             return false;
         }
         return data.remove(kode.trim().toUpperCase()) != null;
+    }
+
+    @Override
+    public List<Pengguna> semuaKontak() {
+        return new ArrayList<>(kontak);
+    }
+
+    @Override
+    public void simpanKontak(Pengguna pengguna) {
+        if (pengguna == null) {
+            throw new InputTidakValidException("Kontak tidak boleh kosong.");
+        }
+        if (kontak.contains(pengguna)) {
+            throw new InputTidakValidException("ID anggota " + pengguna.getId() + " sudah dipakai.");
+        }
+        kontak.add(pengguna);
+    }
+
+    @Override
+    public void pasangKontak(List<Pengguna> kontakBaru) {
+        if (kontakBaru == null) {
+            throw new InputTidakValidException("Daftar kontak tidak boleh kosong.");
+        }
+        kontak.clear();
+        for (Pengguna pengguna : kontakBaru) {
+            if (pengguna != null && !kontak.contains(pengguna)) {
+                kontak.add(pengguna);
+            }
+        }
     }
 }
