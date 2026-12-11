@@ -22,7 +22,7 @@ public enum Ikon {
         p.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         p.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
         p.setColor(warna);
-        float tebal = Math.max(1.7f, sisi * 0.1f);
+        float tebal = Math.max(1.5f, sisi * 0.095f);
         p.setStroke(new BasicStroke(tebal, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         switch (this) {
             case TAMBAH:

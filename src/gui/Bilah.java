@@ -4,15 +4,15 @@ import javax.swing.JComponent;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
-import java.awt.Graphics2D;
 
 /**
- * Bilah progres bergaya blok: bingkai tebal, jejak abu, isi penuh warna. Jejak
- * tetap terlihat saat nilainya nol supaya bentuk bilahnya masih terbaca.
+ * Aturan progres datar bergaya garis cetak editorial: jejak krem batu dengan
+ * garis isi tinta tajam berujung siku tanpa bentuk pil.
  */
 public final class Bilah extends JComponent {
 
     private static final long serialVersionUID = 1L;
+    private static final Color JEJAK = Gaya.GARIS;
 
     private double nilai;
     private final Color isi;
@@ -20,7 +20,7 @@ public final class Bilah extends JComponent {
 
     public Bilah(Color isi, int tinggi) {
         this.isi = isi;
-        this.tinggi = tinggi;
+        this.tinggi = Math.max(2, tinggi);
     }
 
     public void pasangNilai(double nilaiBaru) {
@@ -45,22 +45,19 @@ public final class Bilah extends JComponent {
 
     @Override
     protected void paintComponent(Graphics g) {
-        Graphics2D p = (Graphics2D) g.create();
         int lebar = getWidth();
-        int tebal = this.tinggi;
-        if (lebar <= 4 || tebal <= 4) {
-            p.dispose();
+        int t = this.tinggi;
+        if (lebar <= 2 || t <= 1) {
             return;
         }
-        p.setColor(Gaya.ABU);
-        p.fillRect(0, 0, lebar, tebal);
-        p.setColor(isi);
-        p.fillRect(2, 2, (int) Math.round((lebar - 4) * nilai), tebal - 4);
-        p.setColor(Gaya.TINTA);
-        p.fillRect(0, 0, lebar, 2);
-        p.fillRect(0, tebal - 2, lebar, 2);
-        p.fillRect(0, 0, 2, tebal);
-        p.fillRect(lebar - 2, 0, 2, tebal);
-        p.dispose();
+        int atas = (getHeight() - t) / 2;
+        g.setColor(JEJAK);
+        g.fillRect(0, atas, lebar, t);
+
+        if (nilai > 0) {
+            int lebarIsi = Math.max(t, (int) Math.round(lebar * nilai));
+            g.setColor(isi);
+            g.fillRect(0, atas, Math.min(lebar, lebarIsi), t);
+        }
     }
 }

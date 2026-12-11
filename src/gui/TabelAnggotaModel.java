@@ -65,7 +65,7 @@ public final class TabelAnggotaModel extends AbstractTableModel {
 
     @Override
     public boolean isCellEditable(int baris, int kolom) {
-        return kolom == 1 && tugas != null && pendengar != null;
+        return kolom == 1 && tugas != null && !tugas.isSelesai() && pendengar != null;
     }
 
     @Override

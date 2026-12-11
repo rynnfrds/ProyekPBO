@@ -10,7 +10,7 @@ public final class TugasBerulang extends Tugas {
     /** Separuh tugas biasa: tugas rutin sudah terjadwal dan akan muncul lagi (BR-10). */
     private static final double PENGALI_BOBOT = 5.0;
 
-    private final int intervalHari;
+    private int intervalHari;
 
     public TugasBerulang(String id, String judul, LocalDate deadline, int bobot, double estimasiJam,
                          int intervalHari) {
@@ -36,6 +36,16 @@ public final class TugasBerulang extends Tugas {
     public TugasBerulang buatPeriodeBerikutnya(String idBaru) {
         return new TugasBerulang(idBaru, getJudul(), getDeadline().plusDays(intervalHari),
                 getBobot(), getEstimasiJam(), intervalHari);
+    }
+
+    @Override
+    public Tugas salinDetail() {
+        return new TugasBerulang(getId(), getJudul(), getDeadline(), getBobot(), getEstimasiJam(), intervalHari);
+    }
+
+    @Override
+    protected void ubahKhusus(Tugas rancangan) {
+        this.intervalHari = ((TugasBerulang) rancangan).intervalHari;
     }
 
     public int getIntervalHari() {

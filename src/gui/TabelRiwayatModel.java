@@ -39,7 +39,7 @@ public final class TabelRiwayatModel extends AbstractTableModel {
     public Object getValueAt(int baris, int kolom) {
         RiwayatStatus entri = daftar.get(baris);
         if (kolom == 0) {
-            return entri.getWaktuTampil();
+            return Gaya.formatWaktu(entri.getWaktu());
         }
         return entri.getKeterangan();
     }

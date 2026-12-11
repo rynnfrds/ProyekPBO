@@ -23,6 +23,11 @@ public final class TugasBiasa extends Tugas {
     }
 
     @Override
+    public Tugas salinDetail() {
+        return new TugasBiasa(getId(), getJudul(), getDeadline(), getBobot(), getEstimasiJam());
+    }
+
+    @Override
     public String getKodeJenis() {
         return Konstanta.KODE_TUGAS_BIASA;
     }

@@ -1,6 +1,7 @@
 package gui;
 
-import javax.swing.JComponent;
+import javax.swing.JCheckBox;
+import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.Dimension;
@@ -8,27 +9,69 @@ import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
+import java.awt.event.FocusAdapter;
+import java.awt.event.FocusEvent;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.awt.geom.RoundRectangle2D;
 import java.util.function.Consumer;
 
-/** Kotak centang digambar sendiri: bingkai hitam tebal, isi aksen saat dipilih. */
-public final class Centang extends JComponent {
+/** Kotak centang cetak: latar kertas dengan bingkai tajam, terisi tinta karbon saat dicentang. */
+public final class Centang extends JCheckBox {
 
     private static final long serialVersionUID = 1L;
+    private static final Color GARIS_DIAM = Gaya.TINTA_MUDA;
+    private static final Color GARIS_HOVER = Gaya.TINTA_SEKUNDER;
 
-    private final String teks;
-    private boolean terpilih;
+    private transient boolean kena;
     private transient Consumer<Boolean> saatUbah;
 
     public Centang(String teks) {
-        this.teks = teks;
+        super(teks);
+        setFont(Gaya.teks());
+        setAlignmentX(LEFT_ALIGNMENT);
+        setFocusPainted(false);
+        addItemListener(e -> {
+            if (saatUbah != null) {
+                saatUbah.accept(isSelected());
+            }
+        });
         setOpaque(false);
+        setFocusable(true);
         setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         addMouseListener(new MouseAdapter() {
             @Override
-            public void mouseClicked(MouseEvent kejadian) {
-                setTerpilih(!terpilih);
+            public void mouseEntered(MouseEvent kejadian) {
+                kena = true;
+                repaint();
+            }
+
+            @Override
+            public void mouseExited(MouseEvent kejadian) {
+                kena = false;
+                repaint();
+            }
+        });
+        addKeyListener(new KeyAdapter() {
+            @Override
+            public void keyPressed(KeyEvent kejadian) {
+                if (isEnabled() && kejadian.getKeyCode() == KeyEvent.VK_ENTER) {
+                    doClick();
+                    kejadian.consume();
+                }
+            }
+        });
+        addFocusListener(new FocusAdapter() {
+            @Override
+            public void focusGained(FocusEvent kejadian) {
+                repaint();
+            }
+
+            @Override
+            public void focusLost(FocusEvent kejadian) {
+                repaint();
             }
         });
     }
@@ -38,24 +81,30 @@ public final class Centang extends JComponent {
     }
 
     public boolean isTerpilih() {
-        return terpilih;
+        return isSelected();
     }
 
     public void setTerpilih(boolean nilai) {
-        if (this.terpilih == nilai) {
-            return;
-        }
-        this.terpilih = nilai;
+        setSelected(nilai);
+    }
+
+    @Override
+    public void setEnabled(boolean aktif) {
+        super.setEnabled(aktif);
+        setFocusable(aktif);
+        setCursor(aktif ? Cursor.getPredefinedCursor(Cursor.HAND_CURSOR) : Cursor.getDefaultCursor());
         repaint();
-        if (saatUbah != null) {
-            saatUbah.accept(nilai);
-        }
     }
 
     @Override
     public Dimension getPreferredSize() {
         FontMetrics ukuran = getFontMetrics(Gaya.teks());
-        return new Dimension(24 + 10 + ukuran.stringWidth(teks), 26);
+        return new Dimension(18 + 10 + ukuran.stringWidth(getText()) + 4, 26);
+    }
+
+    @Override
+    public Dimension getMaximumSize() {
+        return new Dimension(Integer.MAX_VALUE, getPreferredSize().height);
     }
 
     @Override
@@ -63,27 +112,38 @@ public final class Centang extends JComponent {
         Graphics2D p = (Graphics2D) g.create();
         p.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         p.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-        int sisi = 20;
+        int sisi = 18;
+        int kiri = 2;
         int atas = (getHeight() - sisi) / 2;
-        p.setColor(Gaya.PANEL);
-        p.fillRect(0, atas, sisi, sisi);
-        p.setColor(Gaya.TINTA);
-        p.fillRect(0, atas, sisi, 2);
-        p.fillRect(0, atas + sisi - 2, sisi, 2);
-        p.fillRect(0, atas, 2, sisi);
-        p.fillRect(sisi - 2, atas, 2, sisi);
-        if (terpilih) {
-            p.setColor(Gaya.AKSEN);
-            p.fillRect(3, atas + 3, sisi - 6, sisi - 6);
+        boolean aktif = isEnabled();
+        float busur = 6f;
+
+        if (isSelected()) {
+            p.setColor(aktif ? Gaya.TINTA : Gaya.GARIS_KUAT);
+            p.fill(new RoundRectangle2D.Float(kiri, atas, sisi, sisi, busur, busur));
             Graphics2D q = (Graphics2D) p.create();
-            q.translate(1, atas + 1);
-            Ikon.CENTANG.gambar(q, sisi - 2, Gaya.TINTA);
+            q.translate(kiri + 1, atas + 1);
+            Ikon.CENTANG.gambar(q, sisi - 2, Gaya.PANEL);
             q.dispose();
+        } else {
+            p.setColor(aktif ? Gaya.PANEL : Gaya.ABU);
+            p.fill(new RoundRectangle2D.Float(kiri + 0.5f, atas + 0.5f, sisi - 1f, sisi - 1f, busur, busur));
+            p.setColor(!aktif ? Gaya.GARIS : (kena ? GARIS_HOVER : GARIS_DIAM));
+            p.setStroke(new BasicStroke(1.25f));
+            p.draw(new RoundRectangle2D.Float(kiri + 0.75f, atas + 0.75f, sisi - 1.5f, sisi - 1.5f, busur, busur));
         }
+
+        if (isFocusOwner() && aktif) {
+            p.setColor(Gaya.AKSEN);
+            p.setStroke(new BasicStroke(1.5f));
+            p.draw(new RoundRectangle2D.Float(0.5f, Math.max(0.5f, atas - 1.5f),
+                    sisi + 3f, sisi + 3f, busur + 2f, busur + 2f));
+        }
+
         p.setFont(Gaya.teks());
-        p.setColor(Gaya.TINTA);
+        p.setColor(aktif ? Gaya.TINTA : Gaya.TINTA_MUDA);
         FontMetrics ukuran = p.getFontMetrics();
-        p.drawString(teks, sisi + 10, (getHeight() + ukuran.getAscent() - ukuran.getDescent()) / 2);
+        p.drawString(getText(), kiri + sisi + 10, (getHeight() + ukuran.getAscent() - ukuran.getDescent()) / 2);
         p.dispose();
     }
 }

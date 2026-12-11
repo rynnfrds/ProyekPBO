@@ -55,12 +55,4 @@ public final class RiwayatAksi {
     public boolean bisaRedo() {
         return !redoStack.isEmpty();
     }
-
-    public int jumlahUndo() {
-        return undoStack.size();
-    }
-
-    public int jumlahRedo() {
-        return redoStack.size();
-    }
 }

@@ -25,6 +25,41 @@ public final class TugasKelompok extends Tugas {
         super(id, judul, deadline, bobot, estimasiJam);
     }
 
+    @Override
+    public Tugas salinDetail() {
+        TugasKelompok salinan = new TugasKelompok(getId(), getJudul(), getDeadline(), getBobot(), getEstimasiJam());
+        salinan.anggota.addAll(anggota);
+        salinan.anggotaSelesai.addAll(anggotaSelesai);
+        return salinan;
+    }
+
+    @Override
+    protected void ubahKhusus(Tugas rancangan) {
+        TugasKelompok perubahan = (TugasKelompok) rancangan;
+        if (new LinkedHashSet<>(anggota).equals(new LinkedHashSet<>(perubahan.anggota))) {
+            return;
+        }
+        if (perubahan.anggota.size() < Konstanta.MIN_ANGGOTA_KELOMPOK) {
+            throw new InputTidakValidException(
+                    "Tugas kelompok butuh minimal " + Konstanta.MIN_ANGGOTA_KELOMPOK + " anggota.");
+        }
+        tolakJikaSelesai("anggota");
+        Set<String> selesaiBaru = new LinkedHashSet<>();
+        for (Pengguna pengguna : perubahan.anggota) {
+            String idAnggota = pengguna.getId();
+            boolean selesai = anggota.contains(pengguna)
+                    ? anggotaSelesai.contains(idAnggota) : perubahan.anggotaSelesai.contains(idAnggota);
+            if (selesai) {
+                selesaiBaru.add(idAnggota);
+            }
+        }
+        anggota.clear();
+        anggota.addAll(perubahan.anggota);
+        anggotaSelesai.clear();
+        anggotaSelesai.addAll(selesaiBaru);
+        catatRiwayat("Daftar anggota diperbarui");
+    }
+
     public void tambahAnggota(Pengguna pengguna) {
         tolakJikaSelesai("anggota");
         if (pengguna == null) {
@@ -32,7 +67,7 @@ public final class TugasKelompok extends Tugas {
         }
         if (!anggota.contains(pengguna)) {
             anggota.add(pengguna);
-            riwayatAnggota("Anggota " + pengguna.getNama() + " ditambahkan ke tugas kelompok");
+            catatRiwayat("Anggota " + pengguna.getNama() + " ditambahkan ke tugas kelompok");
         }
     }
 
@@ -43,7 +78,7 @@ public final class TugasKelompok extends Tugas {
             throw new InputTidakValidException("Anggota dengan ID " + idPengguna + " tidak ada di tugas ini.");
         }
         if (anggotaSelesai.add(pengguna.getId())) {
-            riwayatAnggota("Bagian " + pengguna.getNama() + " ditandai selesai");
+            catatRiwayat("Bagian " + pengguna.getNama() + " ditandai selesai");
         }
     }
 
@@ -54,7 +89,7 @@ public final class TugasKelompok extends Tugas {
             throw new InputTidakValidException("Anggota dengan ID " + idPengguna + " tidak ada di tugas ini.");
         }
         if (anggotaSelesai.remove(pengguna.getId())) {
-            riwayatAnggota("Bagian " + pengguna.getNama() + " dibatalkan selesainya");
+            catatRiwayat("Bagian " + pengguna.getNama() + " dibatalkan selesainya");
         }
     }
 
@@ -113,10 +148,6 @@ public final class TugasKelompok extends Tugas {
 
     public int hitungBagianSelesai() {
         return anggotaSelesai.size();
-    }
-
-    private void riwayatAnggota(String keterangan) {
-        catatRiwayat(keterangan);
     }
 
     @Override

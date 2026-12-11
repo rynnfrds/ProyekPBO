@@ -1,61 +1,139 @@
 package gui;
 
+import javax.swing.AbstractAction;
 import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JComponent;
+import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextField;
+import javax.swing.KeyStroke;
 import javax.swing.UIManager;
+import javax.swing.border.AbstractBorder;
 import javax.swing.border.Border;
+import java.awt.BasicStroke;
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.FontFormatException;
+import java.awt.FontMetrics;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
 import java.awt.GraphicsEnvironment;
+import java.awt.Insets;
 import java.awt.Rectangle;
+import java.awt.RenderingHints;
 import java.awt.Window;
+import java.awt.event.ActionEvent;
+import java.awt.event.FocusAdapter;
+import java.awt.event.FocusEvent;
+import java.awt.event.KeyEvent;
+import java.awt.geom.RoundRectangle2D;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.Locale;
 
 /**
- * Satu sumber untuk warna, huruf, dan jarak. Bahasa visualnya neo-brutalis:
- * kertas hangat, garis hitam tebal, bayangan blok tanpa blur, dan satu warna
- * aksen yang dipakai hemat supaya tetap jadi penekanan.
+ * Token visual terpusat bergaya Editorial Ink & Paper:
+ * rel arang gelap di kiri, meja kertas gading hangat di kanan,
+ * garis tipis presisi, sudut cetak tajam, dan satu aksen tinta vermilion.
  */
 public final class Gaya {
 
-    public static final Color KERTAS = new Color(0xF1EADA);
-    public static final Color PANEL = new Color(0xFFFDF6);
-    public static final Color TINTA = new Color(0x121110);
-    public static final Color TINTA_MUDA = new Color(0x4C473C);
-    public static final Color GARIS = new Color(0x121110);
-    public static final Color AKSEN = new Color(0xFFD23F);
-    public static final Color MERAH = new Color(0xFF3B1F);
-    public static final Color MERAH_LEMBUT = new Color(0xFFD8CD);
-    public static final Color MERAH_TEKS = new Color(0xA81400);
-    public static final Color HIJAU = new Color(0x0A6B33);
-    public static final Color HIJAU_LEMBUT = new Color(0xD6EFDF);
-    public static final Color ABU = new Color(0xE2DBCA);
+    // Rel sidebar arang hangat.
+    public static final Color REL = new Color(0x1A1916);
+    public static final Color REL_HOVER = new Color(0x23211D);
+    public static final Color REL_AKTIF = new Color(0x2B2823);
+    public static final Color REL_GARIS = new Color(0x332F29);
+    public static final Color REL_GARIS_AKTIF = new Color(0x4A443B);
+    public static final Color REL_TEKS = new Color(0xF4F0E8);
+    public static final Color REL_SEKUNDER = new Color(0xC2BAB0);
+    public static final Color REL_MUDA = new Color(0x948B7E);
+    public static final Color SIDEBAR = REL;
 
-    /** Tebal garis tepi dan jarak bayangan blok, dipakai semua komponen. */
-    public static final int TEBAL = 3;
-    public static final int BAYANG = 5;
+    // Permukaan kertas hangat.
+    public static final Color KERTAS = new Color(0xF5F1E8);
+    public static final Color PANEL = new Color(0xFDFBF7);
+    public static final Color PANEL_REDUP = new Color(0xEDE7DB);
+    public static final Color HOVER = new Color(0xEAE3D5);
+    public static final Color TERPILIH = new Color(0xF1E6D6);
+    public static final Color ABU = new Color(0xEAE4D9);
+
+    // Garis struktur cetak (hairline dan aturan tinta).
+    public static final Color GARIS = new Color(0xDCD4C6);
+    public static final Color GARIS_KUAT = new Color(0xB8AE9C);
+    public static final Color GARIS_TINTA = new Color(0x23201C);
+    public static final Color GARIS_TABEL = new Color(0xECE6DA);
+
+    // Tiga peran teks tinta pada kertas hangat (kontras >= 4.5:1).
+    public static final Color TINTA = new Color(0x181613);
+    public static final Color TINTA_SEKUNDER = new Color(0x4D473E);
+    public static final Color TINTA_MUDA = new Color(0x665E52);
+
+    // Satu warna aksen: tinta stempel vermilion.
+    public static final Color AKSEN = new Color(0xB53822);
+    public static final Color AKSEN_HOVER = new Color(0x992D1A);
+    public static final Color AKSEN_TEKAN = new Color(0x7D2313);
+    public static final Color AKSEN_LEMBUT = new Color(0xF7E6E2);
+    public static final Color AKSEN_TEKS = new Color(0x992D1A);
+
+    // Warna semantik yang diselaraskan ke palet Ink & Paper.
+    public static final Color MERAH = new Color(0xB53822);
+    public static final Color MERAH_LEMBUT = new Color(0xF9EAE6);
+    public static final Color MERAH_GARIS = new Color(0xDFB5AB);
+    public static final Color MERAH_TEKS = new Color(0x8C2414);
+
+    public static final Color KUNING = new Color(0x9A6408);
+    public static final Color KUNING_LEMBUT = new Color(0xF7EED8);
+    public static final Color KUNING_GARIS = new Color(0xDFC68E);
+    public static final Color KUNING_TEKS = new Color(0x754A04);
+
+    public static final Color HIJAU = new Color(0x2E6444);
+    public static final Color HIJAU_LEMBUT = new Color(0xE6EFE9);
+    public static final Color PROSES = new Color(0x2C5282);
+
+    // Skala sudut cetak tajam dan garis tipis.
+    public static final int TEBAL = 1;
+    public static final int BAYANG = 0;
+    public static final int RADIUS_PANEL = 4;
+    public static final int RADIUS_KONTROL = 4;
+    public static final int RADIUS_KECIL = 2;
+
+    private static final String[] HARI = {
+            "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"
+    };
+    private static final String[] HARI_SINGKAT = {
+            "Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"
+    };
+    private static final String[] BULAN = {
+            "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+            "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+    };
+    private static final String[] BULAN_SINGKAT = {
+            "Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
+            "Jul", "Agu", "Sep", "Okt", "Nov", "Des"
+    };
 
     private static final Font ARCHIVO = muat("ArchivoBlack-Regular.ttf", Font.BOLD);
     private static final Font BARLOW = muat("Barlow-Regular.ttf", Font.PLAIN);
     private static final Font BARLOW_MEDIUM = muat("Barlow-Medium.ttf", Font.PLAIN);
+    private static final Font BARLOW_SEMIBOLD = muat("Barlow-SemiBold.ttf", Font.BOLD);
     private static final Font BARLOW_TEBAL = muat("Barlow-Bold.ttf", Font.BOLD);
     private static final Font MONO = muat("SpaceMono-Regular.ttf", Font.PLAIN);
     private static final Font MONO_TEBAL = muat("SpaceMono-Bold.ttf", Font.BOLD);
 
     static {
         GraphicsEnvironment lingkungan = GraphicsEnvironment.getLocalGraphicsEnvironment();
-        Font[] daftar = {ARCHIVO, BARLOW, BARLOW_MEDIUM, BARLOW_TEBAL, MONO, MONO_TEBAL};
+        Font[] daftar = {ARCHIVO, BARLOW, BARLOW_MEDIUM, BARLOW_SEMIBOLD, BARLOW_TEBAL, MONO, MONO_TEBAL};
         for (Font huruf : daftar) {
             lingkungan.registerFont(huruf);
         }
@@ -75,7 +153,7 @@ public final class Gaya {
             hasil = bacaDariBerkas(nama);
         }
         if (hasil == null) {
-            return new Font("Segoe UI", gayaCadangan, 12);
+            return new Font("Segoe UI", gayaCadangan, 13);
         }
         return hasil;
     }
@@ -103,32 +181,40 @@ public final class Gaya {
         }
     }
 
+    public static Font judulMerek() {
+        return ARCHIVO.deriveFont(16f);
+    }
+
+    public static Font angkaBesar() {
+        return ARCHIVO.deriveFont(24f);
+    }
+
     public static Font judulBesar() {
-        return ARCHIVO.deriveFont(32f);
+        return BARLOW_TEBAL.deriveFont(26f);
     }
 
     public static Font judulSedang() {
-        return ARCHIVO.deriveFont(19f);
+        return BARLOW_TEBAL.deriveFont(19f);
     }
 
     public static Font judulKecil() {
-        return ARCHIVO.deriveFont(14f);
+        return BARLOW_SEMIBOLD.deriveFont(15f);
     }
 
     public static Font teks() {
-        return BARLOW.deriveFont(14f);
+        return BARLOW.deriveFont(13f);
     }
 
     public static Font teksMedium() {
-        return BARLOW_MEDIUM.deriveFont(14f);
+        return BARLOW_MEDIUM.deriveFont(13f);
     }
 
     public static Font teksTebal() {
-        return BARLOW_TEBAL.deriveFont(13.5f);
+        return BARLOW_SEMIBOLD.deriveFont(13f);
     }
 
     public static Font teksBesar() {
-        return BARLOW_TEBAL.deriveFont(17f);
+        return BARLOW_SEMIBOLD.deriveFont(15f);
     }
 
     public static Font mono() {
@@ -136,20 +222,15 @@ public final class Gaya {
     }
 
     public static Font monoKecil() {
-        return MONO.deriveFont(10.5f);
+        return MONO.deriveFont(12f);
     }
 
     public static Font monoTebal() {
-        return MONO_TEBAL.deriveFont(12f);
+        return MONO_TEBAL.deriveFont(13f);
     }
 
-    /** Label kecil semua kapital untuk judul bagian. */
     public static Font labelKecil() {
-        return MONO_TEBAL.deriveFont(10.5f);
-    }
-
-    public static Font huruf(int gaya, int ukuran) {
-        return BARLOW.deriveFont(gaya, (float) ukuran);
+        return BARLOW_MEDIUM.deriveFont(12f);
     }
 
     public static Border jarak(int atas, int kiri, int bawah, int kanan) {
@@ -157,61 +238,240 @@ public final class Gaya {
     }
 
     public static JButton tombol(String teks) {
-        return new TombolKotak(teks, null, PANEL);
+        return new TombolKotak(teks, null, TombolKotak.Varian.SEKUNDER);
     }
 
     public static JButton tombol(String teks, Ikon ikon) {
-        return new TombolKotak(teks, ikon, PANEL);
+        return new TombolKotak(teks, ikon, TombolKotak.Varian.SEKUNDER);
     }
 
     public static JButton tombolUtama(String teks) {
-        return new TombolKotak(teks, null, AKSEN);
+        return new TombolKotak(teks, null, TombolKotak.Varian.UTAMA);
     }
 
     public static JButton tombolUtama(String teks, Ikon ikon) {
-        return new TombolKotak(teks, ikon, AKSEN);
+        return new TombolKotak(teks, ikon, TombolKotak.Varian.UTAMA);
     }
 
-    public static JLabel label(String teks) {
-        JLabel label = new JLabel(teks);
-        label.setFont(teks());
-        label.setForeground(TINTA);
-        return label;
+    public static JButton tombolBahaya(String teks) {
+        return new TombolKotak(teks, null, TombolKotak.Varian.BAHAYA);
+    }
+
+    public static JButton tombolBahaya(String teks, Ikon ikon) {
+        return new TombolKotak(teks, ikon, TombolKotak.Varian.BAHAYA);
+    }
+
+    public static JButton tombolGelap(String teks, Ikon ikon) {
+        return new TombolKotak(teks, ikon, TombolKotak.Varian.GELAP);
+    }
+
+    public static JButton tombolBahayaGelap(String teks, Ikon ikon) {
+        return new TombolKotak(teks, ikon, TombolKotak.Varian.BAHAYA_GELAP);
+    }
+
+    /** Tombol kotak kecil 34px untuk tombol - / + angka dan navigasi ringkas. */
+    public static JButton tombolLangkah(String simbol) {
+        return new TombolKotak(simbol, 34);
+    }
+
+    /** Wadah pesan kesalahan sebaris di dalam form agar tidak perlu pop-up mengganggu. */
+    public static Kotak buatBannerGalat(JLabel labelPesan) {
+        Kotak banner = new Kotak(new BorderLayout(), MERAH_LEMBUT, RADIUS_KONTROL, TEBAL, MERAH_GARIS);
+        banner.setBorder(jarak(8, 12, 8, 12));
+        labelPesan.setFont(teksMedium());
+        labelPesan.setForeground(MERAH_TEKS);
+        banner.add(labelPesan, BorderLayout.CENTER);
+        banner.setVisible(false);
+        return banner;
     }
 
     public static JLabel labelKecil(String teks) {
-        JLabel label = new JLabel(teks.toUpperCase());
+        JLabel label = new JLabel(teks);
         label.setFont(labelKecil());
         label.setForeground(TINTA_MUDA);
         return label;
     }
 
+    /** Lencana tombol pintas bergaya keycap untuk penunjuk keyboard seperti Ctrl+S. */
+    public static JLabel kunci(String teks) {
+        JLabel lencana = new JLabel(teks) {
+            private static final long serialVersionUID = 1L;
+
+            @Override
+            public Dimension getMaximumSize() {
+                return getPreferredSize();
+            }
+
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D p = (Graphics2D) g.create();
+                p.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                int w = getWidth();
+                int h = getHeight();
+                int busur = RADIUS_KECIL * 2;
+                p.setColor(PANEL_REDUP);
+                p.fill(new RoundRectangle2D.Float(0.5f, 0.5f, w - 1f, h - 1f, busur, busur));
+                p.setColor(GARIS_KUAT);
+                p.setStroke(new BasicStroke(1f));
+                p.draw(new RoundRectangle2D.Float(0.5f, 0.5f, w - 1f, h - 1f, busur, busur));
+                p.dispose();
+                super.paintComponent(g);
+            }
+        };
+        lencana.setOpaque(false);
+        lencana.setFont(monoKecil());
+        lencana.setForeground(TINTA_SEKUNDER);
+        lencana.setBorder(jarak(2, 6, 2, 6));
+        return lencana;
+    }
+
+    /** Pemisah tipis tegak 1px di toolbar agar kelompok tombol mudah dibaca. */
+    public static JPanel sekatVertikal() {
+        JPanel sekat = new JPanel();
+        sekat.setOpaque(true);
+        sekat.setBackground(GARIS_KUAT);
+        Dimension ukuran = new Dimension(1, 20);
+        sekat.setPreferredSize(ukuran);
+        sekat.setMinimumSize(ukuran);
+        sekat.setMaximumSize(ukuran);
+        return sekat;
+    }
+
+    /** Menyusun komponen mendatar dengan jarak pasti di antaranya tanpa celah samping. */
+    public static JPanel deret(int jarak, JComponent... komponen) {
+        JPanel panel = new JPanel();
+        panel.setLayout(new BoxLayout(panel, BoxLayout.X_AXIS));
+        panel.setOpaque(false);
+        for (int i = 0; i < komponen.length; i++) {
+            if (i > 0) {
+                panel.add(Box.createHorizontalStrut(jarak));
+            }
+            panel.add(komponen[i]);
+        }
+        return panel;
+    }
+
     /** Satu baris form: label kiri selebar tetap, isian di kanan. */
     public static JPanel baris(String teksLabel, JComponent komponen) {
-        JPanel baris = new JPanel(new BorderLayout(14, 0));
+        JPanel baris = new JPanel(new BorderLayout(16, 0));
         baris.setOpaque(false);
         JLabel label = new JLabel(teksLabel);
+        JComponent tujuan = komponen instanceof PilihTanggal kalender ? kalender.tombolIsian() : komponen;
+        label.setLabelFor(tujuan);
+        if (tujuan instanceof javax.swing.AbstractButton) {
+            tujuan.getAccessibleContext().setAccessibleName(teksLabel);
+        }
         label.setFont(teksMedium());
-        label.setForeground(TINTA);
-        label.setPreferredSize(new Dimension(150, 34));
+        label.setForeground(TINTA_SEKUNDER);
+        label.setPreferredSize(new Dimension(136, 36));
         baris.add(label, BorderLayout.WEST);
         baris.add(komponen, BorderLayout.CENTER);
         return baris;
     }
 
     public static JTextField isian(int lebar) {
-        JTextField isian = new JTextField();
+        return isian(lebar, null);
+    }
+
+    /** Kolom teks dengan petunjuk samar saat kosong supaya pengguna tahu isi yang diharapkan. */
+    public static JTextField isian(int lebar, String petunjuk) {
+        JTextField isian = new JTextField() {
+            private static final long serialVersionUID = 1L;
+
+            @Override
+            public Dimension getMaximumSize() {
+                return getPreferredSize();
+            }
+
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D p = (Graphics2D) g.create();
+                p.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                p.setColor(isEnabled() ? getBackground() : ABU);
+                int busur = RADIUS_KONTROL * 2;
+                p.fill(new RoundRectangle2D.Float(0.5f, 0.5f, getWidth() - 1f, getHeight() - 1f, busur, busur));
+                p.dispose();
+                super.paintComponent(g);
+                if (petunjuk != null && !petunjuk.isEmpty() && getText().isEmpty()) {
+                    Graphics2D q = (Graphics2D) g.create();
+                    q.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+                    q.setFont(getFont());
+                    q.setColor(TINTA_MUDA);
+                    Insets batas = getInsets();
+                    FontMetrics ukuran = q.getFontMetrics();
+                    q.drawString(petunjuk, batas.left,
+                            (getHeight() + ukuran.getAscent() - ukuran.getDescent()) / 2);
+                    q.dispose();
+                }
+            }
+        };
+        isian.setOpaque(false);
         isian.setFont(teks());
         isian.setForeground(TINTA);
+        isian.setDisabledTextColor(TINTA_MUDA);
         isian.setBackground(PANEL);
         isian.setCaretColor(TINTA);
-        isian.setSelectionColor(AKSEN);
+        isian.setSelectionColor(AKSEN_LEMBUT);
         isian.setSelectedTextColor(TINTA);
-        isian.setPreferredSize(new Dimension(lebar, 34));
-        isian.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(TINTA, 2),
-                jarak(6, 10, 6, 10)));
+        isian.setPreferredSize(new Dimension(lebar, 36));
+        isian.setBorder(new BingkaiIsian());
+        isian.addFocusListener(new FocusAdapter() {
+            @Override
+            public void focusGained(FocusEvent kejadian) {
+                isian.repaint();
+            }
+
+            @Override
+            public void focusLost(FocusEvent kejadian) {
+                isian.repaint();
+            }
+        });
         return isian;
+    }
+
+    /** Garis tepi cetak untuk kolom input dengan sorotan tinta vermilion saat fokus. */
+    private static final class BingkaiIsian extends AbstractBorder {
+
+        private static final long serialVersionUID = 1L;
+
+        @Override
+        public void paintBorder(Component c, Graphics g, int x, int y, int width, int height) {
+            Graphics2D p = (Graphics2D) g.create();
+            p.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            boolean fokus = c.isFocusOwner() && c.isEnabled();
+            p.setColor(!c.isEnabled() ? GARIS : (fokus ? AKSEN : GARIS_KUAT));
+            float tebal = fokus ? 1.5f : 1f;
+            float offset = tebal / 2f;
+            int busur = RADIUS_KONTROL * 2;
+            p.setStroke(new BasicStroke(tebal));
+            p.draw(new RoundRectangle2D.Float(x + offset, y + offset, width - tebal, height - tebal, busur, busur));
+            p.dispose();
+        }
+
+        @Override
+        public Insets getBorderInsets(Component c) {
+            return new Insets(6, 12, 6, 12);
+        }
+
+        @Override
+        public Insets getBorderInsets(Component c, Insets insets) {
+            insets.set(6, 12, 6, 12);
+            return insets;
+        }
+    }
+
+    /** Memungkinkan dialog ditutup cepat dengan tombol Escape. */
+    public static void pasangTutupEscape(JDialog dialog) {
+        dialog.getRootPane().getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW)
+                .put(KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), "tutupDialog");
+        dialog.getRootPane().getActionMap().put("tutupDialog", new AbstractAction() {
+            private static final long serialVersionUID = 1L;
+
+            @Override
+            public void actionPerformed(ActionEvent kejadian) {
+                dialog.dispose();
+            }
+        });
     }
 
     public static JScrollPane gulungan(JComponent isi) {
@@ -235,17 +495,17 @@ public final class Gaya {
 
     /** Warna teks yang tetap terbaca di atas warna latar tertentu. */
     public static Color warnaTeks(Color latar) {
-        return kecerahan(latar) < 0.55 ? PANEL : TINTA;
+        return kecerahan(latar) < 0.50 ? PANEL : TINTA;
     }
 
     public static Color lebihTerang(Color warna) {
         float[] hsb = Color.RGBtoHSB(warna.getRed(), warna.getGreen(), warna.getBlue(), null);
-        return Color.getHSBColor(hsb[0], hsb[1], Math.min(1f, hsb[2] + 0.09f));
+        return Color.getHSBColor(hsb[0], hsb[1], Math.min(1f, hsb[2] + 0.06f));
     }
 
     public static Color lebihGelap(Color warna) {
         float[] hsb = Color.RGBtoHSB(warna.getRed(), warna.getGreen(), warna.getBlue(), null);
-        return Color.getHSBColor(hsb[0], hsb[1], Math.max(0f, hsb[2] - 0.1f));
+        return Color.getHSBColor(hsb[0], hsb[1], Math.max(0f, hsb[2] - 0.08f));
     }
 
     public static double kecerahan(Color warna) {
@@ -272,12 +532,15 @@ public final class Gaya {
         UIManager.put("ToolTip.font", teks());
         UIManager.put("ToolTip.background", PANEL);
         UIManager.put("ToolTip.foreground", TINTA);
+        UIManager.put("OptionPane.background", KERTAS);
+        UIManager.put("Panel.background", KERTAS);
+        UIManager.put("OptionPane.messageForeground", TINTA);
         UIManager.put("OptionPane.messageFont", teks());
         UIManager.put("OptionPane.buttonFont", teksTebal());
         UIManager.put("TabbedPane.font", teksTebal());
     }
 
-    /** Angka jam tanpa nol yang tidak perlu: 2 bukan 2,0. */
+    /** Angka jam tanpa nol yang tidak perlu: 2 bukan 2.0. */
     public static String formatJam(double jam) {
         if (jam == Math.rint(jam)) {
             return String.format(Locale.ROOT, "%.0f jam", jam);
@@ -286,6 +549,44 @@ public final class Gaya {
     }
 
     public static String formatPersen(double nilai) {
-        return String.format("%.0f%%", nilai);
+        return String.format(Locale.ROOT, "%.0f%%", nilai);
+    }
+
+    /** Tanggal lengkap Indonesia: hari, tanggal, bulan penuh, tahun (contoh: Jumat, 18 Desember 2026). */
+    static String formatWaktu(java.time.LocalDateTime waktu) {
+        return formatTanggalLengkap(waktu.toLocalDate()) + " · "
+                + waktu.toLocalTime().format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"));
+    }
+
+    static String alasanBelumBisaSelesai(model.Tugas tugas) {
+        if (tugas.getDaftarSubtask().stream().anyMatch(subtask -> !subtask.isSelesai())) {
+            return "Selesaikan semua subtask terlebih dahulu";
+        }
+        if (tugas instanceof model.TugasKelompok kelompok) {
+            if (kelompok.getAnggota().size() < model.Konstanta.MIN_ANGGOTA_KELOMPOK) {
+                return "Tugas kelompok butuh minimal " + model.Konstanta.MIN_ANGGOTA_KELOMPOK + " anggota";
+            }
+            if (kelompok.hitungBagianSelesai() < kelompok.getAnggota().size()) {
+                return "Centang bagian semua anggota terlebih dahulu";
+            }
+        }
+        return null;
+    }
+
+    public static String formatTanggalLengkap(LocalDate tanggal) {
+        if (tanggal == null) {
+            return "-";
+        }
+        return HARI[tanggal.getDayOfWeek().getValue() - 1]
+                + ", " + tanggal.getDayOfMonth()
+                + " " + BULAN[tanggal.getMonthValue() - 1]
+                + " " + tanggal.getYear();
+    }
+
+    public static String formatBulanTahun(YearMonth bulan) {
+        if (bulan == null) {
+            return "";
+        }
+        return BULAN[bulan.getMonthValue() - 1] + " " + bulan.getYear();
     }
 }

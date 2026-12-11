@@ -11,9 +11,13 @@ import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
+import java.awt.RenderingHints;
+import java.awt.geom.RoundRectangle2D;
 
-/** Mengganti scrollbar bawaan sistem dengan batang datar bergaris tegas. */
+/** Mengganti scrollbar bawaan sistem dengan batang tipis batu hangat yang menyatu dengan kertas. */
 public final class Gulir {
+
+    private static final Color WARNA_BATANG = new Color(0x82786B);
 
     private Gulir() {
         throw new IllegalStateException("Class gulir tidak untuk diinstansiasi.");
@@ -32,8 +36,8 @@ public final class Gulir {
     }
 
     public static void pasang(JScrollBar batang) {
-        batang.setBackground(Gaya.ABU);
-        batang.setPreferredSize(new Dimension(12, 12));
+        batang.setOpaque(false);
+        batang.setPreferredSize(new Dimension(14, 14));
         batang.setUI(new BatangDatar());
         batang.setBorder(BorderFactory.createEmptyBorder());
     }
@@ -44,8 +48,8 @@ public final class Gulir {
 
         @Override
         protected void configureScrollBarColors() {
-            thumbColor = Gaya.TINTA;
-            trackColor = Gaya.ABU;
+            thumbColor = WARNA_BATANG;
+            trackColor = Gaya.PANEL;
         }
 
         @Override
@@ -68,20 +72,27 @@ public final class Gulir {
 
         @Override
         protected void paintTrack(Graphics g, JComponent komponen, Rectangle jejak) {
-            g.setColor(Gaya.ABU);
-            g.fillRect(jejak.x, jejak.y, jejak.width, jejak.height);
+            // Jalur dibiarkan transparan agar menyatu dengan panel induknya.
         }
 
         @Override
         protected void paintThumb(Graphics g, JComponent komponen, Rectangle ibu) {
+            if (ibu.width <= 0 || ibu.height <= 0) {
+                return;
+            }
             Graphics2D p = (Graphics2D) g.create();
-            p.setColor(Gaya.TINTA);
+            p.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            p.setColor(WARNA_BATANG);
             boolean tegak = komponen instanceof JScrollBar
                     && ((JScrollBar) komponen).getOrientation() == JScrollBar.VERTICAL;
             if (tegak) {
-                p.fillRect(ibu.x + 2, ibu.y, ibu.width - 4, ibu.height);
+                int w = Math.max(4, ibu.width - 2);
+                int busur = Math.min(4, w);
+                p.fill(new RoundRectangle2D.Float(ibu.x + 1, ibu.y + 2, w, Math.max(8, ibu.height - 4), busur, busur));
             } else {
-                p.fillRect(ibu.x, ibu.y + 2, ibu.width, ibu.height - 4);
+                int h = Math.max(4, ibu.height - 2);
+                int busur = Math.min(4, h);
+                p.fill(new RoundRectangle2D.Float(ibu.x + 2, ibu.y + 1, Math.max(8, ibu.width - 4), h, busur, busur));
             }
             p.dispose();
         }
@@ -90,10 +101,5 @@ public final class Gulir {
         protected Dimension getMinimumThumbSize() {
             return new Dimension(24, 24);
         }
-    }
-
-    /** Warna bantu untuk komponen yang tetap memakai scrollbar bawaan. */
-    static Color warnaJejak() {
-        return Gaya.ABU;
     }
 }

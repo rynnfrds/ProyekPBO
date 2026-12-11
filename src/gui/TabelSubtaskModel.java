@@ -1,6 +1,5 @@
 package gui;
 
-import model.Konstanta;
 import model.Subtask;
 
 import javax.swing.table.AbstractTableModel;
@@ -25,6 +24,7 @@ public final class TabelSubtaskModel extends AbstractTableModel {
 
     private transient List<Subtask> daftar = new ArrayList<>();
     private transient PendengarCentang pendengar;
+    private boolean bisaDiubah = true;
 
     public void pasangData(List<Subtask> daftarSubtask) {
         this.daftar = new ArrayList<>(daftarSubtask);
@@ -40,6 +40,10 @@ public final class TabelSubtaskModel extends AbstractTableModel {
             return null;
         }
         return daftar.get(baris);
+    }
+
+    void setBisaDiubah(boolean nilai) {
+        bisaDiubah = nilai;
     }
 
     @Override
@@ -64,7 +68,7 @@ public final class TabelSubtaskModel extends AbstractTableModel {
 
     @Override
     public boolean isCellEditable(int baris, int kolom) {
-        return kolom == 2 && pendengar != null;
+        return kolom == 2 && bisaDiubah && pendengar != null;
     }
 
     @Override
@@ -74,7 +78,7 @@ public final class TabelSubtaskModel extends AbstractTableModel {
             case 0:
                 return subtask.getJudul();
             case 1:
-                return Konstanta.FORMAT_TANGGAL.format(subtask.getDeadline());
+                return Gaya.formatTanggalLengkap(subtask.getDeadline());
             case 2:
                 return subtask.isSelesai();
             default:

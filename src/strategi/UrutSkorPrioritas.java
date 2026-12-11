@@ -10,8 +10,10 @@ import java.util.List;
 public final class UrutSkorPrioritas implements StrategiPrioritas {
 
     private static final Comparator<Tugas> PEMBANDING =
-            Comparator.comparing(Tugas::isTerlambat).reversed()
-                    .thenComparing(Comparator.comparingDouble(Tugas::hitungPrioritas).reversed())
+            Comparator.comparing(Tugas::isSelesai)
+                    .thenComparing(Comparator.comparing(Tugas::isTerlambat).reversed())
+                    .thenComparing(Comparator.comparingDouble((Tugas tugas) -> tugas.isSelesai()
+                            ? 0 : tugas.hitungPrioritas()).reversed())
                     .thenComparing(Tugas::getDeadline)
                     .thenComparing(Tugas::getJudul);
 

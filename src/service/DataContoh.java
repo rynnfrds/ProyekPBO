@@ -1,11 +1,9 @@
 package service;
 
 import exception.TodoException;
-import model.Konstanta;
 import model.MataKuliah;
 import model.Pengguna;
 import model.Proyek;
-import model.RuangKerja;
 import model.Tugas;
 import model.TugasBiasa;
 import model.TugasBerulang;
@@ -85,15 +83,5 @@ public final class DataContoh {
         compfest.tambahTugas(new TugasBiasa("TGS-008", "Rapat divisi acara", hariIni.plusDays(3), 2, 2));
         compfest.tambahTugas(new TugasBiasa("TGS-009", "Desain poster acara", hariIni.plusDays(4), 3, 3));
         compfest.tambahTugas(new TugasBiasa("TGS-010", "Konfirmasi venue", hariIni.plusDays(1), 3, 1));
-    }
-
-    /** Ringkasan singkat untuk ditampilkan di awal, boleh dibuang kalau tidak perlu. */
-    public static String ringkas(List<RuangKerja> daftar) {
-        int totalTugas = 0;
-        for (RuangKerja ruangKerja : daftar) {
-            totalTugas += ruangKerja.getDaftarTugas().size();
-        }
-        return daftar.size() + " ruang kerja, " + totalTugas + " tugas, batas "
-                + Konstanta.BATAS_DEADLINE_PER_HARI + " deadline per hari.";
     }
 }

@@ -1,10 +1,10 @@
 package gui;
 
-import model.Konstanta;
 import model.StatusTugas;
 import model.Tugas;
 
 import javax.swing.table.AbstractTableModel;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -13,7 +13,7 @@ public final class TabelTugasModel extends AbstractTableModel {
 
     private static final long serialVersionUID = 1L;
 
-    private static final String[] KOLOM = {"Judul", "Jenis", "Deadline", "Bobot", "Status", "Pengingat"};
+    private static final String[] KOLOM = {"Judul", "Jenis", "Deadline", "Bobot", "Status", "Pengingat", "Skor", "Selesai"};
 
     private transient List<Tugas> daftar = new ArrayList<>();
 
@@ -44,6 +44,20 @@ public final class TabelTugasModel extends AbstractTableModel {
         return KOLOM[kolom];
     }
 
+    static final int KOLOM_SKOR = 6;
+    static final int KOLOM_SELESAI = 7;
+
+    @Override
+    public Class<?> getColumnClass(int kolom) {
+        return switch (kolom) {
+            case 2 -> LocalDate.class;
+            case 3 -> Integer.class;
+            case KOLOM_SKOR -> Double.class;
+            case KOLOM_SELESAI -> Boolean.class;
+            default -> String.class;
+        };
+    }
+
     @Override
     public Object getValueAt(int baris, int kolom) {
         Tugas tugas = daftar.get(baris);
@@ -53,13 +67,17 @@ public final class TabelTugasModel extends AbstractTableModel {
             case 1:
                 return tugas.getJenis();
             case 2:
-                return Konstanta.FORMAT_TANGGAL.format(tugas.getDeadline());
+                return tugas.getDeadline();
             case 3:
                 return tugas.getBobot();
             case 4:
                 return tugas.getStatus().getLabel();
             case 5:
                 return penanda(tugas);
+            case KOLOM_SKOR:
+                return tugas.isSelesai() ? null : tugas.hitungPrioritas();
+            case KOLOM_SELESAI:
+                return tugas.isSelesai();
             default:
                 return "";
         }

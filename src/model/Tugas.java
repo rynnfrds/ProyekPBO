@@ -18,10 +18,10 @@ import java.util.Objects;
 public abstract class Tugas implements Pengingat {
 
     private final String id;
-    private final String judul;
-    private final LocalDate deadline;
-    private final int bobot;
-    private final double estimasiJam;
+    private String judul;
+    private LocalDate deadline;
+    private int bobot;
+    private double estimasiJam;
     private StatusTugas status;
     private final List<Subtask> daftarSubtask = new ArrayList<>();
     private final List<RiwayatStatus> riwayat = new ArrayList<>();
@@ -54,8 +54,82 @@ public abstract class Tugas implements Pengingat {
         this.riwayat.add(new RiwayatStatus("Tugas dibuat dengan status " + status.getLabel()));
     }
 
+    /** Membuat salinan detail tugas agar perubahan bisa dibatalkan dan diulang lewat undo/redo. */
+    public abstract Tugas salinDetail();
+
+    /** Hook untuk subclass yang punya atribut khusus saat detail tugas diperbarui. */
+    protected void ubahKhusus(Tugas rancangan) {
+        // Subclass tanpa atribut tambahan tidak perlu meng-override.
+    }
+
+    public void ubahDetail(Tugas rancangan) throws DeadlineTidakValidException {
+        if (rancangan == null || !id.equals(rancangan.id) || getClass() != rancangan.getClass()) {
+            throw new InputTidakValidException("ID dan jenis tugas harus tetap sama.");
+        }
+        for (Subtask subtask : daftarSubtask) {
+            if (subtask.getDeadline().isAfter(rancangan.deadline)) {
+                throw new DeadlineTidakValidException(
+                        "Sesuaikan deadline subtask \"" + subtask.getJudul() + "\" terlebih dahulu.");
+            }
+        }
+        ubahKhusus(rancangan);
+        judul = rancangan.judul;
+        deadline = rancangan.deadline;
+        bobot = rancangan.bobot;
+        estimasiJam = rancangan.estimasiJam;
+        catatRiwayat("Detail tugas diperbarui");
+    }
+
+    public void ubahSubtask(int nomor, String judulBaru, LocalDate deadlineBaru)
+            throws DeadlineTidakValidException {
+        tolakJikaSelesai("subtask");
+        Subtask lama = ambilSubtask(nomor);
+        Subtask baru = buatSubtask(judulBaru, deadlineBaru);
+        if (lama.isSelesai()) {
+            baru.tandaiSelesai();
+        }
+        daftarSubtask.set(nomor, baru);
+        catatRiwayat("Subtask \"" + lama.getJudul() + "\" diperbarui");
+    }
+
+    public Subtask hapusSubtask(int nomor) {
+        tolakJikaSelesai("subtask");
+        Subtask subtask = ambilSubtask(nomor);
+        daftarSubtask.remove(nomor);
+        catatRiwayat("Subtask \"" + subtask.getJudul() + "\" dihapus");
+        return subtask;
+    }
+
+    public void pulihkanSubtask(int nomor, Subtask subtask) throws DeadlineTidakValidException {
+        tolakJikaSelesai("subtask");
+        if (nomor < 0 || nomor > daftarSubtask.size() || subtask == null || daftarSubtask.contains(subtask)) {
+            throw new InputTidakValidException("Subtask tidak bisa dipulihkan.");
+        }
+        validasiDeadlineSubtask(subtask.getDeadline());
+        daftarSubtask.add(nomor, subtask);
+        catatRiwayat("Subtask \"" + subtask.getJudul() + "\" dipulihkan");
+    }
+
+    private Subtask ambilSubtask(int nomor) {
+        if (nomor < 0 || nomor >= daftarSubtask.size()) {
+            throw new InputTidakValidException("Subtask yang dipilih tidak ada.");
+        }
+        return daftarSubtask.get(nomor);
+    }
+
+    private Subtask buatSubtask(String judulSubtask, LocalDate deadlineSubtask)
+            throws DeadlineTidakValidException {
+        validasiDeadlineSubtask(deadlineSubtask);
+        return new Subtask(judulSubtask, deadlineSubtask);
+    }
+
     public void tambahSubtask(String judulSubtask, LocalDate deadlineSubtask) throws DeadlineTidakValidException {
         tolakJikaSelesai("subtask");
+        daftarSubtask.add(buatSubtask(judulSubtask, deadlineSubtask));
+        catatRiwayat("Subtask \"" + judulSubtask.trim() + "\" ditambahkan");
+    }
+
+    private void validasiDeadlineSubtask(LocalDate deadlineSubtask) throws DeadlineTidakValidException {
         if (deadlineSubtask == null) {
             throw new InputTidakValidException("Deadline subtask wajib diisi.");
         }
@@ -64,8 +138,6 @@ public abstract class Tugas implements Pengingat {
                     "Deadline subtask tidak boleh melewati deadline tugas ("
                             + Konstanta.FORMAT_TANGGAL.format(deadline) + ").");
         }
-        daftarSubtask.add(new Subtask(judulSubtask, deadlineSubtask));
-        riwayat.add(new RiwayatStatus("Subtask \"" + judulSubtask.trim() + "\" ditambahkan"));
     }
 
     /** Overload untuk subtask tanpa deadline sendiri: ikut deadline tugas induk. */
@@ -80,11 +152,8 @@ public abstract class Tugas implements Pengingat {
     }
 
     public void ubahStatusSubtask(int nomor, boolean selesai) {
-        if (nomor < 0 || nomor >= daftarSubtask.size()) {
-            throw new InputTidakValidException("Subtask yang dipilih tidak ada.");
-        }
+        Subtask subtask = ambilSubtask(nomor);
         tolakJikaSelesai("subtask");
-        Subtask subtask = daftarSubtask.get(nomor);
         if (subtask.isSelesai() == selesai) {
             return;
         }
