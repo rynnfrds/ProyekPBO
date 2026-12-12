@@ -49,7 +49,7 @@ public final class FormRuangKerja extends JDialog {
     private final JPanel barisDosen = Gaya.baris("Dosen", isiDosen);
     private final JPanel barisDeskripsi = Gaya.baris("Deskripsi", isiDeskripsi);
     private final JPanel barisTarget = Gaya.baris("Target selesai", pilihTarget);
-    private final JLabel labelPetunjuk = new JLabel();
+    private final JLabel labelPetunjuk = new JLabel("Jumlah tugas tidak dibatasi");
     private final JLabel labelGalat = new JLabel();
     private final Kotak bannerGalat = Gaya.buatBannerGalat(labelGalat);
 
@@ -178,7 +178,6 @@ public final class FormRuangKerja extends JDialog {
     private void pasangAksi() {
         pilihJenis.saatUbah(indeks -> perbaruiJenis());
         pilihSks.saatUbah(indeks -> {
-            perbaruiPetunjuk();
             sembunyikanGalat();
         });
         pilihTarget.saatUbah(tgl -> sembunyikanGalat());
@@ -213,18 +212,7 @@ public final class FormRuangKerja extends JDialog {
         bungkusDeskripsi.setVisible(proyek);
         bungkusTarget.setVisible(proyek);
         sembunyikanGalat();
-        perbaruiPetunjuk();
         revalidate();
-    }
-
-    private void perbaruiPetunjuk() {
-        if (pilihJenis.getTerpilih() == 0) {
-            labelPetunjuk.setText("Proyek dibatasi " + Konstanta.BATAS_TUGAS_PROYEK + " tugas aktif");
-            return;
-        }
-        int sks = sksTerpilih();
-        labelPetunjuk.setText("Mata kuliah " + sks + " SKS dibatasi "
-                + (sks * Konstanta.TUGAS_PER_SKS) + " tugas aktif");
     }
 
     private int sksTerpilih() {

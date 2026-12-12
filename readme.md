@@ -6,14 +6,14 @@ Duelivra adalah aplikasi to-do list desktop berbasis Java Swing untuk mengatur t
 
 ## Fitur
 
-- Tugas dikelompokkan ke ruang kerja. Ruang kerja Mata Kuliah menampung paling banyak SKS × 2 tugas aktif, sedangkan Proyek paling banyak 10.
+- Tugas dikelompokkan ke ruang kerja. Semua jenis ruang kerja bisa menampung tugas tanpa batas jumlah.
 - Ada tiga jenis tugas. Tugas biasa selesai sekali. Tugas berulang otomatis dibuat lagi dengan deadline baru setelah diselesaikan. Tugas kelompok butuh minimal 2 anggota dan baru bisa selesai setelah bagian semua anggota dicentang.
 - Tugas bisa dipecah menjadi subtask. Deadline subtask tidak boleh melewati deadline tugasnya, dan tugas tidak bisa diselesaikan selama masih ada subtask yang belum selesai.
 - Status tugas berjalan dari belum dikerjakan, sedang dikerjakan, sampai selesai. Setiap perubahan tercatat di riwayat tugas.
 - Menambah, menghapus, menyelesaikan, dan membatalkan selesai tugas, serta menghapus ruang kerja, bisa dibatalkan (undo) dan diulang (redo).
 - Daftar tugas bisa diurutkan berdasarkan deadline terdekat, bobot tertinggi, atau skor prioritas. Pada urutan skor prioritas, tugas yang terlambat selalu di atas.
 - Bilah peringatan muncul kalau ada tanggal dengan lebih dari 3 deadline, atau ada tugas yang terlambat, deadline hari ini, atau deadline besok.
-- Setiap ruang kerja menampilkan persentase tugas yang sudah selesai.
+- Setiap ruang kerja menampilkan jumlah tugas selesai dibanding total tugas dan persentase penyelesaiannya.
 - Data tersimpan ke berkas teks dan dimuat lagi saat aplikasi dibuka. Tekan Ctrl+S untuk menyimpan kapan saja. Data juga disimpan otomatis saat jendela ditutup.
 
 ## Penyimpanan data

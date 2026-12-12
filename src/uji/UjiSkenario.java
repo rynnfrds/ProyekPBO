@@ -1,7 +1,6 @@
 package uji;
 
 import aksi.RiwayatAksi;
-import exception.BatasTugasTerlampauiException;
 import exception.BerkasRusakException;
 import exception.DeadlineTidakValidException;
 import exception.InputTidakValidException;
@@ -42,7 +41,7 @@ import java.util.List;
  * batalkan selesai), T-19 (undo ditolak karena kode sudah dipakai), T-20 (tugas
  * selesai terkunci), T-21 (simpan lalu muat berkas), T-22 (berkas rusak),
  * T-23 (kasus tepi berkas: karakter khusus, BOM, anggota tak dikenal), dan
- * T-24 sampai T-27 (kapasitas tugas selesai, selesai ganda, ID pengguna seragam, anggota kelompok dinamis).
+ * T-24 sampai T-27 (jumlah tugas tanpa batas, selesai ganda, ID pengguna seragam, anggota kelompok dinamis).
  * Dijalankan tanpa GUI: java -cp out uji.UjiSkenario
  */
 public final class UjiSkenario {
@@ -56,7 +55,7 @@ public final class UjiSkenario {
     }
 
     public static void main(String[] argumen) {
-        ujiT01BatasTugas();
+        ujiT01TugasTanpaBatas();
         ujiT02FormatTanggal();
         ujiT03ValidasiDasar();
         ujiT04DeadlineSubtask();
@@ -79,7 +78,7 @@ public final class UjiSkenario {
         ujiT21SimpanLaluMuat();
         ujiT22BerkasRusak();
         ujiT23KasusTepiBerkas();
-        ujiT24KapasitasDenganTugasSelesai();
+        ujiT24TugasMelampauiKuotaLama();
         ujiT25SelesaiGandaDanKunciAnggota();
         ujiT26IdPenggunaSeragam();
         ujiT27AnggotaKelompokDinamis();
@@ -94,13 +93,12 @@ public final class UjiSkenario {
         }
     }
 
-    private static void ujiT01BatasTugas() {
+    private static void ujiT01TugasTanpaBatas() {
         TugasService service = serviceBaru();
         MataKuliah mataKuliah = new MataKuliah("PBO", "PBO", 3, "Dosen");
         service.buatRuangKerja(mataKuliah);
-        boolean ditolak = false;
         String pesan = "";
-        for (int i = 1; i <= 6; i++) {
+        for (int i = 1; i <= 7; i++) {
             try {
                 service.tambahTugas("PBO", new TugasBiasa("TGS-" + i, "Tugas " + i,
                         LocalDate.now().plusDays(i + 1), 2, 1));
@@ -108,17 +106,8 @@ public final class UjiSkenario {
                 pesan = kesalahan.getMessage();
             }
         }
-        try {
-            service.tambahTugas("PBO", new TugasBiasa("TGS-7", "Tugas ke-7",
-                    LocalDate.now().plusDays(9), 2, 1));
-        } catch (BatasTugasTerlampauiException kesalahan) {
-            ditolak = true;
-            pesan = kesalahan.getMessage();
-        } catch (TodoException kesalahan) {
-            pesan = kesalahan.getMessage();
-        }
-        lapor("T-01", "Mata kuliah 3 SKS menolak tugas ke-7", ditolak
-                && mataKuliah.getDaftarTugas().size() == 6, pesan);
+        lapor("T-01", "Mata kuliah 3 SKS menerima lebih dari enam tugas aktif",
+                mataKuliah.getDaftarTugas().size() == 7, pesan);
     }
 
     private static void ujiT02FormatTanggal() {
@@ -726,7 +715,7 @@ public final class UjiSkenario {
         lapor("T-23", "Karakter khusus, BOM, dan anggota tak dikenal di berkas", benar, pesan);
     }
 
-    private static void ujiT24KapasitasDenganTugasSelesai() {
+    private static void ujiT24TugasMelampauiKuotaLama() {
         Path berkas = null;
         String pesan = "";
         boolean benar = false;
@@ -743,35 +732,30 @@ public final class UjiSkenario {
             layanan.tambahTugas("MK1", new TugasBiasa("TGS-002", "Tugas 2", lusa.plusDays(1), 3, 1));
             layanan.selesaikanTugas("MK1", "TGS-001");
             layanan.tambahTugas("MK1", new TugasBiasa("TGS-003", "Tugas 3", lusa.plusDays(2), 3, 1));
+            layanan.tambahTugas("MK1", new TugasBiasa("TGS-004", "Tugas 4", lusa.plusDays(3), 3, 1));
+            layanan.batalkanSelesai("MK1", "TGS-001");
+            boolean batalkanBerhasil = mk.hitungTugasAktif() == 4 && !mk.cariTugas("TGS-001").isSelesai();
 
-            boolean batalkanDitolak = false;
-            try {
-                layanan.batalkanSelesai("MK1", "TGS-001");
-            } catch (BatasTugasTerlampauiException kesalahan) {
-                batalkanDitolak = true;
-            }
-            boolean aktifTetapDua = mk.hitungTugasAktif() == 2 && mk.cariTugas("TGS-001").isSelesai();
-
-            // Hapus tugas selesai saat kuota aktif penuh (2/2), lalu undo harus tetap berhasil.
+            layanan.selesaikanTugas("MK1", "TGS-001");
             layanan.hapusTugas("MK1", "TGS-001");
             layanan.undo();
             boolean undoHapusSelesai = mk.cariTugas("TGS-001") != null && mk.cariTugas("TGS-001").isSelesai();
 
-            // Urutan [aktif, aktif, selesai] disimpan lalu dimuat ulang harus tetap valid.
+            // Lebih banyak dari kuota lama tetap bisa disimpan dan dimuat ulang.
             repo.simpanSemua();
             FileRuangKerjaRepository dimuat = new FileRuangKerjaRepository(berkas);
             RuangKerja mkDimuat = dimuat.cari("MK1");
-            boolean muatUlangValid = mkDimuat.getDaftarTugas().size() == 3 && mkDimuat.hitungTugasAktif() == 2;
+            boolean muatUlangValid = mkDimuat.getDaftarTugas().size() == 4 && mkDimuat.hitungTugasAktif() == 3;
 
-            benar = batalkanDitolak && aktifTetapDua && undoHapusSelesai && muatUlangValid;
-            pesan = "batalkanDitolak=" + batalkanDitolak + ", undoHapus=" + undoHapusSelesai
+            benar = batalkanBerhasil && undoHapusSelesai && muatUlangValid;
+            pesan = "batalkanBerhasil=" + batalkanBerhasil + ", undoHapus=" + undoHapusSelesai
                     + ", muatUlang=" + muatUlangValid;
         } catch (TodoException | IOException kesalahan) {
             pesan = kesalahan.getMessage();
         } finally {
             hapusBerkasUji(berkas);
         }
-        lapor("T-24", "Kapasitas ruang kerja menjaga batalkanSelesai, undo hapus, dan muat ulang", benar, pesan);
+        lapor("T-24", "Tugas melampaui kuota lama tetap mendukung undo dan muat ulang", benar, pesan);
     }
 
     private static void ujiT25SelesaiGandaDanKunciAnggota() {

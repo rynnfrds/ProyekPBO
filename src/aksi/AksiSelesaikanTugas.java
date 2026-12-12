@@ -1,6 +1,5 @@
 package aksi;
 
-import exception.BatasTugasTerlampauiException;
 import exception.InputTidakValidException;
 import exception.TodoException;
 import model.RuangKerja;
@@ -35,10 +34,6 @@ public final class AksiSelesaikanTugas implements Aksi {
                 throw new InputTidakValidException(
                         "ID tugas " + periodeBaru.getId() + " sudah dipakai di ruang kerja ini.");
             }
-            if (ruangKerja.hitungTugasAktif() > ruangKerja.getBatasTugasAktif()) {
-                throw new BatasTugasTerlampauiException(
-                        "Ruang kerja " + ruangKerja.getNama() + " sudah melebihi batas tugas aktif.");
-            }
         }
         statusSebelumnya = tugas.getStatus();
         tugas.tandaiSelesai();
@@ -50,14 +45,6 @@ public final class AksiSelesaikanTugas implements Aksi {
 
     @Override
     public void batalkan() throws TodoException {
-        int aktifNanti = ruangKerja.hitungTugasAktif();
-        if (tugasPeriodeBaru != null && !tugasPeriodeBaru.isSelesai()) {
-            aktifNanti--;
-        }
-        if (aktifNanti >= ruangKerja.getBatasTugasAktif()) {
-            throw new BatasTugasTerlampauiException(
-                    "Ruang kerja " + ruangKerja.getNama() + " sudah penuh, undo selesai tidak bisa dilakukan.");
-        }
         if (tugasPeriodeBaru != null) {
             ruangKerja.hapusTugas(tugasPeriodeBaru.getId());
             tugasPeriodeBaru = null;

@@ -4,19 +4,13 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.ResolverStyle;
 
 /**
- * Seluruh batas dan format disimpan di satu tempat supaya mudah diubah
+ * Seluruh nilai validasi dan format disimpan di satu tempat supaya mudah diubah
  * tanpa menyisir banyak class.
  */
 public final class Konstanta {
 
     /** Hari dianggap padat bila berisi lebih dari nilai ini deadline tugas belum selesai. */
     public static final int BATAS_DEADLINE_PER_HARI = 3;
-
-    /** Batas tugas aktif ruang kerja jenis Proyek. */
-    public static final int BATAS_TUGAS_PROYEK = 10;
-
-    /** Batas tugas aktif Mata Kuliah dihitung dari jumlah SKS dikali nilai ini. */
-    public static final int TUGAS_PER_SKS = 2;
 
     public static final int BOBOT_MIN = 1;
     public static final int BOBOT_MAKS = 5;

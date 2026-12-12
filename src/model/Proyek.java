@@ -20,11 +20,6 @@ public final class Proyek extends RuangKerja {
     }
 
     @Override
-    public int getBatasTugasAktif() {
-        return Konstanta.BATAS_TUGAS_PROYEK;
-    }
-
-    @Override
     public String tampilkanInfo() {
         return "Proyek " + getNama()
                 + " | target " + Konstanta.FORMAT_TANGGAL.format(targetSelesai)

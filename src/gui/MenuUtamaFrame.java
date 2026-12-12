@@ -107,8 +107,7 @@ public final class MenuUtamaFrame extends JFrame {
     private final JLabel labelJudul = new JLabel();
     private final JLabel labelMeta = new JLabel();
     private final JLabel labelPersen = new JLabel();
-    private final JLabel labelAktif = new JLabel();
-    private final JLabel labelKuota = new JLabel();
+    private final JLabel labelRingkasanTugas = new JLabel();
     private final JLabel labelStatus = new JLabel();
     private final JLabel labelUmpanBalik = new JLabel();
     private final JButton tombolUrungkan = Gaya.tombol("Urungkan");
@@ -337,24 +336,16 @@ public final class MenuUtamaFrame extends JFrame {
         kanan.setLayout(new BoxLayout(kanan, BoxLayout.Y_AXIS));
         kanan.setOpaque(false);
 
-        labelAktif.setFont(Gaya.angkaBesar());
-        labelAktif.setForeground(Gaya.TINTA);
-        labelAktif.setAlignmentY(BOTTOM_ALIGNMENT);
-
-        labelKuota.setFont(Gaya.mono());
-        labelKuota.setForeground(Gaya.TINTA_MUDA);
-        labelKuota.setBorder(Gaya.jarak(0, 0, 3, 0));
-        labelKuota.setAlignmentY(BOTTOM_ALIGNMENT);
-
-        JPanel angka = Gaya.deret(4, labelAktif, labelKuota);
-        angka.setAlignmentX(RIGHT_ALIGNMENT);
+        labelRingkasanTugas.setFont(Gaya.mono());
+        labelRingkasanTugas.setForeground(Gaya.TINTA);
+        labelRingkasanTugas.setAlignmentX(RIGHT_ALIGNMENT);
 
         labelPersen.setFont(Gaya.monoKecil());
         labelPersen.setForeground(Gaya.TINTA_SEKUNDER);
         labelPersen.setBorder(Gaya.jarak(2, 0, 0, 0));
         labelPersen.setAlignmentX(RIGHT_ALIGNMENT);
 
-        kanan.add(angka);
+        kanan.add(labelRingkasanTugas);
         kanan.add(labelPersen);
 
         atas.add(kiri, BorderLayout.CENTER);
@@ -759,10 +750,6 @@ public final class MenuUtamaFrame extends JFrame {
         if (ruang == null) {
             return;
         }
-        if (ruang.hitungTugasAktif() >= ruang.getBatasTugasAktif()) {
-            tegur("Kuota penuh. Selesaikan satu tugas aktif sebelum menambah tugas baru");
-            return;
-        }
         String kode = ruang.getKode();
         FormTugas form = new FormTugas(this, service, kode, service.semuaKontak());
         form.setVisible(true);
@@ -1047,8 +1034,14 @@ public final class MenuUtamaFrame extends JFrame {
         labelMeta.setText(ringkasInfo(ruangKerja));
         labelPersen.setText(Gaya.formatPersen(ruangKerja.hitungProgres()) + " selesai");
         bilah.pasangNilai(ruangKerja.hitungProgres() / 100.0);
-        labelAktif.setText(String.valueOf(ruangKerja.hitungTugasAktif()));
-        labelKuota.setText("/" + ruangKerja.getBatasTugasAktif() + " aktif");
+        int jumlahTugas = ruangKerja.getDaftarTugas().size();
+        if (jumlahTugas == 0) {
+            labelRingkasanTugas.setText("Belum Ada Tugas");
+            labelPersen.setVisible(false);
+        } else {
+            labelRingkasanTugas.setText(ruangKerja.hitungTugasSelesai() + "/" + jumlahTugas + " tugas selesai");
+            labelPersen.setVisible(true);
+        }
     }
 
     /** Menghilangkan pengulangan nama ruang kerja dari baris meta agar tajuk lebih ringkas. */
@@ -1197,13 +1190,13 @@ public final class MenuUtamaFrame extends JFrame {
         Tugas terpilih = tugasTerpilih();
         boolean adaRuang = ruangKerja != null;
         boolean adaTugas = terpilih != null;
-        int aktif = adaRuang ? ruangKerja.hitungTugasAktif() : 0;
-        int kuota = adaRuang ? ruangKerja.getBatasTugasAktif() : 0;
-        tombolTugas.setEnabled(adaRuang && aktif < kuota);
-        tombolTugas.setText(adaRuang && aktif == kuota ? "Kuota penuh" : "Tugas baru");
-        String infoKuota = aktif + "/" + kuota + " tugas aktif";
-        tombolTugas.setToolTipText(infoKuota + " · Ctrl+N");
-        tombolTugas.getAccessibleContext().setAccessibleDescription(infoKuota);
+        tombolTugas.setEnabled(adaRuang);
+        tombolTugas.setText("Tugas baru");
+        String infoTugas = adaRuang
+                ? "Tambah tugas ke " + ruangKerja.getNama()
+                : "Pilih ruang kerja untuk menambah tugas";
+        tombolTugas.setToolTipText(infoTugas + " · Ctrl+N");
+        tombolTugas.getAccessibleContext().setAccessibleDescription(infoTugas);
         tombolDetail.setEnabled(adaTugas);
         tombolUbah.setEnabled(adaTugas);
         tombolHapusTugas.setEnabled(adaTugas);

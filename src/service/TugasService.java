@@ -119,9 +119,8 @@ public final class TugasService {
     }
 
     public void batalkanSelesai(String kodeRuangKerja, String idTugas) throws TodoException {
-        RuangKerja ruangKerja = repo.cari(kodeRuangKerja);
         Tugas tugas = ambilTugas(kodeRuangKerja, idTugas);
-        riwayat.eksekusi(new AksiBatalkanSelesai(ruangKerja, tugas));
+        riwayat.eksekusi(new AksiBatalkanSelesai(tugas));
     }
 
     public void tandaiBagianSelesai(String kodeRuangKerja, String idTugas, String idPengguna)

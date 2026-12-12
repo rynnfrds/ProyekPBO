@@ -2,7 +2,7 @@ package model;
 
 import exception.InputTidakValidException;
 
-/** Ruang kerja untuk satu mata kuliah, dengan batas tugas aktif tergantung SKS. */
+/** Ruang kerja untuk satu mata kuliah. */
 public final class MataKuliah extends RuangKerja {
 
     private final int sks;
@@ -19,11 +19,6 @@ public final class MataKuliah extends RuangKerja {
         }
         this.sks = sks;
         this.dosen = dosen.trim();
-    }
-
-    @Override
-    public int getBatasTugasAktif() {
-        return sks * Konstanta.TUGAS_PER_SKS;
     }
 
     @Override

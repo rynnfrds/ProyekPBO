@@ -1,6 +1,5 @@
 package model;
 
-import exception.BatasTugasTerlampauiException;
 import exception.InputTidakValidException;
 
 import java.util.ArrayList;
@@ -8,8 +7,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Wadah tugas. Setiap ruang kerja punya aturan sendiri tentang berapa tugas
- * aktif yang boleh ditampung, sehingga batas itu diserahkan ke subclass.
+ * Wadah tugas untuk satu ruang kerja.
  */
 public abstract class RuangKerja implements Pengingat {
 
@@ -28,18 +26,12 @@ public abstract class RuangKerja implements Pengingat {
         this.nama = nama.trim();
     }
 
-    public void tambahTugas(Tugas tugas) throws BatasTugasTerlampauiException {
+    public void tambahTugas(Tugas tugas) {
         if (tugas == null) {
             throw new InputTidakValidException("Tugas yang ditambahkan tidak boleh kosong.");
         }
         if (cariTugas(tugas.getId()) != null) {
             throw new InputTidakValidException("ID tugas " + tugas.getId() + " sudah dipakai di ruang kerja ini.");
-        }
-        if (!tugas.isSelesai() && hitungTugasAktif() >= getBatasTugasAktif()) {
-            throw new BatasTugasTerlampauiException(
-                    "Ruang kerja " + nama + " sudah menampung " + hitungTugasAktif()
-                            + " tugas aktif. Selesaikan atau hapus salah satu tugas dulu (batas "
-                            + getBatasTugasAktif() + ").");
         }
         daftarTugas.add(tugas);
     }
@@ -95,8 +87,6 @@ public abstract class RuangKerja implements Pengingat {
         }
         return hitungTugasSelesai() * 100.0 / daftarTugas.size();
     }
-
-    public abstract int getBatasTugasAktif();
 
     public abstract String tampilkanInfo();
 
