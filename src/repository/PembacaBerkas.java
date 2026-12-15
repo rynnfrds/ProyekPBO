@@ -24,7 +24,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Membaca berkas teks Duelivra baris demi baris menjadi objek domain yang tervalidasi. */
+/** membaca berkas teks duelivra baris demi baris menjadi objek yang sudah dicek. */
 final class PembacaBerkas {
 
     private final List<Pengguna> kontak;
@@ -53,7 +53,7 @@ final class PembacaBerkas {
         while ((baris = pembaca.readLine()) != null) {
             nomor++;
             if (nomor == 1) {
-                // Notepad Windows bisa menambahkan BOM saat menyimpan ulang; pembaca UTF-8 Java tidak membuangnya.
+                // notepad windows kadang menambahkan BOM saat berkas disimpan ulang; pembaca UTF-8 di java tidak menghapusnya.
                 if (baris.startsWith(FormatBerkas.BOM)) {
                     baris = baris.substring(FormatBerkas.BOM.length());
                 }
@@ -185,8 +185,8 @@ final class PembacaBerkas {
     }
 
     /**
-     * Status dipulihkan dengan menjalankan ulang perilaku publik, sehingga aturan bisnis
-     * ikut memeriksa isi berkas. Riwayat dipulihkan terakhir karena langkah ini menambah riwayat baru.
+     * status dipulihkan dengan menjalankan lagi method publik supaya aturan bisnis
+     * ikut mengecek isi berkas. riwayat dipulihkan paling akhir karena langkah ini menambah riwayat baru.
      */
     private void selesaikanTugas() throws BerkasRusakException {
         if (tugasSekarang == null) {
@@ -230,7 +230,7 @@ final class PembacaBerkas {
         throw new BerkasRusakException("Baris " + nomor + ": nilai \"" + nilai + "\" harus 1 atau 0.");
     }
 
-    /** Unchecked supaya dibungkus bacaSemua() bersama nomor barisnya. */
+    /** error dari method ini ditangani oleh bacaSemua() agar pesan bisa menyertakan nomor baris. */
     private static void periksaJumlah(String[] kolom, int jumlah) {
         if (kolom.length != jumlah) {
             throw new IllegalArgumentException("baris " + kolom[0] + " harus punya " + jumlah
@@ -238,7 +238,7 @@ final class PembacaBerkas {
         }
     }
 
-    /** Pesan parse bawaan Java berbahasa Inggris dan teknis, jadi diganti dengan pesan yang bisa dibaca pengguna. */
+    /** pesan parse bawaan java memakai bahasa inggris dan istilah teknis, jadi diganti dengan pesan yang lebih mudah dibaca. */
     private static BerkasRusakException rusak(int nomor, Exception sebab) {
         String pesan;
         if (sebab instanceof DateTimeParseException) {

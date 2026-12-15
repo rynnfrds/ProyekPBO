@@ -2,7 +2,7 @@ package model;
 
 import exception.InputTidakValidException;
 
-/** Ruang kerja untuk satu mata kuliah. */
+/** ruang kerja untuk satu mata kuliah. */
 public final class MataKuliah extends RuangKerja {
 
     private final int sks;

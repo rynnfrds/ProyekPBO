@@ -6,8 +6,8 @@ import java.awt.Dimension;
 import java.awt.Graphics;
 
 /**
- * Aturan progres datar bergaya garis cetak editorial: jejak krem batu dengan
- * garis isi tinta tajam berujung siku tanpa bentuk pil.
+ * bilah progres dengan jalur krem dan isi tinta yang ujungnya siku,
+ * bukan bulat seperti pil.
  */
 public final class Bilah extends JComponent {
 

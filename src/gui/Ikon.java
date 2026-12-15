@@ -9,14 +9,14 @@ import java.awt.geom.Ellipse2D;
 import java.awt.geom.Path2D;
 
 /**
- * Ikon digambar sendiri dengan Graphics2D supaya bentuknya satu keluarga:
- * garis tebal, ujung membulat, tanpa berkas gambar dan tanpa karakter unicode.
+ * ikon digambar sendiri dengan Graphics2D agar tampil seragam:
+ * garis tebal, ujung bulat, tanpa berkas gambar atau karakter unicode.
  */
 public enum Ikon {
     TAMBAH, HAPUS, UNDO, REDO, PANAH_KANAN, PANAH_BAWAH, CENTANG, SILANG, JAM, ORANG,
     LAPISAN, TARGET, PENSIL, TITIK, MINIM, KALENDER;
 
-    /** Menggambar ikon ke dalam kotak bersisi tertentu. */
+    /** menggambar ikon di dalam kotak dengan ukuran tertentu. */
     public void gambar(Graphics2D g, int sisi, Color warna) {
         Graphics2D p = (Graphics2D) g.create();
         p.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);

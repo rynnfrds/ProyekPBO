@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-/** Bobot tertinggi lebih dulu, lalu deadline terdekat. */
+/** urutkan dari bobot terbesar, lalu deadline terdekat. */
 public final class UrutBobot implements StrategiPrioritas {
 
     private static final Comparator<Tugas> PEMBANDING =

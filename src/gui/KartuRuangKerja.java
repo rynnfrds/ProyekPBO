@@ -24,8 +24,8 @@ import java.awt.event.MouseEvent;
 import java.util.function.Consumer;
 
 /**
- * Item daftar indeks ruang kerja pada rel gelap kiri: dapat difokus keyboard,
- * menampilkan kode monospace, penanda vermilion saat aktif, dan nama penuh.
+ * item daftar ruang kerja di panel kiri yang gelap dan bisa mendapat fokus
+ * lewat keyboard. kode tampil dengan huruf berjarak tetap, tanda merah saat aktif, dan nama lengkap.
  */
 final class KartuRuangKerja extends Kotak {
 

@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-/** Skor prioritas tertinggi lebih dulu; tugas terlambat selalu paling atas. */
+/** urutkan dari skor prioritas tertinggi; tugas terlambat selalu di urutan pertama. */
 public final class UrutSkorPrioritas implements StrategiPrioritas {
 
     private static final Comparator<Tugas> PEMBANDING =

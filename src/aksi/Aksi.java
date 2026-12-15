@@ -3,8 +3,8 @@ package aksi;
 import exception.TodoException;
 
 /**
- * Satu perubahan yang tahu cara membatalkan dirinya sendiri.
- * Semua aksi dibuat di luar lalu dijalankan lewat {@link RiwayatAksi}.
+ * satu perubahan yang bisa membatalkan dirinya sendiri.
+ * semua aksi dibuat di luar, lalu dijalankan lewat {@link RiwayatAksi}.
  */
 public interface Aksi {
 

@@ -2,10 +2,10 @@ package model;
 
 import java.time.LocalDate;
 
-/** Tugas sekali selesai. */
+/** tugas yang cukup dikerjakan sekali. */
 public final class TugasBiasa extends Tugas {
 
-    /** Patokan pengali prioritas untuk jenis tugas lain (BR-10). */
+    /** patokan pengali prioritas untuk jenis tugas lain (BR-10). */
     private static final double PENGALI_BOBOT = 10.0;
 
     public TugasBiasa(String id, String judul, LocalDate deadline, int bobot, double estimasiJam) {

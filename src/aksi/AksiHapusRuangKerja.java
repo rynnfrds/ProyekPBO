@@ -5,8 +5,8 @@ import model.RuangKerja;
 import repository.RuangKerjaRepository;
 
 /**
- * Menghapus ruang kerja dari repository. Objek yang dihapus disimpan supaya
- * pembatalan mengembalikan ruang kerja yang sama beserta seluruh tugasnya.
+ * menghapus ruang kerja dari repository. objeknya disimpan supaya saat undo,
+ * ruang kerja yang sama beserta semua tugasnya bisa dikembalikan.
  */
 public final class AksiHapusRuangKerja implements Aksi {
 
@@ -31,7 +31,7 @@ public final class AksiHapusRuangKerja implements Aksi {
         if (ruangKerjaTerhapus == null) {
             return;
         }
-        // Kode bisa sudah dipakai ruang kerja baru sejak dihapus; tolak sebelum repository melempar error input.
+        // kode bisa saja sudah dipakai ruang kerja baru setelah dihapus, jadi cek dulu sebelum repository memberi error input.
         String kodeTerhapus = ruangKerjaTerhapus.getKode();
         for (RuangKerja ruangKerja : repo.semua()) {
             if (ruangKerja.getKode().equals(kodeTerhapus)) {

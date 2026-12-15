@@ -57,9 +57,8 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Layar utama Duelivra dengan UX meja kerja lengkap: pencarian cepat (Ctrl+F),
- * banner peringatan yang bisa dibuka semua, pintasan keyboard lengkap, dan
- * panel pratinjau langsung untuk tugas terpilih.
+ * layar utama duelivra dengan pencarian cepat (Ctrl+F), semua banner peringatan
+ * bisa dibuka, pintasan keyboard, dan pratinjau langsung untuk tugas yang dipilih.
  */
 public final class MenuUtamaFrame extends JFrame {
 
@@ -74,7 +73,7 @@ public final class MenuUtamaFrame extends JFrame {
     private static final int LEBAR_MINIMUM = 1140;
     private static final int TINGGI_MINIMUM = 640;
 
-    /** Satu perintah layanan atas tugas terpilih. */
+    /** satu aksi layanan untuk tugas yang dipilih. */
     private interface AksiTugas {
         void jalankan(String kodeRuang, String idTugas) throws TodoException;
     }
@@ -139,12 +138,12 @@ public final class MenuUtamaFrame extends JFrame {
     private String kodeAktif;
     private boolean peringatanTerbuka;
 
-    /** Tanpa penyimpanan permanen, misalnya saat uji atau pengambilan gambar. */
+    /** tanpa penyimpanan permanen, misalnya untuk pengujian atau ambil gambar. */
     public MenuUtamaFrame(TugasService service, List<Pengguna> kontak) {
         this(service, kontak, null);
     }
 
-    /** Penyimpan berupa interface, jadi jendela ini tidak tahu data disimpan ke mana (Dependency Inversion). */
+    /** penyimpan berupa interface, jadi jendela ini tidak perlu tahu data disimpan di mana (dependency inversion). */
     public MenuUtamaFrame(TugasService service, List<Pengguna> kontak, Penyimpan penyimpan) {
         super("Duelivra - Tugas kuliah dan proyek");
         this.service = service;
@@ -175,7 +174,7 @@ public final class MenuUtamaFrame extends JFrame {
         });
     }
 
-    // ---------------------------------------------------------------- tampilan
+    // bagian tampilan
 
     private JPanel bangunTampilan() {
         JPanel akar = new JPanel(new BorderLayout());
@@ -551,7 +550,7 @@ public final class MenuUtamaFrame extends JFrame {
         wadah.add(teks);
     }
 
-    // ------------------------------------------------------------------- aksi
+    // bagian aksi
 
     private void pasangAksi() {
         tombolUndo.addActionListener(e -> lakukan("undo"));
@@ -596,7 +595,7 @@ public final class MenuUtamaFrame extends JFrame {
             }
         });
 
-        // Tombol Detail, Hapus, dan panel pratinjau mengikuti baris terpilih pada tabel.
+        // tombol detail, hapus, dan panel pratinjau mengikuti baris yang dipilih di tabel.
         tabel.getSelectionModel().addListSelectionListener(kejadian -> {
             if (!kejadian.getValueIsAdjusting()) {
                 perbaruiTombol();
@@ -846,7 +845,7 @@ public final class MenuUtamaFrame extends JFrame {
     }
 
     private void pasangPenyimpanan() {
-        // WHEN_IN_FOCUSED_WINDOW: Ctrl+S tetap bekerja walau fokus sedang di tabel atau tombol.
+        // WHEN_IN_FOCUSED_WINDOW: Ctrl+S tetap berfungsi meski fokus ada di tabel atau tombol.
         getRootPane().getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW)
                 .put(KeyStroke.getKeyStroke(KeyEvent.VK_S, InputEvent.CTRL_DOWN_MASK), "simpan");
         getRootPane().getActionMap().put("simpan", new AbstractAction() {
@@ -924,9 +923,9 @@ public final class MenuUtamaFrame extends JFrame {
         wadahUmpanBalik.setVisible(true);
     }
 
-    // ---------------------------------------------------------------- segarkan
+    // bagian segarkan
 
-    /** Memilih strategi urutan ke-n; dipakai saat demo dan pengambilan gambar. */
+    /** memilih strategi urutan ke-n; dipakai untuk demo dan ambil gambar. */
     public void urutkanDengan(int indeks) {
         pengurut.setSortKeys(List.of());
         pilihanUrutan.pilih(indeks);
@@ -934,7 +933,7 @@ public final class MenuUtamaFrame extends JFrame {
         perbaruiTombol();
     }
 
-    /** Memilih satu baris tugas; dipakai saat demo dan pengambilan gambar. */
+    /** memilih satu baris tugas; dipakai untuk demo dan ambil gambar. */
     public void pilihBaris(int baris) {
         if (baris >= 0 && baris < tabel.getRowCount()) {
             tabel.setRowSelectionInterval(baris, baris);
@@ -943,12 +942,12 @@ public final class MenuUtamaFrame extends JFrame {
         }
     }
 
-    /** Memuat ulang seluruh tampilan dari service. */
+    /** memuat ulang seluruh tampilan dari service. */
     public void segarkan() {
         segarkanSemua();
     }
 
-    /** Indeks baris tugas terpilih, -1 bila tidak ada. Dipakai saat pengambilan gambar. */
+    /** indeks baris tugas yang dipilih, -1 jika tidak ada. dipakai untuk ambil gambar. */
     public int barisTerpilih() {
         return tabel.getSelectedRow();
     }
@@ -1044,7 +1043,7 @@ public final class MenuUtamaFrame extends JFrame {
         }
     }
 
-    /** Menghilangkan pengulangan nama ruang kerja dari baris meta agar tajuk lebih ringkas. */
+    /** menghapus nama ruang kerja yang berulang di baris info agar judul lebih ringkas. */
     private String ringkasInfo(RuangKerja ruangKerja) {
         String info = ruangKerja.tampilkanInfo().replace(" | ", " · ");
         String awalMatkul = "Mata kuliah " + ruangKerja.getNama() + " · ";

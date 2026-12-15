@@ -36,13 +36,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Harness uji manual untuk skenario T-01 sampai T-15 pada PRD, ditambah T-16
+ * harness uji manual untuk skenario T-01 sampai T-15 pada PRD, ditambah T-16
  * (pengingat deadline hari ini), T-17 (undo hapus ruang kerja), T-18 (undo
  * batalkan selesai), T-19 (undo ditolak karena kode sudah dipakai), T-20 (tugas
  * selesai terkunci), T-21 (simpan lalu muat berkas), T-22 (berkas rusak),
  * T-23 (kasus tepi berkas: karakter khusus, BOM, anggota tak dikenal), dan
  * T-24 sampai T-27 (jumlah tugas tanpa batas, selesai ganda, ID pengguna seragam, anggota kelompok dinamis).
- * Dijalankan tanpa GUI: java -cp out uji.UjiSkenario
+ * dijalankan tanpa GUI: java -cp out uji.UjiSkenario
  */
 public final class UjiSkenario {
 
@@ -455,7 +455,7 @@ public final class UjiSkenario {
             service.hapusRuangKerja("PBO");
             boolean terhapus = service.semuaRuangKerja().isEmpty();
             String undo = service.undo();
-            // Objek yang kembali harus sama persis, lengkap dengan tugasnya.
+            // objek yang dikembalikan harus sama persis dan tetap berisi tugasnya.
             boolean kembali = service.cariRuangKerja("PBO") == mataKuliah
                     && mataKuliah.cariTugas("TGS-001") != null;
             service.redo();
@@ -511,7 +511,7 @@ public final class UjiSkenario {
             }
             boolean baruTetapAda = service.cariRuangKerja("PROJ1") == baru;
             boolean masihBisaUndo = service.bisaUndo();
-            // Kode dibebaskan langsung lewat repository supaya tidak menambah aksi baru di tumpukan.
+            // kode dilepas langsung lewat repository supaya tidak menambah aksi ke tumpukan.
             repo.hapus("PROJ1");
             service.undo();
             boolean lamaKembali = service.cariRuangKerja("PROJ1") == lama;
@@ -548,7 +548,7 @@ public final class UjiSkenario {
             tugas.batalkanSelesai();
             tugas.tambahSubtask("Subtask susulan", LocalDate.now().plusDays(2));
             boolean bisaSetelahDibatalkan = tugas.getDaftarSubtask().size() == 2;
-            // BR-08: bagian anggota tugas kelompok yang sudah selesai juga terkunci.
+            // BR-08: bagian anggota dari tugas kelompok yang selesai juga terkunci.
             TugasKelompok kelompok = new TugasKelompok("TGS-002", "Makalah", LocalDate.now().plusDays(3), 3, 2);
             kelompok.tambahAnggota(new Pengguna("P-01", "Saya"));
             kelompok.tambahAnggota(new Pengguna("P-02", "Anggota A"));
@@ -589,7 +589,7 @@ public final class UjiSkenario {
             repo.pasangKontak(kontak);
             service.DataContoh.isi(repo, kontak);
             TugasService layanan = new TugasService(repo, new RiwayatAksi(), new AnalisisBeban());
-            // Variasi data: tugas selesai bersubtask, tugas kelompok selesai, dan judul berisi karakter pemisah.
+            // variasi data: ada tugas selesai dengan subtask, tugas kelompok selesai, dan judul dengan karakter pemisah.
             layanan.ubahStatusSubtask("PBO", "TGS-001", 1, true);
             layanan.selesaikanTugas("PBO", "TGS-001");
             layanan.tandaiBagianSelesai("PBO", "TGS-003", "P-02");
@@ -647,7 +647,7 @@ public final class UjiSkenario {
                 pesan = kesalahan.getMessage();
             }
 
-            // Isi yang melanggar BR-07 ikut ditolak karena status dipulihkan lewat aturan bisnis.
+            // isi yang melanggar BR-07 ikut ditolak karena status dipulihkan lewat aturan bisnis.
             Files.writeString(berkas, "DUELIVRA|1\nRUANG|PROYEK|PROJ1|Kepanitiaan|Divisi|2026-12-31\n"
                     + "TUGAS|BIASA|TGS-001|Laporan|2026-12-20|3|1.0|SELESAI|\n"
                     + "SUBTASK|Bab 1|2026-12-19|0\n", StandardCharsets.UTF_8);
@@ -675,7 +675,7 @@ public final class UjiSkenario {
             berkas = Files.createTempFile("duelivra-uji", ".txt");
             LocalDate target = LocalDate.now().plusDays(30);
 
-            // (a) Pemisah, backslash, enter, dan emoji (pasangan surrogate) harus kembali persis sama.
+            // (a) pemisah, backslash, enter, dan emoji (pasangan surrogate) harus kembali persis sama.
             String judulKhusus = "A | B \\ C\nbaris dua \uD83C\uDF93";
             FileRuangKerjaRepository repo = FileRuangKerjaRepository.mulaiKosong(berkas);
             Proyek proyek = new Proyek("PROJ1", "Kepanitiaan", "Divisi", target);
@@ -685,12 +685,12 @@ public final class UjiSkenario {
             FileRuangKerjaRepository dimuat = new FileRuangKerjaRepository(berkas);
             boolean judulSama = judulKhusus.equals(dimuat.cari("PROJ1").getDaftarTugas().get(0).getJudul());
 
-            // (b) Berkas yang diawali BOM, seperti hasil simpan ulang Notepad, tetap terbaca.
+            // (b) berkas yang diawali BOM, seperti hasil simpan ulang notepad, tetap bisa dibaca.
             Files.writeString(berkas, "\uFEFFDUELIVRA|1\nRUANG|PROYEK|PROJ1|Kepanitiaan|Divisi|" + target + "\n",
                     StandardCharsets.UTF_8);
             boolean bomTerbaca = new FileRuangKerjaRepository(berkas).semua().size() == 1;
 
-            // (c) Anggota harus merujuk kontak yang ada di berkas.
+            // (c) anggota harus merujuk kontak yang ada di berkas.
             Files.writeString(berkas, "DUELIVRA|1\nKONTAK|P-01|Ani\n"
                     + "RUANG|PROYEK|PROJ1|Kepanitiaan|Divisi|" + target + "\n"
                     + "TUGAS|KELOMPOK|TGS-001|Laporan|" + LocalDate.now().plusDays(6) + "|3|1.0|BELUM_DIKERJAKAN|\n"
@@ -741,7 +741,7 @@ public final class UjiSkenario {
             layanan.undo();
             boolean undoHapusSelesai = mk.cariTugas("TGS-001") != null && mk.cariTugas("TGS-001").isSelesai();
 
-            // Lebih banyak dari kuota lama tetap bisa disimpan dan dimuat ulang.
+            // jumlah yang melebihi kuota lama tetap bisa disimpan dan dimuat ulang.
             repo.simpanSemua();
             FileRuangKerjaRepository dimuat = new FileRuangKerjaRepository(berkas);
             RuangKerja mkDimuat = dimuat.cari("MK1");
@@ -934,7 +934,7 @@ public final class UjiSkenario {
                 benar, pesan);
     }
 
-    /** Ringkasan seluruh data dalam satu teks supaya hasil simpan dan muat bisa dibandingkan utuh. */
+    /** ringkasan semua data dalam satu teks supaya hasil simpan dan muat bisa dibandingkan lengkap. */
     private static String ringkasData(List<RuangKerja> daftarRuangKerja, List<Pengguna> kontak) {
         StringBuilder hasil = new StringBuilder();
         for (Pengguna pengguna : kontak) {
@@ -973,7 +973,7 @@ public final class UjiSkenario {
         try {
             Files.deleteIfExists(berkas);
         } catch (IOException diabaikan) {
-            // Berkas sementara yang tertinggal tidak memengaruhi hasil uji.
+            // berkas sementara yang tertinggal tidak memengaruhi hasil uji.
         }
     }
 

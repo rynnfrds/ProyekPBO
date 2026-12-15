@@ -9,7 +9,7 @@ import repository.RuangKerjaRepository;
 
 import java.time.LocalDate;
 
-/** Mengubah judul atau deadline sebuah subtask dengan dukungan undo dan redo. */
+/** mengubah judul atau deadline subtask dan bisa dibatalkan atau diulang. */
 public final class AksiUbahSubtask implements Aksi {
 
     private final RuangKerjaRepository repo;

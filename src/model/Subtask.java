@@ -5,8 +5,8 @@ import exception.InputTidakValidException;
 import java.time.LocalDate;
 
 /**
- * Langkah kecil di dalam satu tugas. Dibuat hanya oleh {@link Tugas} karena
- * keberadaannya tidak bermakna tanpa tugas induk (composition).
+ * langkah kecil di dalam tugas. dibuat hanya oleh {@link Tugas} karena hanya
+ * ada sebagai bagian dari tugas induk.
  */
 public final class Subtask {
 
@@ -34,7 +34,7 @@ public final class Subtask {
         return deadline;
     }
 
-    // Package-private: status subtask hanya boleh diubah lewat Tugas supaya riwayatnya tercatat.
+    // status subtask hanya bisa diubah lewat Tugas supaya riwayatnya tercatat.
     void tandaiSelesai() {
         selesai = true;
     }

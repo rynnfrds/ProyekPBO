@@ -10,8 +10,8 @@ import java.io.IOException;
 import java.util.List;
 
 /**
- * Kontrak format berkas teks Duelivra: konstanta penanda kolom, pengaman pemisah
- * '|', serta pintu masuk ke {@link PenulisBerkas} dan {@link PembacaBerkas}.
+ * aturan berkas teks duelivra: penanda kolom, cara mengamankan pemisah '|', dan
+ * pintu masuk ke {@link PenulisBerkas} serta {@link PembacaBerkas}.
  */
 public final class FormatBerkas {
 
@@ -39,13 +39,13 @@ public final class FormatBerkas {
         PenulisBerkas.tulis(penulis, kontak, daftarRuangKerja);
     }
 
-    /** Mengisi kedua daftar dari berkas; seluruh isi berkas ditolak bila satu baris saja rusak. */
+    /** mengisi kedua daftar dari berkas; seluruh isi ditolak kalau ada satu baris yang rusak. */
     public static void baca(BufferedReader pembaca, List<Pengguna> kontak, List<RuangKerja> daftarRuangKerja)
             throws IOException, BerkasRusakException {
         PembacaBerkas.baca(pembaca, kontak, daftarRuangKerja);
     }
 
-    /** Mengganti karakter yang bisa merusak struktur baris, sehingga '|' asli tidak pernah ada di dalam kolom. */
+    /** mengganti karakter yang bisa merusak susunan baris supaya karakter '|' asli tidak ada di dalam kolom. */
     static String amankan(String teks) {
         StringBuilder hasil = new StringBuilder();
         for (char huruf : teks.toCharArray()) {

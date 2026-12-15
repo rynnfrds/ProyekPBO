@@ -46,8 +46,8 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Form tambah tugas dengan pemilih kalender lengkap, pemilih bobot 1-5 beserta
- * artinya, tombol langkah estimasi/interval, dan pesan kesalahan sebaris.
+ * form tambah tugas dengan kalender, pilihan bobot 1-5 beserta artinya,
+ * tombol untuk mengatur estimasi dan interval, serta pesan kesalahan di form.
  */
 public final class FormTugas extends JDialog {
 
@@ -216,8 +216,8 @@ public final class FormTugas extends JDialog {
     }
 
     /**
-     * Membungkus satu baris isian beserta jarak bawahnya agar menyembunyikan
-     * baris juga menghilangkan jaraknya, bukan menyisakan lubang.
+     * membungkus baris isian dan jarak bawahnya. saat disembunyikan, jaraknya
+     * ikut hilang agar tidak ada ruang kosong.
      */
     private JPanel baris(JPanel isian) {
         JPanel bungkus = new JPanel(new BorderLayout());
@@ -500,7 +500,7 @@ public final class FormTugas extends JDialog {
         return kontakBerubah;
     }
 
-    /** Daftar pilih anggota lengkap dengan tambah anggota baru dan ganti nama sebaris. */
+    /** daftar anggota dengan fitur tambah anggota baru dan ganti nama langsung. */
     private final class DaftarAnggota extends JPanel {
 
         private static final long serialVersionUID = 1L;

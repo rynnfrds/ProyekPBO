@@ -6,8 +6,8 @@ import model.RuangKerja;
 import model.Tugas;
 
 /**
- * Menghapus tugas dari ruang kerja. Objek yang dihapus disimpan dulu supaya
- * pembatalan mengembalikan tugas yang sama, bukan salinannya.
+ * menghapus tugas dari ruang kerja. objeknya disimpan dulu supaya saat
+ * dibatalkan, tugas yang sama bisa dikembalikan, bukan salinannya.
  */
 public final class AksiHapusTugas implements Aksi {
 

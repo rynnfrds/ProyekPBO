@@ -8,12 +8,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Model tabel anggota tugas kelompok. Checkbox bagian selesai diteruskan ke
- * service lewat pendengar, sama seperti tabel subtask.
+ * model tabel anggota tugas kelompok. perubahan kotak centang bagian selesai
+ * dikirim ke service lewat pendengar, seperti pada tabel subtask.
  */
 public final class TabelAnggotaModel extends AbstractTableModel {
 
-    /** Jembatan dari klik checkbox ke service. */
+    /** penghubung dari klik kotak centang ke service. */
     public interface PendengarCentang {
         void ubah(String idPengguna, boolean selesai);
     }

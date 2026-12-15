@@ -3,8 +3,8 @@ package model;
 import java.time.LocalDateTime;
 
 /**
- * Satu entri jejak perubahan status tugas. Dibuat hanya oleh {@link Tugas}
- * karena riwayat ikut hidup dan hilang bersama tugasnya (composition).
+ * satu catatan perubahan status tugas. dibuat hanya oleh {@link Tugas} karena
+ * riwayat ini menjadi bagian dari tugas, jadi ikut hilang bersamanya.
  */
 public final class RiwayatStatus {
 
@@ -15,7 +15,7 @@ public final class RiwayatStatus {
         this(LocalDateTime.now(), keterangan);
     }
 
-    /** Untuk memulihkan riwayat tersimpan dengan waktu aslinya; tetap package-private demi composition. */
+    /** dipakai saat memulihkan riwayat dari berkas supaya waktu aslinya tetap tersimpan; hanya bisa dipakai di package yang sama. */
     RiwayatStatus(LocalDateTime waktu, String keterangan) {
         this.waktu = waktu;
         this.keterangan = keterangan;

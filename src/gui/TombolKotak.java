@@ -16,9 +16,9 @@ import java.awt.event.MouseEvent;
 import java.awt.geom.RoundRectangle2D;
 
 /**
- * Tombol cetak bersudut tajam dengan varian permukaan terang dan rel gelap:
- * utama (vermilion), sekunder (kertas putih hairline), bahaya, gelap, dan
- * bahaya gelap.
+ * tombol dengan sudut tegas dan pilihan warna terang atau gelap:
+ * utama (vermilion), sekunder (kertas putih dengan garis tipis), bahaya, gelap,
+ * dan bahaya gelap.
  */
 final class TombolKotak extends JButton {
 
@@ -95,7 +95,7 @@ final class TombolKotak extends JButton {
         });
     }
 
-    /** Mengganti warna isi tombol bila diperlukan dari luar varian bawaan. */
+    /** mengubah warna isi tombol dari luar pilihan bawaan jika diperlukan. */
     void setLatar(Color warna) {
         this.latarKustom = warna;
         repaint();

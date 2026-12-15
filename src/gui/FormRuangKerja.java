@@ -26,8 +26,8 @@ import java.awt.event.WindowEvent;
 import java.time.LocalDate;
 
 /**
- * Form pembuatan ruang kerja dengan kontrol anti-salah input: pemilih SKS
- * bersegmen 1-6, pemilih tanggal kalender lengkap, serta pesan kesalahan sebaris.
+ * form pembuatan ruang kerja dengan pilihan SKS 1-6 dalam beberapa tombol,
+ * kalender lengkap untuk memilih tanggal, dan pesan kesalahan di form.
  */
 public final class FormRuangKerja extends JDialog {
 
@@ -53,7 +53,7 @@ public final class FormRuangKerja extends JDialog {
     private final JLabel labelGalat = new JLabel();
     private final Kotak bannerGalat = Gaya.buatBannerGalat(labelGalat);
 
-    // Pembungkus baris yang bisa disembunyikan beserta jaraknya.
+    // pembungkus baris dan jaraknya, supaya keduanya bisa disembunyikan.
     private JPanel bungkusSks;
     private JPanel bungkusDosen;
     private JPanel bungkusDeskripsi;
@@ -139,8 +139,8 @@ public final class FormRuangKerja extends JDialog {
     }
 
     /**
-     * Membungkus satu baris isian beserta jarak bawahnya supaya menyembunyikan
-     * baris juga menghilangkan jaraknya, bukan menyisakan lubang.
+     * membungkus baris isian dan jarak bawahnya. saat disembunyikan, jaraknya
+     * ikut hilang agar tidak ada ruang kosong.
      */
     private JPanel baris(JPanel isian) {
         JPanel bungkus = new JPanel(new BorderLayout());

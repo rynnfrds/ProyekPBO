@@ -46,13 +46,13 @@ import java.time.YearMonth;
 import java.util.Locale;
 
 /**
- * Token visual terpusat bergaya Editorial Ink & Paper:
- * rel arang gelap di kiri, meja kertas gading hangat di kanan,
- * garis tipis presisi, sudut cetak tajam, dan satu aksen tinta vermilion.
+ * pengaturan tampilan bergaya editorial ink & paper:
+ * panel kiri berwarna arang, area kanan berwarna krem,
+ * garis tipis, sudut tegas, dan aksen merah.
  */
 public final class Gaya {
 
-    // Rel sidebar arang hangat.
+    // warna arang hangat untuk panel samping.
     public static final Color REL = new Color(0x1A1916);
     public static final Color REL_HOVER = new Color(0x23211D);
     public static final Color REL_AKTIF = new Color(0x2B2823);
@@ -63,7 +63,7 @@ public final class Gaya {
     public static final Color REL_MUDA = new Color(0x948B7E);
     public static final Color SIDEBAR = REL;
 
-    // Permukaan kertas hangat.
+    // warna latar seperti kertas.
     public static final Color KERTAS = new Color(0xF5F1E8);
     public static final Color PANEL = new Color(0xFDFBF7);
     public static final Color PANEL_REDUP = new Color(0xEDE7DB);
@@ -71,25 +71,25 @@ public final class Gaya {
     public static final Color TERPILIH = new Color(0xF1E6D6);
     public static final Color ABU = new Color(0xEAE4D9);
 
-    // Garis struktur cetak (hairline dan aturan tinta).
+    // warna untuk garis tipis.
     public static final Color GARIS = new Color(0xDCD4C6);
     public static final Color GARIS_KUAT = new Color(0xB8AE9C);
     public static final Color GARIS_TINTA = new Color(0x23201C);
     public static final Color GARIS_TABEL = new Color(0xECE6DA);
 
-    // Tiga peran teks tinta pada kertas hangat (kontras >= 4.5:1).
+    // warna teks dengan kontras minimal 4.5:1 di atas latar krem.
     public static final Color TINTA = new Color(0x181613);
     public static final Color TINTA_SEKUNDER = new Color(0x4D473E);
     public static final Color TINTA_MUDA = new Color(0x665E52);
 
-    // Satu warna aksen: tinta stempel vermilion.
+    // warna aksen vermilion.
     public static final Color AKSEN = new Color(0xB53822);
     public static final Color AKSEN_HOVER = new Color(0x992D1A);
     public static final Color AKSEN_TEKAN = new Color(0x7D2313);
     public static final Color AKSEN_LEMBUT = new Color(0xF7E6E2);
     public static final Color AKSEN_TEKS = new Color(0x992D1A);
 
-    // Warna semantik yang diselaraskan ke palet Ink & Paper.
+    // warna status yang cocok dengan palet ink & paper.
     public static final Color MERAH = new Color(0xB53822);
     public static final Color MERAH_LEMBUT = new Color(0xF9EAE6);
     public static final Color MERAH_GARIS = new Color(0xDFB5AB);
@@ -105,7 +105,7 @@ public final class Gaya {
     public static final Color HIJAU_GARIS = new Color(0xB8D4C2);
     public static final Color PROSES = new Color(0x2C5282);
 
-    // Skala sudut cetak tajam dan garis tipis.
+    // ukuran sudut tegas dan garis tipis.
     public static final int TEBAL = 1;
     public static final int BAYANG = 0;
     public static final int RADIUS_PANEL = 4;
@@ -148,8 +148,8 @@ public final class Gaya {
     }
 
     /**
-     * Huruf dibaca dari folder huruf di dalam package supaya tampilan sama di
-     * semua komputer. Kalau berkas tidak ditemukan, dipakai huruf sistem.
+     * font dibaca dari folder di dalam package agar tampilannya sama di semua
+     * komputer. jika file tidak ditemukan, font sistem yang dipakai.
      */
     private static Font muat(String nama, int gayaCadangan) {
         Font hasil = bacaDariClasspath(nama);
@@ -273,12 +273,12 @@ public final class Gaya {
         return new TombolKotak(teks, ikon, TombolKotak.Varian.BAHAYA_GELAP);
     }
 
-    /** Tombol kotak kecil 34px untuk tombol - / + angka dan navigasi ringkas. */
+    /** tombol kotak 34px untuk menambah atau mengurangi angka dan navigasi singkat. */
     public static JButton tombolLangkah(String simbol) {
         return new TombolKotak(simbol, 34);
     }
 
-    /** Wadah pesan kesalahan sebaris di dalam form agar tidak perlu pop-up mengganggu. */
+    /** wadah pesan kesalahan di form supaya tidak perlu pop-up. */
     public static Kotak buatBannerGalat(JLabel labelPesan) {
         Kotak banner = new Kotak(new BorderLayout(), MERAH_LEMBUT, RADIUS_KONTROL, TEBAL, MERAH_GARIS);
         banner.setBorder(jarak(8, 12, 8, 12));
@@ -296,7 +296,7 @@ public final class Gaya {
         return label;
     }
 
-    /** Lencana tombol pintas bergaya keycap untuk penunjuk keyboard seperti Ctrl+S. */
+    /** lencana seperti tombol keyboard untuk menunjukkan pintasan, misalnya Ctrl+S. */
     public static JLabel kunci(String teks) {
         JLabel lencana = new JLabel(teks) {
             private static final long serialVersionUID = 1L;
@@ -329,7 +329,7 @@ public final class Gaya {
         return lencana;
     }
 
-    /** Pemisah tipis tegak 1px di toolbar agar kelompok tombol mudah dibaca. */
+    /** pemisah tegak 1px di toolbar supaya kelompok tombol mudah dibaca. */
     public static JPanel sekatVertikal() {
         JPanel sekat = new JPanel();
         sekat.setOpaque(true);
@@ -341,7 +341,7 @@ public final class Gaya {
         return sekat;
     }
 
-    /** Menyusun komponen mendatar dengan jarak pasti di antaranya tanpa celah samping. */
+    /** menata komponen dalam satu baris dengan jarak tertentu tanpa ruang di samping. */
     public static JPanel deret(int jarak, JComponent... komponen) {
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.X_AXIS));
@@ -355,7 +355,7 @@ public final class Gaya {
         return panel;
     }
 
-    /** Satu baris form: label kiri selebar tetap, isian di kanan. */
+    /** baris form dengan label di kiri dan isian di kanan. */
     public static JPanel baris(String teksLabel, JComponent komponen) {
         JPanel baris = new JPanel(new BorderLayout(16, 0));
         baris.setOpaque(false);
@@ -379,7 +379,7 @@ public final class Gaya {
         return isian(lebar, null);
     }
 
-    /** Kolom teks dengan petunjuk samar saat kosong supaya pengguna tahu isi yang diharapkan. */
+    /** kolom teks dengan petunjuk saat kosong agar pengguna tahu apa yang perlu diisi. */
     public static JTextField isian(int lebar, String petunjuk) {
         JTextField isian = new JTextField() {
             private static final long serialVersionUID = 1L;
@@ -435,7 +435,7 @@ public final class Gaya {
         return isian;
     }
 
-    /** Garis tepi cetak untuk kolom input dengan sorotan tinta vermilion saat fokus. */
+    /** bingkai kolom isian dengan garis vermilion saat mendapat fokus. */
     private static final class BingkaiIsian extends AbstractBorder {
 
         private static final long serialVersionUID = 1L;
@@ -466,12 +466,12 @@ public final class Gaya {
         }
     }
 
-    /** Dialog konfirmasi bergaya Editorial Ink & Paper sebagai pengganti JOptionPane bawaan. */
+    /** dialog konfirmasi bergaya ink & paper, bukan JOptionPane bawaan. */
     public static boolean konfirmasi(Window induk, String judul, String pesan, String labelYa) {
         return tampilkanDialogPesan(induk, judul, pesan, "Batal", labelYa);
     }
 
-    /** Dialog pemberitahuan atau peringatan bergaya Editorial Ink & Paper. */
+    /** dialog pemberitahuan atau peringatan bergaya ink & paper. */
     public static void peringatan(Window induk, String judul, String pesan) {
         tampilkanDialogPesan(induk, judul, pesan, null, "Mengerti");
     }
@@ -558,7 +558,7 @@ public final class Gaya {
         return setuju[0];
     }
 
-    /** Memungkinkan dialog ditutup cepat dengan tombol Escape. */
+    /** dialog bisa ditutup dengan tombol escape. */
     public static void pasangTutupEscape(JDialog dialog) {
         dialog.getRootPane().getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW)
                 .put(KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), "tutupDialog");
@@ -576,12 +576,12 @@ public final class Gaya {
         return Gulir.bungkus(isi);
     }
 
-    /** Area layar tanpa taskbar; di layar 1080p berskala 150% hanya sekitar 1280x672. */
+    /** area layar tanpa taskbar; pada layar 1080p dengan skala 150%, ukurannya sekitar 1280x672. */
     public static Rectangle areaLayar() {
         return GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
     }
 
-    /** Memperkecil dan menggeser jendela seperlunya supaya seluruhnya berada di area layar. */
+    /** mengecilkan atau menggeser jendela agar muat di area layar. */
     public static void muatkanKeLayar(Window jendela) {
         Rectangle area = areaLayar();
         int lebar = Math.min(jendela.getWidth(), area.width);
@@ -591,7 +591,7 @@ public final class Gaya {
         jendela.setBounds(x, y, lebar, tinggi);
     }
 
-    /** Warna teks yang tetap terbaca di atas warna latar tertentu. */
+    /** warna teks yang mudah dibaca di atas latar tertentu. */
     public static Color warnaTeks(Color latar) {
         return kecerahan(latar) < 0.50 ? PANEL : TINTA;
     }
@@ -644,7 +644,7 @@ public final class Gaya {
         UIManager.put("MenuItem.selectionForeground", TINTA);
     }
 
-    /** Angka jam tanpa nol yang tidak perlu: 2 bukan 2.0. */
+    /** angka jam tanpa desimal yang tidak perlu: 2, bukan 2.0. */
     public static String formatJam(double jam) {
         if (jam == Math.rint(jam)) {
             return String.format(Locale.ROOT, "%.0f jam", jam);
@@ -656,7 +656,7 @@ public final class Gaya {
         return String.format(Locale.ROOT, "%.0f%%", nilai);
     }
 
-    /** Tanggal lengkap Indonesia: hari, tanggal, bulan penuh, tahun (contoh: Jumat, 18 Desember 2026). */
+    /** format tanggal lengkap dalam bahasa indonesia: hari, tanggal, bulan, dan tahun (contoh: jumat, 18 desember 2026). */
     static String formatWaktu(java.time.LocalDateTime waktu) {
         return formatTanggalLengkap(waktu.toLocalDate()) + " · "
                 + waktu.toLocalTime().format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"));

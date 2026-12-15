@@ -7,13 +7,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Model tabel subtask. Kolom centang bisa diklik langsung, tetapi perubahan
- * datanya tetap diteruskan ke service lewat pendengar supaya GUI tidak
- * menyentuh model domain.
+ * model tabel subtask. kotak centang bisa diklik langsung, tetapi perubahan
+ * tetap dikirim ke service lewat pendengar supaya GUI tidak mengubah data tugas
+ * secara langsung.
  */
 public final class TabelSubtaskModel extends AbstractTableModel {
 
-    /** Jembatan dari klik checkbox ke service. */
+    /** penghubung dari klik kotak centang ke service. */
     public interface PendengarCentang {
         void ubah(int nomorSubtask, boolean selesai);
     }

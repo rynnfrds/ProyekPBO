@@ -4,7 +4,7 @@ import exception.TodoException;
 import model.RuangKerja;
 import model.Tugas;
 
-/** Menambah tugas ke ruang kerja; pembatalannya menghapus tugas yang sama. */
+/** menambah tugas ke ruang kerja; saat dibatalkan, tugas yang sama dihapus. */
 public final class AksiTambahTugas implements Aksi {
 
     private final RuangKerja ruangKerja;

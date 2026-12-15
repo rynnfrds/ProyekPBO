@@ -8,7 +8,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Model tabel daftar tugas: judul, jenis, deadline, bobot, status, dan penanda pengingat. */
+/** model tabel daftar tugas: judul, jenis, deadline, bobot, status, dan tanda pengingat. */
 public final class TabelTugasModel extends AbstractTableModel {
 
     private static final long serialVersionUID = 1L;

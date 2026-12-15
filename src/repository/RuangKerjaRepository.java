@@ -7,8 +7,8 @@ import model.RuangKerja;
 import java.util.List;
 
 /**
- * Kontrak penyimpanan ruang kerja. Service hanya bergantung pada interface ini,
- * sehingga penyimpanan memori bisa diganti penyimpanan file tanpa mengubah service.
+ * kontrak untuk menyimpan ruang kerja. service memakai interface ini, jadi
+ * penyimpanan memori bisa diganti dengan penyimpanan berkas tanpa mengubah service.
  */
 public interface RuangKerjaRepository {
 

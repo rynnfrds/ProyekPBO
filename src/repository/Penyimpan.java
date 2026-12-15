@@ -3,8 +3,8 @@ package repository;
 import exception.GagalMenyimpanException;
 
 /**
- * Kontrak menyimpan seluruh data secara permanen. Jendela utama hanya mengenal
- * interface ini, bukan class penyimpanan berkasnya (Dependency Inversion).
+ * kontrak untuk menyimpan semua data secara permanen. jendela utama cukup
+ * mengenal interface ini, jadi tidak bergantung langsung pada class penyimpanan berkas.
  */
 public interface Penyimpan {
 

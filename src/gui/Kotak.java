@@ -10,8 +10,8 @@ import java.awt.RenderingHints;
 import java.awt.geom.RoundRectangle2D;
 
 /**
- * Lembar panel bersudut tajam dengan garis tepi tipis 1px dan opsi garis tinta
- * tipis di sisi atas untuk menandai lembar utama atau kartu inspeksi.
+ * panel dengan sudut tegas dan garis tepi tipis 1px. ada pilihan garis di atas
+ * untuk menandai panel utama atau kartu pemeriksaan.
  */
 public class Kotak extends JPanel {
 
@@ -61,7 +61,7 @@ public class Kotak extends JPanel {
         repaint();
     }
 
-    /** Menambahkan aturan tinta tipis di bagian atas panel sebagai penekanan editorial. */
+    /** menambahkan garis tipis di bagian atas panel sebagai penanda. */
     public void setGarisAtas(Color warna, int tebal) {
         this.garisAtas = warna;
         this.tebalAtas = Math.max(0, tebal);

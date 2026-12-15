@@ -23,10 +23,10 @@ import java.io.File;
 import java.util.List;
 
 /**
- * Membuka setiap layar lalu menyimpannya sebagai PNG untuk lampiran laporan.
- * Dialog ditampilkan dari thread utama (bukan EDT) supaya modal tidak macet,
- * sedangkan pembuatan komponen tetap di EDT.
- * Dijalankan dengan java -cp out uji.TangkapLayar
+ * membuka tiap layar lalu menyimpannya sebagai PNG untuk laporan.
+ * dialog ditampilkan dari thread utama (bukan EDT) supaya tidak macet,
+ * sedangkan komponen dibuat di EDT.
+ * dijalankan dengan java -cp out uji.TangkapLayar
  */
 public final class TangkapLayar {
 
@@ -54,7 +54,7 @@ public final class TangkapLayar {
             jendela[0].setVisible(true);
         });
         tunggu(900);
-        // Baris kedua dipilih supaya tombol Detail/Hapus tampil aktif di lampiran laporan.
+        // baris kedua dipilih supaya tombol detail/hapus aktif di lampiran laporan.
         SwingUtilities.invokeAndWait(() -> jendela[0].pilihBaris(1));
         tunggu(300);
         simpan(jendela[0], "01-menu-utama.png");
@@ -68,7 +68,7 @@ public final class TangkapLayar {
         simpan(detail[0], "02-detail-tugas.png");
         SwingUtilities.invokeAndWait(() -> detail[0].dispose());
 
-        // Tugas biasa dengan dua subtask, satu sudah dicentang (F-05).
+        // tugas biasa dengan dua subtask, salah satunya sudah dicentang (F-05).
         final FormDetailTugas[] detailSubtask = new FormDetailTugas[1];
         SwingUtilities.invokeAndWait(() -> {
             detailSubtask[0] = new FormDetailTugas(jendela[0], service, "PBO", "TGS-001");
@@ -96,7 +96,7 @@ public final class TangkapLayar {
         simpan(formTugas[0], "04-form-tugas.png");
         SwingUtilities.invokeAndWait(() -> formTugas[0].dispose());
 
-        // Gambar kelima memperlihatkan fitur ganti strategi urutan (F-11).
+        // gambar kelima menunjukkan fitur untuk mengganti strategi urutan (F-11).
         SwingUtilities.invokeAndWait(() -> {
             jendela[0].segarkan();
             jendela[0].urutkanDengan(1);
@@ -108,7 +108,7 @@ public final class TangkapLayar {
         System.exit(0);
     }
 
-    /** Dialog dibuat modeless supaya pemanggilan setVisible tidak memblokir. */
+    /** dialog dibuat modeless supaya pemanggilan setVisible tidak memblokir. */
     private static void tampilkanModeless(javax.swing.JDialog dialog) {
         dialog.setModalityType(java.awt.Dialog.ModalityType.MODELESS);
         dialog.setVisible(true);
@@ -116,7 +116,7 @@ public final class TangkapLayar {
     }
 
     /**
-     * Menggambar isi jendela langsung dari komponen Swing, bukan menyalin layar,
+     * menggambar isi jendela langsung dari komponen Swing, bukan dari salinan layar,
      * supaya hasilnya tidak terpengaruh jendela lain yang menutupi.
      */
     private static void simpan(Window jendela, String nama) {
@@ -129,10 +129,10 @@ public final class TangkapLayar {
 
     private static void gambar(Window jendela, String nama) {
         try {
-            // paint(), bukan printAll(): printAll mematikan penanda baris terpilih pada JTable.
+            // paint(), bukan printAll(): printAll mematikan penanda baris yang dipilih di JTable.
             java.awt.Component akar = jendela instanceof javax.swing.RootPaneContainer
                     ? ((javax.swing.RootPaneContainer) jendela).getRootPane() : jendela;
-            // Gambar memakai skala layar (misalnya 150%) supaya lebar teks sama dengan saat layout dihitung.
+            // gambar memakai skala layar (misalnya 150%) supaya lebar teks sama seperti saat layout dihitung.
             AffineTransform skala = jendela.getGraphicsConfiguration().getDefaultTransform();
             BufferedImage gambar = new BufferedImage(
                     Math.max(1, (int) Math.ceil(akar.getWidth() * skala.getScaleX())),

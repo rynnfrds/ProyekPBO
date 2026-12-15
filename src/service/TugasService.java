@@ -29,9 +29,9 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Satu-satunya pintu masuk perubahan data dari GUI. Perubahan utama seperti
- * tambah, ubah, hapus, dan selesai dibungkus objek {@code Aksi} agar bisa
- * di-undo/redo, sedangkan perubahan ringan seperti mulai atau centang berlaku langsung.
+ * pintu masuk untuk semua perubahan data dari GUI. perubahan besar seperti
+ * tambah, ubah, hapus, dan selesai dibungkus dalam objek {@code Aksi} agar bisa
+ * di-undo/redo, sedangkan perubahan sederhana seperti mulai atau centang langsung diterapkan.
  */
 public final class TugasService {
 
@@ -96,7 +96,7 @@ public final class TugasService {
         return subtask.get(nomor);
     }
 
-    /** Subtask tanpa deadline sendiri, deadline-nya ditentukan oleh Tugas. */
+    /** kalau deadline tidak diberikan, Tugas memakai deadline-nya sendiri untuk subtask. */
     public void tambahSubtask(String kodeRuangKerja, String idTugas, String judul) throws TodoException {
         tambahSubtask(kodeRuangKerja, idTugas, judul,
                 ambilTugas(kodeRuangKerja, idTugas).getDeadline());
@@ -150,7 +150,7 @@ public final class TugasService {
         }
     }
 
-    /** ID kontak berurutan (P-01, P-02, dst.), dihitung dari ID terbesar yang sudah dipakai. */
+    /** ID kontak berurutan (P-01, P-02, dan seterusnya), berdasarkan ID terbesar yang sudah dipakai. */
     public String buatIdKontak() {
         int terbesar = 0;
         for (Pengguna pengguna : semuaPenggunaTerkumpul()) {
@@ -326,7 +326,7 @@ public final class TugasService {
         return analisis.buatPeringatan(semuaTugas());
     }
 
-    /** Memakai polymorphism perluDiingatkan() dari interface Pengingat. */
+    /** memakai method perluDiingatkan() dari interface Pengingat. */
     public List<String> daftarPengingat() {
         List<String> pengingat = new ArrayList<>();
         for (Tugas tugas : semuaTugas()) {
@@ -353,7 +353,7 @@ public final class TugasService {
         return repo.cari(kode);
     }
 
-    /** ID tugas berurutan, dihitung dari ID terbesar yang sudah dipakai. */
+    /** ID tugas berurutan, berdasarkan ID terbesar yang sudah dipakai. */
     public String buatIdTugas() {
         int terbesar = 0;
         for (Tugas tugas : semuaTugas()) {

@@ -4,7 +4,7 @@ import exception.InputTidakValidException;
 
 import java.time.LocalDate;
 
-/** Ruang kerja untuk kegiatan bebas seperti kepanitiaan atau proyek pribadi. */
+/** ruang kerja untuk kegiatan lain, seperti kepanitiaan atau proyek pribadi. */
 public final class Proyek extends RuangKerja {
 
     private final String deskripsi;

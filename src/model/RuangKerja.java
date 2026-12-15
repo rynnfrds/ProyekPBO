@@ -7,7 +7,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Wadah tugas untuk satu ruang kerja.
+ * wadah untuk menyimpan tugas dalam satu ruang kerja.
  */
 public abstract class RuangKerja implements Pengingat {
 
@@ -56,7 +56,7 @@ public abstract class RuangKerja implements Pengingat {
         return null;
     }
 
-    /** Salinan baca saja supaya daftar tugas hanya berubah lewat method ruang kerja. */
+    /** salinan yang tidak bisa diubah supaya daftar tugas hanya berubah lewat method ruang kerja. */
     public List<Tugas> getDaftarTugas() {
         return Collections.unmodifiableList(new ArrayList<>(daftarTugas));
     }
@@ -90,7 +90,7 @@ public abstract class RuangKerja implements Pengingat {
 
     public abstract String tampilkanInfo();
 
-    /** Kode jenis yang tetap untuk penyimpanan, di-override tiap subclass. */
+    /** kode jenis untuk penyimpanan tetap sama; tiap subclass mengisi nilainya sendiri. */
     public abstract String getKodeJenis();
 
     @Override

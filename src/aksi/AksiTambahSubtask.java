@@ -9,7 +9,7 @@ import repository.RuangKerjaRepository;
 
 import java.time.LocalDate;
 
-/** Menambah subtask baru ke tugas; pembatalannya menghapus subtask yang sama agar undo dan redo konsisten. */
+/** menambah subtask ke tugas; saat dibatalkan, subtask yang sama dihapus supaya undo dan redo tetap konsisten. */
 public final class AksiTambahSubtask implements Aksi {
 
     private final RuangKerjaRepository repo;

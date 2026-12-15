@@ -40,15 +40,15 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Lembar detail satu tugas: strip ringkasan lengkap bernuansa kertas, judul
- * tab berhitung langsung, serta pemilih kalender untuk deadline subtask yang
- * otomatis membatasi tanggal tidak melebihi tugas induk.
+ * lembar detail tugas dengan ringkasan bergaya kertas dan judul tab yang
+ * menunjukkan jumlah item. kalender subtask membatasi tanggal agar tidak
+ * melewati deadline tugas induk.
  */
 public final class FormDetailTugas extends JDialog {
 
     private static final long serialVersionUID = 1L;
 
-    /** Satu perintah yang mengubah data lalu memuat ulang tampilan. */
+    /** satu aksi layanan yang mengubah data lalu memuat ulang tampilan. */
     private interface AksiLayanan {
         void jalankan() throws TodoException;
     }
@@ -140,7 +140,7 @@ public final class FormDetailTugas extends JDialog {
         });
     }
 
-    // ---------------------------------------------------------------- tampilan
+    // bagian tampilan
 
     private JPanel bangunTampilan() {
         JPanel akar = new JPanel(new BorderLayout(0, 16));
@@ -196,7 +196,7 @@ public final class FormDetailTugas extends JDialog {
         return kepala;
     }
 
-    /** Satu petak info: label tenang di atas, nilai tegas di bawahnya. */
+    /** satu petak info dengan label di atas dan nilai di bawah. */
     private JPanel selInfo(String judul, JLabel nilai, boolean mono) {
         JPanel sel = new JPanel(new BorderLayout(0, 2));
         sel.setOpaque(false);
@@ -327,7 +327,7 @@ public final class FormDetailTugas extends JDialog {
         return kaki;
     }
 
-    // ------------------------------------------------------------------- aksi
+    // bagian aksi
 
     private void pasangAksi() {
         tombolUbahDetail.addActionListener(e -> bukaFormUbah());
@@ -572,7 +572,7 @@ public final class FormDetailTugas extends JDialog {
         return bisaUrungkanPerubahan;
     }
 
-    // ---------------------------------------------------------------- muat ulang
+    // bagian muat ulang
 
     private Tugas currentTugas() {
         try {
@@ -682,7 +682,7 @@ public final class FormDetailTugas extends JDialog {
         tombolBatal.repaint();
     }
 
-    /** Titik status kecil 7px di sebelah label status pada tajuk dialog. */
+    /** titik status kecil 7px di samping label status pada judul dialog. */
     private static final class StatusTitik implements Icon {
 
         private Color warna = new Color(0xA89F92);

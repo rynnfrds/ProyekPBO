@@ -7,7 +7,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
-/** Pemilik akun sekaligus anggota tugas kelompok pada aplikasi ini. */
+/** pemilik akun dan anggota tugas kelompok di aplikasi ini. */
 public final class Pengguna {
 
     private final String id;

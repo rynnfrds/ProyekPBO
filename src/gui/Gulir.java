@@ -15,7 +15,7 @@ import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.geom.RoundRectangle2D;
 
-/** Mengganti scrollbar bawaan sistem dengan batang tipis batu hangat yang menyatu dengan kertas. */
+/** mengganti bilah gulir bawaan sistem dengan batang tipis berwarna hangat yang menyatu dengan kertas. */
 public final class Gulir {
 
     private static final Color WARNA_BATANG = new Color(0x82786B);
@@ -75,7 +75,7 @@ public final class Gulir {
 
         @Override
         protected void paintTrack(Graphics g, JComponent komponen, Rectangle jejak) {
-            // Jalur dibiarkan transparan agar menyatu dengan panel induknya.
+            // jalur ini dibiarkan transparan supaya menyatu dengan panel induk.
         }
 
         @Override

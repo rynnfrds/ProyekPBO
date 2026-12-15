@@ -42,8 +42,8 @@ import java.time.YearMonth;
 import java.util.function.Consumer;
 
 /**
- * Pemilih tanggal pure Java Swing dengan pop-up kalender bulanan dan tombol
- * cepat. Menampilkan detail hari, tanggal, bulan, dan tahun lengkap.
+ * pemilih tanggal yang dibuat dengan java swing, dengan kalender bulanan pop-up
+ * dan tombol cepat. menampilkan hari, tanggal, bulan, dan tahun.
  */
 final class PilihTanggal extends JPanel {
 

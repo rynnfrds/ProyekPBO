@@ -7,8 +7,8 @@ import model.Tugas;
 import repository.RuangKerjaRepository;
 
 /**
- * Mengubah detail tugas di dalam objek yang sama supaya ID, subtask, dan riwayat
- * tetap terjaga; pembatalan mengembalikan detail sebelum diubah.
+ * mengubah detail di objek tugas yang sama supaya ID, subtask, dan riwayat
+ * tetap ada. saat dibatalkan, detail sebelumnya dipulihkan.
  */
 public final class AksiUbahTugas implements Aksi {
 

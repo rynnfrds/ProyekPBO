@@ -10,12 +10,12 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
-/** Tugas bersama yang baru boleh selesai kalau semua bagian anggota sudah beres. */
+/** tugas bersama yang baru bisa selesai setelah semua bagian anggota beres. */
 public final class TugasKelompok extends Tugas {
 
-    /** Sama dengan tugas biasa (BR-10). */
+    /** pengalinya sama dengan tugas biasa (BR-10). */
     private static final double PENGALI_BOBOT = 10.0;
-    /** Didahulukan karena anggota lain ikut bergantung pada tugas ini (BR-10). */
+    /** prioritasnya lebih tinggi karena anggota lain bergantung pada tugas ini (BR-10). */
     private static final double PENGALI_KELOMPOK = 1.5;
 
     private final List<Pengguna> anggota = new ArrayList<>();
@@ -156,7 +156,7 @@ public final class TugasKelompok extends Tugas {
     }
 
     public boolean isBagianSelesai(String idPengguna) {
-        // Lewat cariAnggota supaya ID dengan huruf kecil atau spasi tetap cocok.
+        // pakai cariAnggota supaya ID dengan huruf kecil atau spasi tetap cocok.
         Pengguna pengguna = cariAnggota(idPengguna);
         return pengguna != null && anggotaSelesai.contains(pengguna.getId());
     }

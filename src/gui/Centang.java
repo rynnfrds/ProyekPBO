@@ -18,7 +18,7 @@ import java.awt.event.MouseEvent;
 import java.awt.geom.RoundRectangle2D;
 import java.util.function.Consumer;
 
-/** Kotak centang cetak: latar kertas dengan bingkai tajam, terisi tinta karbon saat dicentang. */
+/** kotak centang berlatar kertas dengan bingkai tegas; warnanya jadi gelap saat dipilih. */
 public final class Centang extends JCheckBox {
 
     private static final long serialVersionUID = 1L;

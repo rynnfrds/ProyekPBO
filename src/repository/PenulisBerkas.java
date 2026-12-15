@@ -17,7 +17,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
-/** Menulis daftar kontak, ruang kerja, tugas, subtask, dan riwayat ke berkas teks Duelivra. */
+/** menulis kontak, ruang kerja, tugas, subtask, dan riwayat ke berkas teks duelivra. */
 final class PenulisBerkas {
 
     private PenulisBerkas() {
@@ -27,7 +27,7 @@ final class PenulisBerkas {
     static void tulis(BufferedWriter penulis, List<Pengguna> kontak, List<RuangKerja> daftarRuangKerja)
             throws IOException {
         tulisBaris(penulis, FormatBerkas.PENANDA, FormatBerkas.VERSI);
-        // Anggota tugas kelompok ikut ditulis sebagai kontak supaya selalu bisa dicari saat dimuat.
+        // anggota tugas kelompok ikut disimpan sebagai kontak supaya tetap bisa dicari saat berkas dimuat.
         Set<Pengguna> semuaKontak = new LinkedHashSet<>(kontak);
         for (RuangKerja ruangKerja : daftarRuangKerja) {
             for (Tugas tugas : ruangKerja.getDaftarTugas()) {

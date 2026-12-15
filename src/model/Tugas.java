@@ -12,8 +12,8 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Dasar semua jenis tugas. Siklus hidup status dan pencatatan riwayat dijaga
- * di sini, sedangkan cara menghitung prioritas diserahkan ke subclass.
+ * dasar untuk semua jenis tugas. aturan perubahan status dan pencatatan riwayat
+ * ada di sini, sedangkan tiap subclass menentukan cara menghitung prioritas.
  */
 public abstract class Tugas implements Pengingat {
 
@@ -41,7 +41,7 @@ public abstract class Tugas implements Pengingat {
             throw new InputTidakValidException(
                     "Bobot harus angka " + Konstanta.BOBOT_MIN + " sampai " + Konstanta.BOBOT_MAKS + ".");
         }
-        // NaN dan Infinity lolos dari pembandingan <= 0, jadi ditolak terpisah.
+        // NaN dan Infinity tidak terdeteksi lewat pembandingan <= 0, jadi dicek terpisah.
         if (!Double.isFinite(estimasiJam) || estimasiJam <= 0) {
             throw new InputTidakValidException("Estimasi jam harus lebih dari 0.");
         }
@@ -54,12 +54,12 @@ public abstract class Tugas implements Pengingat {
         this.riwayat.add(new RiwayatStatus("Tugas dibuat dengan status " + status.getLabel()));
     }
 
-    /** Membuat salinan detail tugas agar perubahan bisa dibatalkan dan diulang lewat undo/redo. */
+    /** membuat salinan detail tugas agar perubahan bisa dibatalkan atau diulang lewat undo/redo. */
     public abstract Tugas salinDetail();
 
-    /** Hook untuk subclass yang punya atribut khusus saat detail tugas diperbarui. */
+    /** method yang bisa diubah subclass saat detail tugasnya diperbarui. */
     protected void ubahKhusus(Tugas rancangan) {
-        // Subclass tanpa atribut tambahan tidak perlu meng-override.
+        // subclass tanpa atribut tambahan bisa membiarkan method ini tetap kosong.
     }
 
     public void ubahDetail(Tugas rancangan) throws DeadlineTidakValidException {
@@ -140,12 +140,12 @@ public abstract class Tugas implements Pengingat {
         }
     }
 
-    /** Overload untuk subtask tanpa deadline sendiri: ikut deadline tugas induk. */
+    /** method tambahan untuk subtask tanpa deadline sendiri; memakai deadline tugas induk. */
     public void tambahSubtask(String judulSubtask) throws DeadlineTidakValidException {
         tambahSubtask(judulSubtask, deadline);
     }
 
-    /** Rencana kerja bawaan: persiapan sebelum deadline, lalu penyelesaian tepat di hari deadline. */
+    /** rencana kerja bawaan: persiapan sebelum deadline, lalu penyelesaian di hari deadline. */
     public void tambahSubtaskBawaan() throws DeadlineTidakValidException {
         tambahSubtask("Persiapan", deadline.minusDays(Konstanta.JARAK_SUBTASK_PERSIAPAN));
         tambahSubtask("Penyelesaian", deadline);
@@ -189,8 +189,8 @@ public abstract class Tugas implements Pengingat {
     }
 
     /**
-     * Menjaga BR-07 dan BR-08: tugas selesai berarti syarat selesainya terpenuhi, jadi
-     * bagian yang menjadi syarat itu dikunci. Protected supaya TugasKelompok ikut memakainya.
+     * aturan BR-07 dan BR-08 tetap berlaku: kalau tugas sudah selesai, semua syaratnya
+     * sudah terpenuhi dan tidak boleh diubah. method ini protected supaya TugasKelompok bisa memakainya juga.
      */
     protected final void tolakJikaSelesai(String yangDiubah) {
         if (status == StatusTugas.SELESAI) {
@@ -205,7 +205,7 @@ public abstract class Tugas implements Pengingat {
         }
     }
 
-    /** Dipakai subclass untuk menolak penyelesaian sebelum ada data yang berubah. */
+    /** dipakai subclass untuk menolak penyelesaian sebelum ada data yang berubah. */
     protected final void validasiSubtaskSelesai() throws TugasBelumLengkapException {
         for (Subtask subtask : daftarSubtask) {
             if (!subtask.isSelesai()) {
@@ -215,12 +215,12 @@ public abstract class Tugas implements Pengingat {
         }
     }
 
-    /** Dipakai subclass untuk menambah catatan riwayat tanpa membuka list aslinya. */
+    /** dipakai subclass untuk menambah catatan tanpa membuka daftar riwayat aslinya. */
     protected final void catatRiwayat(String keterangan) {
         riwayat.add(new RiwayatStatus(keterangan));
     }
 
-    /** Satu-satunya pintu perubahan status menjadi selesai, supaya riwayat selalu tercatat. */
+    /** satu-satunya cara mengubah status menjadi selesai supaya riwayat selalu tercatat. */
     protected final void simpanStatusSelesai() {
         status = StatusTugas.SELESAI;
         riwayat.add(new RiwayatStatus("Status diubah menjadi " + status.getLabel()));
@@ -230,7 +230,7 @@ public abstract class Tugas implements Pengingat {
         return ChronoUnit.DAYS.between(LocalDate.now(), deadline);
     }
 
-    /** Sisa hari untuk rumus prioritas, minimal 1 supaya tidak terjadi pembagian dengan nol. */
+    /** sisa hari untuk rumus prioritas minimal 1 supaya tidak dibagi dengan nol. */
     public final long getSisaHariEfektif() {
         long sisa = getSisaHari();
         return sisa < 1 ? 1 : sisa;
@@ -248,10 +248,10 @@ public abstract class Tugas implements Pengingat {
 
     public abstract String getJenis();
 
-    /** Kode jenis yang tetap untuk penyimpanan; getJenis() berisi teks tampilan yang bisa berubah. */
+    /** kode jenis untuk penyimpanan tetap; getJenis() berisi teks tampilan yang bisa berubah. */
     public abstract String getKodeJenis();
 
-    /** Package-private: riwayat hanya boleh diganti dari dalam model, lewat PemulihTugas. */
+    /** riwayat hanya bisa diganti dari dalam model, lewat PemulihTugas. */
     void gantiRiwayat(List<RiwayatStatus> riwayatBaru) {
         riwayat.clear();
         riwayat.addAll(riwayatBaru);
@@ -262,7 +262,7 @@ public abstract class Tugas implements Pengingat {
         if (status == StatusTugas.SELESAI) {
             return false;
         }
-        // Sisa 0 berarti deadline hari ini, sisa 1 berarti besok.
+        // sisa 0 berarti deadline hari ini, sisa 1 berarti besok.
         return isTerlambat() || getSisaHari() <= 1;
     }
 

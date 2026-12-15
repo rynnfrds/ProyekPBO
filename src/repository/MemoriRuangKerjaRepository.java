@@ -10,7 +10,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Penyimpanan sementara di memori, cukup untuk satu sesi penggunaan. */
+/** penyimpanan sementara di memori, cukup untuk satu sesi penggunaan. */
 public final class MemoriRuangKerjaRepository implements RuangKerjaRepository {
 
     private final Map<String, RuangKerja> data = new LinkedHashMap<>();

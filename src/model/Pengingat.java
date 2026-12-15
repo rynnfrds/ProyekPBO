@@ -1,8 +1,8 @@
 package model;
 
 /**
- * Kontrak untuk objek yang bisa memberi tahu pengguna bahwa ada yang mendesak.
- * Dipakai untuk bar peringatan di menu utama.
+ * kontrak untuk objek yang bisa memberi tahu pengguna kalau ada hal mendesak.
+ * dipakai untuk bar peringatan di menu utama.
  */
 public interface Pengingat {
 

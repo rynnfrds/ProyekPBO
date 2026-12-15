@@ -31,8 +31,8 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Lembar inspeksi cepat untuk tugas yang sedang dipilih pada tabel utama, atau
- * ringkasan beban ruang kerja dan status filter ketika belum ada baris dipilih.
+ * panel detail untuk tugas yang dipilih di tabel, atau ringkasan beban ruang
+ * kerja dan filter jika belum ada baris yang dipilih.
  */
 final class PanelPratinjau extends Kotak {
 
@@ -218,12 +218,12 @@ final class PanelPratinjau extends Kotak {
         return sel;
     }
 
-    /** Memperbarui isi kartu pratinjau sesuai tugas atau ruang kerja aktif. */
+    /** memperbarui kartu pratinjau sesuai tugas atau ruang kerja aktif. */
     void tampilkan(Tugas tugas, RuangKerja ruangKerja) {
         tampilkan(tugas, ruangKerja, "", ruangKerja == null ? 0 : ruangKerja.getDaftarTugas().size());
     }
 
-    /** Versi lengkap dengan info pencarian aktif agar keadaan kosong lebih informatif. */
+    /** versi dengan info pencarian aktif agar tampilan kosong lebih jelas. */
     void tampilkan(Tugas tugas, RuangKerja ruangKerja, String kataCari, int jumlahTampil) {
         CardLayout layout = (CardLayout) getLayout();
         if (tugas == null) {
@@ -426,7 +426,7 @@ final class PanelPratinjau extends Kotak {
         return label;
     }
 
-    /** Kotak centang kecil 11px yang digambar presisi agar sejajar dengan teks daftar. */
+    /** kotak centang kecil 11px yang digambar rapi agar sejajar dengan teks daftar. */
     private static final class IkonMini implements Icon {
 
         private static final int SISI = 11;

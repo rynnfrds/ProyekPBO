@@ -21,7 +21,7 @@ import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Tab garis bawah rata kiri penuh dengan penunjuk tinta vermilion pada tab aktif. */
+/** tab bergaris bawah selebar penuh dan rata kiri; tab aktif ditandai garis merah. */
 public final class TabBlok extends JPanel {
 
     private static final long serialVersionUID = 1L;
@@ -84,8 +84,8 @@ public final class TabBlok extends JPanel {
     }
 
     /**
-     * Menyembunyikan atau memunculkan satu tab tanpa mengubah pilihan aktif,
-     * dipakai saat tab anggota hanya relevan untuk tugas kelompok.
+     * menyembunyikan atau menampilkan tab tanpa mengubah pilihan aktif. ini
+     * dipakai saat tab anggota hanya dibutuhkan untuk tugas kelompok.
      */
     public void tampilkanTab(int indeks, boolean tampil) {
         if (indeks < 0 || indeks >= tombol.size()) {
@@ -100,7 +100,7 @@ public final class TabBlok extends JPanel {
         kepala.repaint();
     }
 
-    /** Mengubah label salah satu tab secara langsung, misalnya untuk menampilkan jumlah item. */
+    /** mengubah judul tab langsung, misalnya untuk menampilkan jumlah item. */
     public void setJudul(int indeks, String judul) {
         if (indeks < 0 || indeks >= tombol.size()) {
             return;

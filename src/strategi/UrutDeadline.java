@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-/** Deadline terdekat lebih dulu. */
+/** deadline terdekat lebih dulu. */
 public final class UrutDeadline implements StrategiPrioritas {
 
     private static final Comparator<Tugas> PEMBANDING =

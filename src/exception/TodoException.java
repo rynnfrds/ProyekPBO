@@ -1,8 +1,8 @@
 package exception;
 
 /**
- * Induk seluruh kesalahan aturan bisnis aplikasi.
- * Bertipe checked supaya pemanggil wajib menanganinya di lapisan tampilan.
+ * induk untuk semua kesalahan aturan bisnis aplikasi.
+ * bertipe checked supaya pemanggil harus menanganinya di bagian tampilan.
  */
 public class TodoException extends Exception {
 

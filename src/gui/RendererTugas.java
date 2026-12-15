@@ -16,9 +16,8 @@ import java.awt.RenderingHints;
 import java.awt.geom.RoundRectangle2D;
 
 /**
- * Menggambar satu baris tabel tugas di atas kertas hangat: judul tetap mudah
- * dibaca, tenggat terlambat ditandai merah pada tanggal dan cap pengingat,
- * dan baris selesai diredupkan tenang.
+ * menggambar baris tugas di tabel. judul tetap mudah dibaca, tanggal dan tanda
+ * pengingat diberi warna merah jika terlambat, dan baris selesai dibuat lebih redup.
  */
 final class RendererTugas extends DefaultTableCellRenderer {
 

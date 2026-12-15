@@ -7,9 +7,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Satu-satunya pintu dari luar model untuk mengembalikan riwayat tugas yang tersimpan.
- * Class ini tidak tahu soal file; ia ada di package model supaya bisa memakai
- * constructor RiwayatStatus dan Tugas.gantiRiwayat yang package-private.
+ * satu-satunya cara dari luar model untuk mengembalikan riwayat tugas yang tersimpan.
+ * class ini tidak mengurus berkas. letaknya di package model agar bisa memakai
+ * constructor RiwayatStatus dan method Tugas.gantiRiwayat yang hanya bisa dipakai dari package yang sama.
  */
 public final class PemulihTugas {
 

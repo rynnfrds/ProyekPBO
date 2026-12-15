@@ -4,7 +4,7 @@ import model.Tugas;
 
 import java.util.List;
 
-/** Cara mengurutkan daftar tugas di layar. */
+/** cara mengurutkan daftar tugas di layar. */
 public interface StrategiPrioritas {
 
     String getNama();

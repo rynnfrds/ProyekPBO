@@ -16,12 +16,12 @@ import java.nio.file.Path;
 import java.util.List;
 
 /**
- * Titik masuk aplikasi Duelivra. Satu-satunya tempat yang tahu data disimpan
- * di berkas; service, aksi, dan GUI hanya mengenal interface repository.
+ * titik masuk aplikasi duelivra. hanya bagian ini yang tahu data disimpan
+ * di berkas; service, aksi, dan GUI hanya memakai interface repository.
  */
 public final class Main {
 
-    /** Lokasi berkas bisa diganti dengan -Dduelivra.data=path, misalnya untuk demo atau uji. */
+    /** lokasi berkas bisa diganti dengan -Dduelivra.data=path, misalnya untuk demo atau uji. */
     private static final String PROPERTI_LOKASI = "duelivra.data";
     private static final String FOLDER_DATA = "Duelivra";
     private static final String NAMA_BERKAS = "duelivra-data.txt";
@@ -40,7 +40,7 @@ public final class Main {
                     }
                 }
             } catch (Exception diabaikan) {
-                // Tampilan default tetap dipakai kalau Nimbus tidak tersedia.
+                // tampilan default tetap dipakai kalau Nimbus tidak tersedia.
             }
             Gaya.pasangTampilan();
 
@@ -73,7 +73,7 @@ public final class Main {
         });
     }
 
-    /** Folder pengguna selalu bisa ditulisi dan tidak bergantung pada folder tempat aplikasi dijalankan. */
+    /** folder pengguna selalu bisa ditulisi dan tidak bergantung pada folder tempat aplikasi dijalankan. */
     private static Path lokasiBerkas() {
         String pilihan = System.getProperty(PROPERTI_LOKASI);
         if (pilihan != null && !pilihan.isBlank()) {

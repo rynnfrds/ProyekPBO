@@ -24,7 +24,7 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.geom.RoundRectangle2D;
 
-/** Menyeragamkan tampilan tabel: kepala perkamen hangat, garis rambut, dan baris yang lega. */
+/** mengatur tampilan tabel agar seragam: kepala kolom krem, garis tipis, dan baris yang lega. */
 public final class TabelGaya {
 
     private static final Color LATAR_KEPALA = Gaya.PANEL_REDUP;
@@ -56,7 +56,7 @@ public final class TabelGaya {
         tabel.getTableHeader().setOpaque(true);
     }
 
-    /** Memasang checkbox tinta karbon yang sejajar dengan judul kolomnya pada kolom Boolean. */
+    /** memasang kotak centang gelap yang sejajar dengan judul kolom Boolean. */
     public static void pasangCentang(JTable tabel, int kolomCentang) {
         if (kolomCentang < 0 || kolomCentang >= tabel.getColumnModel().getColumnCount()) {
             return;
@@ -113,7 +113,7 @@ public final class TabelGaya {
         });
     }
 
-    /** Meratakan judul kolom ke tengah agar sejajar dengan isi angka yang dirata tengah. */
+    /** meratakan judul kolom ke tengah agar sejajar dengan angka di kolom. */
     public static void rataTengahKepala(JTable tabel, int indeksKolom) {
         if (indeksKolom < 0 || indeksKolom >= tabel.getColumnModel().getColumnCount()) {
             return;
@@ -121,7 +121,7 @@ public final class TabelGaya {
         tabel.getColumnModel().getColumn(indeksKolom).setHeaderRenderer(new KepalaTabel(SwingConstants.CENTER));
     }
 
-    /** Menampilkan sel teks tanggal atau waktu dengan font monospace yang seragam. */
+    /** menampilkan tanggal atau waktu dengan huruf yang lebarnya sama. */
     public static void pasangMono(JTable tabel, int indeksKolom) {
         if (indeksKolom < 0 || indeksKolom >= tabel.getColumnModel().getColumnCount()) {
             return;
@@ -142,7 +142,7 @@ public final class TabelGaya {
         });
     }
 
-    /** Kepala kolom: latar perkamen hangat, huruf medium, garis bawah tipis. */
+    /** kepala kolom dengan latar krem, huruf sedang, dan garis bawah tipis. */
     private static final class KepalaTabel extends DefaultTableCellRenderer {
 
         private static final long serialVersionUID = 1L;

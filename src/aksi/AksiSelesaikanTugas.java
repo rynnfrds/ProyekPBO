@@ -8,7 +8,7 @@ import model.Tugas;
 import model.TugasBerulang;
 
 /**
- * Menyelesaikan tugas. Kalau tugasnya berulang, periode berikutnya langsung
+ * menyelesaikan tugas. kalau tugasnya berulang, periode berikutnya langsung
  * dibuat dan ikut dibatalkan saat undo.
  */
 public final class AksiSelesaikanTugas implements Aksi {

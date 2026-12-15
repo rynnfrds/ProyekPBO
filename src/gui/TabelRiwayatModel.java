@@ -6,7 +6,7 @@ import javax.swing.table.AbstractTableModel;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Model tabel jejak perubahan status sebuah tugas. */
+/** model tabel untuk melihat perubahan status tugas. */
 public final class TabelRiwayatModel extends AbstractTableModel {
 
     private static final long serialVersionUID = 1L;

@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
-/** Mendeteksi tanggal yang deadline-nya menumpuk. */
+/** mencari tanggal dengan deadline yang menumpuk. */
 public final class AnalisisBeban {
 
     private final int batasPerHari;
@@ -26,7 +26,7 @@ public final class AnalisisBeban {
         this(Konstanta.BATAS_DEADLINE_PER_HARI);
     }
 
-    /** Menghitung jumlah deadline tugas yang belum selesai untuk setiap tanggal. */
+    /** menghitung jumlah deadline tugas yang belum selesai untuk tiap tanggal. */
     public Map<LocalDate, Integer> hitungPerTanggal(List<Tugas> daftar) {
         Map<LocalDate, Integer> hitungan = new TreeMap<>();
         for (Tugas tugas : daftar) {

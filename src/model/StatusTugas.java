@@ -1,6 +1,6 @@
 package model;
 
-/** Tiga status yang mungkin dimiliki sebuah tugas. */
+/** tiga status yang bisa dimiliki tugas. */
 public enum StatusTugas {
 
     BELUM_DIKERJAKAN("Belum dikerjakan"),

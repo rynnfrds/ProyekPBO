@@ -21,9 +21,9 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Penyimpanan ruang kerja yang bertahan setelah aplikasi ditutup. Data dikelola
- * oleh repository memori di dalamnya (composition); class ini hanya menambahkan
- * memuat dari berkas dan menulis ke berkas.
+ * penyimpanan ruang kerja yang tetap ada setelah aplikasi ditutup. data dikelola
+ * penyimpanan memori di dalam class ini. class ini hanya menangani baca dan tulis
+ * berkas.
  */
 public final class FileRuangKerjaRepository implements RuangKerjaRepository, Penyimpan {
 
@@ -33,7 +33,7 @@ public final class FileRuangKerjaRepository implements RuangKerjaRepository, Pen
     private final RuangKerjaRepository memori = new MemoriRuangKerjaRepository();
     private final boolean dimuatDariBerkas;
 
-    /** Memuat isi berkas bila sudah ada; bila belum ada, repository mulai kosong. */
+    /** membaca isi berkas kalau berkasnya ada; kalau belum, repository mulai kosong. */
     public FileRuangKerjaRepository(Path berkas) throws BerkasRusakException {
         this(berkas, true);
     }
@@ -49,7 +49,7 @@ public final class FileRuangKerjaRepository implements RuangKerjaRepository, Pen
         }
     }
 
-    /** Mulai kosong tanpa membaca berkas; dipakai bila berkas rusak gagal dicadangkan. */
+    /** mulai kosong tanpa membaca berkas; dipakai kalau berkas rusak dan gagal dicadangkan. */
     public static FileRuangKerjaRepository mulaiKosong(Path berkas) {
         try {
             return new FileRuangKerjaRepository(berkas, false);
@@ -73,8 +73,8 @@ public final class FileRuangKerjaRepository implements RuangKerjaRepository, Pen
     }
 
     /**
-     * Ditulis ke berkas sementara dulu lalu dipindahkan, supaya berkas lama tetap utuh
-     * bila penulisan terhenti di tengah jalan.
+     * data ditulis ke berkas sementara dulu, lalu dipindahkan. dengan cara ini,
+     * berkas lama tetap utuh kalau penulisan terhenti di tengah jalan.
      */
     @Override
     public void simpanSemua() throws GagalMenyimpanException {
@@ -92,15 +92,15 @@ public final class FileRuangKerjaRepository implements RuangKerjaRepository, Pen
             try {
                 Files.deleteIfExists(sementara);
             } catch (IOException diabaikan) {
-                // Pembersihan berkas sementara gagal, tetap laporkan kesalahan simpan utama.
+                // pembersihan berkas sementara gagal, tapi kesalahan simpan utama tetap dilaporkan.
             }
-            // Nama class penyebab ikut ditampilkan karena sebagian pesan IOException hanya berisi path.
+            // nama class penyebab ikut ditampilkan karena beberapa pesan IOException hanya berisi path.
             throw new GagalMenyimpanException("Data gagal disimpan ke " + berkas + ". Penyebab: "
                     + gagalTulis.getClass().getSimpleName() + " (" + gagalTulis.getMessage() + ").");
         }
     }
 
-    /** Mengganti nama berkas rusak menjadi cadangan supaya isinya tidak tertimpa saat disimpan berikutnya. */
+    /** mengganti nama berkas rusak menjadi cadangan supaya isinya tidak tertimpa saat penyimpanan berikutnya. */
     public static Path cadangkanBerkasRusak(Path berkas) throws IOException {
         String nama = berkas.getFileName().toString();
         int titik = nama.lastIndexOf('.');

@@ -5,7 +5,7 @@ import exception.TodoException;
 import java.util.ArrayDeque;
 import java.util.Deque;
 
-/** Menyimpan aksi untuk undo dan redo, dengan pola tumpukan. */
+/** menyimpan aksi untuk undo dan redo dengan pola tumpukan. */
 public final class RiwayatAksi {
 
     private final Deque<Aksi> undoStack = new ArrayDeque<>();
@@ -25,7 +25,7 @@ public final class RiwayatAksi {
         try {
             aksi.batalkan();
         } catch (TodoException | RuntimeException gagal) {
-            // Aksi dikembalikan ke tumpukan supaya tidak hilang saat pembatalannya gagal.
+            // aksi dikembalikan ke tumpukan supaya tidak hilang kalau pembatalannya gagal.
             undoStack.push(aksi);
             throw gagal;
         }

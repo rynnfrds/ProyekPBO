@@ -1,6 +1,6 @@
 package exception;
 
-/** Dilempar saat data gagal ditulis ke berkas simpanan, misalnya karena folder tidak bisa ditulisi. */
+/** dilempar saat data gagal disimpan ke berkas, misalnya karena folder tidak bisa ditulisi. */
 public final class GagalMenyimpanException extends TodoException {
 
     private static final long serialVersionUID = 1L;

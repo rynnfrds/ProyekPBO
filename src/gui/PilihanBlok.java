@@ -23,8 +23,8 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Kontrol segmen pilihan tunggal di atas jalur perkamen hangat. Pilihan aktif
- * tampil sebagai kartu kertas terangkat berbingkai hairline.
+ * pilihan satu item dalam beberapa tombol di jalur warna hangat. pilihan aktif
+ * terlihat seperti kartu kertas dengan garis tipis.
  */
 public final class PilihanBlok extends JPanel {
 
@@ -58,7 +58,7 @@ public final class PilihanBlok extends JPanel {
         }
     }
 
-    /** Dipanggil setiap kali pilihan berubah karena klik pengguna. */
+    /** dipanggil setiap kali pengguna mengubah pilihan dengan klik. */
     public void saatUbah(Consumer<Integer> pendengar) {
         this.saatUbah = pendengar;
     }

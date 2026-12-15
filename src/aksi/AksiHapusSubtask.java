@@ -7,7 +7,7 @@ import model.Subtask;
 import model.Tugas;
 import repository.RuangKerjaRepository;
 
-/** Menghapus subtask pada posisi tertentu dan menyimpannya supaya dapat dipulihkan saat undo. */
+/** menghapus subtask pada posisi tertentu dan menyimpannya supaya bisa dipulihkan saat undo. */
 public final class AksiHapusSubtask implements Aksi {
 
     private final RuangKerjaRepository repo;
