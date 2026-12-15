@@ -152,10 +152,10 @@ public final class MenuUtamaFrame extends JFrame {
                 () -> lakukanAksiTugas(service::batalkanSelesai, "Tugas dibuka kembali"));
         setDefaultCloseOperation(penyimpan == null
                 ? WindowConstants.EXIT_ON_CLOSE : WindowConstants.DO_NOTHING_ON_CLOSE);
+        BilahJudul.pasang(this, bangunTampilan());
         setMinimumSize(new Dimension(LEBAR_MINIMUM, TINGGI_MINIMUM));
         Rectangle area = Gaya.areaLayar();
         setSize(Math.min(LEBAR_AWAL, area.width), Math.min(TINGGI_AWAL, area.height));
-        setContentPane(bangunTampilan());
         pasangAksi();
         pasangPintasan();
         if (penyimpan != null) {
