@@ -94,7 +94,6 @@ public final class FormDetailTugas extends JDialog {
     private final JButton tombolUbahSubtask = Gaya.tombol("Ubah subtask");
     private final JButton tombolHapusSubtask = Gaya.tombolBahaya("Hapus subtask");
     private final JButton tombolBatalSubtask = Gaya.tombol("Batal");
-    private final JButton tombolUrungkan = Gaya.tombol("Urungkan");
     private final JButton tombolTambahSubtask = Gaya.tombol("Tambah");
     private final JButton tombolMulai = Gaya.tombol("Mulai");
     private final JButton tombolSelesai = Gaya.tombolUtama("Tandai selesai");
@@ -105,7 +104,6 @@ public final class FormDetailTugas extends JDialog {
 
     private boolean tabAwal = true;
     private boolean berubah;
-    private boolean bisaUrungkanPerubahan;
     private int subtaskDiedit = -1;
     private String idAnggotaDiedit;
 
@@ -316,13 +314,8 @@ public final class FormDetailTugas extends JDialog {
         aksi.setOpaque(false);
         aksi.add(Gaya.deret(8, tombolMulai, tombolSelesai, tombolBatal, tombolUbahDetail), BorderLayout.WEST);
         aksi.add(tutup, BorderLayout.EAST);
-        JPanel umpanBalik = new JPanel(new BorderLayout(8, 0));
-        umpanBalik.setOpaque(false);
         labelUmpanBalik.setFont(Gaya.teksTebal());
-        umpanBalik.add(labelUmpanBalik, BorderLayout.CENTER);
-        umpanBalik.add(tombolUrungkan, BorderLayout.EAST);
-        tombolUrungkan.setVisible(false);
-        kaki.add(umpanBalik, BorderLayout.NORTH);
+        kaki.add(labelUmpanBalik, BorderLayout.NORTH);
         kaki.add(aksi, BorderLayout.CENTER);
         return kaki;
     }
@@ -336,7 +329,6 @@ public final class FormDetailTugas extends JDialog {
         tombolKeluarkanAnggota.addActionListener(e -> keluarkanAnggota());
         tombolUbahSubtask.addActionListener(e -> mulaiUbahSubtask());
         tombolHapusSubtask.addActionListener(e -> hapusSubtask());
-        tombolUrungkan.addActionListener(e -> urungkan());
         tabelSubtask.getSelectionModel().addListSelectionListener(e -> perbaruiAksiSubtask());
         tabelAnggota.getSelectionModel().addListSelectionListener(e -> perbaruiAksiAnggota());
         pasangPintasanTabel(tabelSubtask, KeyEvent.VK_F2, "ubahSubtask", this::mulaiUbahSubtask);
@@ -358,9 +350,9 @@ public final class FormDetailTugas extends JDialog {
         tombolMulai.addActionListener(e ->
                 jalankanAksi(() -> service.mulaiKerjakan(kodeRuangKerja, idTugas), "Tugas mulai dikerjakan"));
         tombolSelesai.addActionListener(e ->
-                jalankanAksi(() -> service.selesaikanTugas(kodeRuangKerja, idTugas), "Tugas ditandai selesai", true));
+                jalankanAksi(() -> service.selesaikanTugas(kodeRuangKerja, idTugas), "Tugas ditandai selesai"));
         tombolBatal.addActionListener(e ->
-                jalankanAksi(() -> service.batalkanSelesai(kodeRuangKerja, idTugas), "Tugas dibuka kembali", true));
+                jalankanAksi(() -> service.batalkanSelesai(kodeRuangKerja, idTugas), "Tugas dibuka kembali"));
     }
 
     private void pasangPintasanTabel(JTable tabel, int kode, String nama, Runnable aksi) {
@@ -384,11 +376,11 @@ public final class FormDetailTugas extends JDialog {
             if (form.isBerhasil()) {
                 muatUlang();
                 berubah = true;
-                katakan("Detail tugas diperbarui", true);
+                katakan("Detail tugas diperbarui");
             } else if (form.isKontakBerubah()) {
                 muatUlang();
                 berubah = true;
-                katakan("Daftar anggota diperbarui", false);
+                katakan("Daftar anggota diperbarui");
             }
         }
     }
@@ -446,7 +438,7 @@ public final class FormDetailTugas extends JDialog {
                 service.tambahAnggotaTugas(kodeRuangKerja, idTugas, nama);
             }
             kosongkanIsianAnggota();
-        }, modeUbah ? "Nama anggota diperbarui" : "Anggota ditambahkan", !modeUbah);
+        }, modeUbah ? "Nama anggota diperbarui" : "Anggota ditambahkan");
     }
 
     private void keluarkanAnggota() {
@@ -459,7 +451,7 @@ public final class FormDetailTugas extends JDialog {
             return;
         }
         jalankanAksi(() -> service.hapusAnggotaTugas(kodeRuangKerja, idTugas, anggota.getId()),
-                "Anggota dikeluarkan dari tugas", true);
+                "Anggota dikeluarkan dari tugas");
     }
 
     private void perbaruiAksiSubtask() {
@@ -489,7 +481,7 @@ public final class FormDetailTugas extends JDialog {
             return;
         }
         int nomor = tabelSubtask.convertRowIndexToModel(tabelSubtask.getSelectedRow());
-        jalankanAksi(() -> service.hapusSubtask(kodeRuangKerja, idTugas, nomor), "Subtask dihapus", true);
+        jalankanAksi(() -> service.hapusSubtask(kodeRuangKerja, idTugas, nomor), "Subtask dihapus");
     }
 
     private void kosongkanIsianSubtask() {
@@ -520,33 +512,15 @@ public final class FormDetailTugas extends JDialog {
                 service.tambahSubtask(kodeRuangKerja, idTugas, judul, deadline);
             }
             kosongkanIsianSubtask();
-        }, modeUbah ? "Subtask diperbarui" : "Subtask ditambahkan", true);
+        }, modeUbah ? "Subtask diperbarui" : "Subtask ditambahkan");
     }
 
     private void jalankanAksi(AksiLayanan aksi, String pesan) {
-        jalankanAksi(aksi, pesan, false);
-    }
-
-    private void jalankanAksi(AksiLayanan aksi, String pesan, boolean bisaUrungkan) {
         try {
             aksi.jalankan();
             berubah = true;
             muatUlang();
-            katakan(pesan, bisaUrungkan);
-        } catch (TodoException | InputTidakValidException kesalahan) {
-            tegur(kesalahan.getMessage());
-        }
-    }
-
-    private void urungkan() {
-        try {
-            String pesan = service.undo();
-            if (pesan != null) {
-                kosongkanIsianSubtask();
-                kosongkanIsianAnggota();
-                muatUlang();
-                katakan("Dibatalkan: " + pesan, false);
-            }
+            katakan(pesan);
         } catch (TodoException | InputTidakValidException kesalahan) {
             tegur(kesalahan.getMessage());
         }
@@ -557,19 +531,13 @@ public final class FormDetailTugas extends JDialog {
         labelUmpanBalik.setForeground(Gaya.MERAH_TEKS);
     }
 
-    private void katakan(String pesan, boolean bisaUrungkan) {
-        bisaUrungkanPerubahan = bisaUrungkan;
+    private void katakan(String pesan) {
         labelUmpanBalik.setText(pesan);
         labelUmpanBalik.setForeground(Gaya.HIJAU);
-        tombolUrungkan.setVisible(bisaUrungkan);
     }
 
     boolean isBerubah() {
         return berubah;
-    }
-
-    boolean bisaUrungkanPerubahan() {
-        return bisaUrungkanPerubahan;
     }
 
     // bagian muat ulang

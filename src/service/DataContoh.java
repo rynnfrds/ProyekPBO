@@ -17,7 +17,6 @@ import java.util.List;
 
 /**
  * data contoh yang dimuat saat aplikasi dibuka supaya demo langsung berisi data.
- * tidak memakai RiwayatAksi agar daftar undo mulai kosong.
  */
 public final class DataContoh {
 

@@ -13,7 +13,7 @@ import java.awt.geom.Path2D;
  * garis tebal, ujung bulat, tanpa berkas gambar atau karakter unicode.
  */
 public enum Ikon {
-    TAMBAH, HAPUS, UNDO, REDO, PANAH_KANAN, PANAH_BAWAH, CENTANG, SILANG, JAM, ORANG,
+    TAMBAH, HAPUS, PANAH_KANAN, PANAH_BAWAH, CENTANG, SILANG, JAM, ORANG,
     LAPISAN, TARGET, PENSIL, TITIK, MINIM, KALENDER;
 
     /** menggambar ikon di dalam kotak dengan ukuran tertentu. */
@@ -42,18 +42,6 @@ public enum Ikon {
                 p.draw(wadah);
                 p.drawLine(9 * sisi / 20, 9 * sisi / 20, 9 * sisi / 20, 13 * sisi / 20);
                 p.drawLine(11 * sisi / 20, 9 * sisi / 20, 11 * sisi / 20, 13 * sisi / 20);
-                break;
-            case UNDO:
-                p.draw(new Arc2D.Float(5 * sisi / 20f, 6 * sisi / 20f, 10 * sisi / 20f, 10 * sisi / 20f,
-                        30, 240, Arc2D.OPEN));
-                p.drawLine(6 * sisi / 20, 6 * sisi / 20, 6 * sisi / 20, 10 * sisi / 20);
-                p.drawLine(6 * sisi / 20, 6 * sisi / 20, 10 * sisi / 20, 6 * sisi / 20);
-                break;
-            case REDO:
-                p.draw(new Arc2D.Float(5 * sisi / 20f, 6 * sisi / 20f, 10 * sisi / 20f, 10 * sisi / 20f,
-                        -90, 240, Arc2D.OPEN));
-                p.drawLine(15 * sisi / 20, 6 * sisi / 20, 15 * sisi / 20, 10 * sisi / 20);
-                p.drawLine(15 * sisi / 20, 6 * sisi / 20, 11 * sisi / 20, 6 * sisi / 20);
                 break;
             case PANAH_KANAN:
                 p.drawLine(8 * sisi / 20, 5 * sisi / 20, 12 * sisi / 20, 10 * sisi / 20);

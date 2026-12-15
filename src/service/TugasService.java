@@ -1,22 +1,12 @@
 package service;
 
-import aksi.AksiBatalkanSelesai;
-import aksi.AksiHapusRuangKerja;
-import aksi.AksiHapusSubtask;
-import aksi.AksiHapusTugas;
-import aksi.AksiSelesaikanTugas;
-import aksi.AksiTambahSubtask;
-import aksi.AksiTambahTugas;
-import aksi.AksiUbahSubtask;
-import aksi.AksiUbahTugas;
-import aksi.RiwayatAksi;
 import exception.InputTidakValidException;
 import exception.RuangKerjaTidakDitemukanException;
 import exception.TodoException;
 import model.Pengguna;
 import model.RuangKerja;
-import model.Subtask;
 import model.Tugas;
+import model.TugasBerulang;
 import model.TugasKelompok;
 import repository.RuangKerjaRepository;
 import strategi.StrategiPrioritas;
@@ -28,20 +18,14 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/**
- * pintu masuk untuk semua perubahan data dari GUI. perubahan besar seperti
- * tambah, ubah, hapus, dan selesai dibungkus dalam objek {@code Aksi} agar bisa
- * di-undo/redo, sedangkan perubahan sederhana seperti mulai atau centang langsung diterapkan.
- */
+/** pintu masuk untuk semua perubahan data dari GUI. */
 public final class TugasService {
 
     private final RuangKerjaRepository repo;
-    private final RiwayatAksi riwayat;
     private final AnalisisBeban analisis;
 
-    public TugasService(RuangKerjaRepository repo, RiwayatAksi riwayat, AnalisisBeban analisis) {
+    public TugasService(RuangKerjaRepository repo, AnalisisBeban analisis) {
         this.repo = repo;
-        this.riwayat = riwayat;
         this.analisis = analisis;
     }
 
@@ -50,23 +34,36 @@ public final class TugasService {
     }
 
     public void hapusRuangKerja(String kode) throws TodoException {
-        riwayat.eksekusi(new AksiHapusRuangKerja(repo, kode));
+        repo.hapus(repo.cari(kode).getKode());
     }
 
     public void tambahTugas(String kodeRuangKerja, Tugas tugas) throws TodoException {
         RuangKerja ruangKerja = repo.cari(kodeRuangKerja);
-        riwayat.eksekusi(new AksiTambahTugas(ruangKerja, tugas));
+        ruangKerja.tambahTugas(tugas);
     }
 
     public void hapusTugas(String kodeRuangKerja, String idTugas) throws TodoException {
         RuangKerja ruangKerja = repo.cari(kodeRuangKerja);
-        riwayat.eksekusi(new AksiHapusTugas(ruangKerja, idTugas));
+        if (ruangKerja.hapusTugas(idTugas) == null) {
+            throw new InputTidakValidException("Tugas dengan ID " + idTugas + " tidak ada di ruang kerja ini.");
+        }
     }
 
     public void selesaikanTugas(String kodeRuangKerja, String idTugas) throws TodoException {
         RuangKerja ruangKerja = repo.cari(kodeRuangKerja);
         Tugas tugas = ambilTugas(kodeRuangKerja, idTugas);
-        riwayat.eksekusi(new AksiSelesaikanTugas(ruangKerja, tugas, buatIdTugas()));
+        TugasBerulang periodeBaru = null;
+        if (tugas instanceof TugasBerulang berulang) {
+            periodeBaru = berulang.buatPeriodeBerikutnya(buatIdTugas());
+            if (ruangKerja.cariTugas(periodeBaru.getId()) != null) {
+                throw new InputTidakValidException(
+                        "ID tugas " + periodeBaru.getId() + " sudah dipakai di ruang kerja ini.");
+            }
+        }
+        tugas.tandaiSelesai();
+        if (periodeBaru != null) {
+            ruangKerja.tambahTugas(periodeBaru);
+        }
     }
 
     public void ubahTugas(String kodeRuangKerja, Tugas rancangan) throws TodoException {
@@ -74,26 +71,16 @@ public final class TugasService {
             throw new InputTidakValidException("Data perubahan tugas tidak boleh kosong.");
         }
         Tugas tugas = ambilTugas(kodeRuangKerja, rancangan.getId());
-        riwayat.eksekusi(new AksiUbahTugas(repo, kodeRuangKerja, rancangan, tugas.getJudul()));
+        tugas.ubahDetail(rancangan);
     }
 
     public void ubahSubtask(String kode, String id, int nomor, String judul, LocalDate deadline)
             throws TodoException {
-        Subtask sebelum = ambilSubtask(kode, id, nomor);
-        riwayat.eksekusi(new AksiUbahSubtask(repo, kode, id, nomor, sebelum, judul, deadline));
+        ambilTugas(kode, id).ubahSubtask(nomor, judul, deadline);
     }
 
     public void hapusSubtask(String kode, String id, int nomor) throws TodoException {
-        Subtask sebelum = ambilSubtask(kode, id, nomor);
-        riwayat.eksekusi(new AksiHapusSubtask(repo, kode, id, nomor, sebelum.getJudul()));
-    }
-
-    private Subtask ambilSubtask(String kode, String id, int nomor) throws TodoException {
-        List<Subtask> subtask = ambilTugas(kode, id).getDaftarSubtask();
-        if (nomor < 0 || nomor >= subtask.size()) {
-            throw new InputTidakValidException("Subtask yang dipilih tidak ada.");
-        }
-        return subtask.get(nomor);
+        ambilTugas(kode, id).hapusSubtask(nomor);
     }
 
     /** kalau deadline tidak diberikan, Tugas memakai deadline-nya sendiri untuk subtask. */
@@ -104,7 +91,7 @@ public final class TugasService {
 
     public void tambahSubtask(String kodeRuangKerja, String idTugas, String judul, LocalDate deadline)
             throws TodoException {
-        riwayat.eksekusi(new AksiTambahSubtask(repo, kodeRuangKerja, idTugas, judul, deadline));
+        ambilTugas(kodeRuangKerja, idTugas).tambahSubtask(judul, deadline);
     }
 
     public void ubahStatusSubtask(String kodeRuangKerja, String idTugas, int nomor, boolean selesai)
@@ -120,7 +107,7 @@ public final class TugasService {
 
     public void batalkanSelesai(String kodeRuangKerja, String idTugas) throws TodoException {
         Tugas tugas = ambilTugas(kodeRuangKerja, idTugas);
-        riwayat.eksekusi(new AksiBatalkanSelesai(tugas));
+        tugas.batalkanSelesai();
     }
 
     public void tandaiBagianSelesai(String kodeRuangKerja, String idTugas, String idPengguna)
@@ -300,22 +287,6 @@ public final class TugasService {
         return tugas;
     }
 
-    public String undo() throws TodoException {
-        return riwayat.undo();
-    }
-
-    public String redo() throws TodoException {
-        return riwayat.redo();
-    }
-
-    public boolean bisaUndo() {
-        return riwayat.bisaUndo();
-    }
-
-    public boolean bisaRedo() {
-        return riwayat.bisaRedo();
-    }
-
     public List<Tugas> daftarTugas(String kodeRuangKerja, StrategiPrioritas strategi)
             throws RuangKerjaTidakDitemukanException {
         RuangKerja ruangKerja = repo.cari(kodeRuangKerja);
@@ -371,9 +342,5 @@ public final class TugasService {
 
     public AnalisisBeban getAnalisis() {
         return analisis;
-    }
-
-    public RiwayatAksi getRiwayat() {
-        return riwayat;
     }
 }

@@ -1,6 +1,5 @@
 package uji;
 
-import aksi.RiwayatAksi;
 import exception.BerkasRusakException;
 import exception.DeadlineTidakValidException;
 import exception.InputTidakValidException;
@@ -36,12 +35,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * harness uji manual untuk skenario T-01 sampai T-15 pada PRD, ditambah T-16
- * (pengingat deadline hari ini), T-17 (undo hapus ruang kerja), T-18 (undo
- * batalkan selesai), T-19 (undo ditolak karena kode sudah dipakai), T-20 (tugas
- * selesai terkunci), T-21 (simpan lalu muat berkas), T-22 (berkas rusak),
- * T-23 (kasus tepi berkas: karakter khusus, BOM, anggota tak dikenal), dan
- * T-24 sampai T-27 (jumlah tugas tanpa batas, selesai ganda, ID pengguna seragam, anggota kelompok dinamis).
+ * 21 skenario uji tugas, ruang kerja, anggota kelompok, dan penyimpanan berkas.
  * dijalankan tanpa GUI: java -cp out uji.UjiSkenario
  */
 public final class UjiSkenario {
@@ -62,18 +56,12 @@ public final class UjiSkenario {
         ujiT05TugasBelumLengkap();
         ujiT06KelompokBelumLengkap();
         ujiT07TugasBerulang();
-        ujiT08UndoPeriodeBerikutnya();
-        ujiT09HapusUndoRedo();
-        ujiT10RedoKosongSetelahAksiBaru();
         ujiT11GantiStrategi();
         ujiT12PeringatanBeban();
         ujiT13TugasTerlambat();
         ujiT14KodeDuplikat();
         ujiT15DataContoh();
         ujiT16PengingatHariIni();
-        ujiT17UndoHapusRuangKerja();
-        ujiT18UndoBatalkanSelesai();
-        ujiT19UndoKodeSudahDipakai();
         ujiT20SubtaskTerkunciSaatSelesai();
         ujiT21SimpanLaluMuat();
         ujiT22BerkasRusak();
@@ -250,68 +238,6 @@ public final class UjiSkenario {
                 adaPeriodeBaru && daftar.get(0).getStatus() == StatusTugas.SELESAI, pesan);
     }
 
-    private static void ujiT08UndoPeriodeBerikutnya() {
-        TugasService service = serviceBaru();
-        MataKuliah mataKuliah = new MataKuliah("PBO", "PBO", 3, "Dosen");
-        service.buatRuangKerja(mataKuliah);
-        String pesan = "";
-        try {
-            service.tambahTugas("PBO", new TugasBerulang("TGS-001", "Laporan mingguan",
-                    LocalDate.now().plusDays(2), 3, 2, 7));
-            service.selesaikanTugas("PBO", "TGS-001");
-            service.undo();
-        } catch (TodoException kesalahan) {
-            pesan = kesalahan.getMessage();
-        }
-        List<Tugas> daftar = mataKuliah.getDaftarTugas();
-        boolean kembali = daftar.size() == 1
-                && daftar.get(0).getStatus() != StatusTugas.SELESAI;
-        lapor("T-08", "Undo selesai tugas berulang menghapus periode baru", kembali, pesan);
-    }
-
-    private static void ujiT09HapusUndoRedo() {
-        TugasService service = serviceBaru();
-        MataKuliah mataKuliah = new MataKuliah("PBO", "PBO", 3, "Dosen");
-        service.buatRuangKerja(mataKuliah);
-        String pesan = "";
-        try {
-            service.tambahTugas("PBO", new TugasBiasa("TGS-001", "Tugas dihapus",
-                    LocalDate.now().plusDays(3), 3, 1));
-            service.hapusTugas("PBO", "TGS-001");
-            boolean kosongSetelahHapus = mataKuliah.getDaftarTugas().isEmpty();
-            service.undo();
-            boolean kembaliSetelahUndo = mataKuliah.getDaftarTugas().size() == 1;
-            service.redo();
-            boolean hilangLagiSetelahRedo = mataKuliah.getDaftarTugas().isEmpty();
-            lapor("T-09", "Hapus lalu undo lalu redo berjalan",
-                    kosongSetelahHapus && kembaliSetelahUndo && hilangLagiSetelahRedo, pesan);
-        } catch (TodoException kesalahan) {
-            lapor("T-09", "Hapus lalu undo lalu redo berjalan", false, kesalahan.getMessage());
-        }
-    }
-
-    private static void ujiT10RedoKosongSetelahAksiBaru() {
-        TugasService service = serviceBaru();
-        MataKuliah mataKuliah = new MataKuliah("PBO", "PBO", 3, "Dosen");
-        service.buatRuangKerja(mataKuliah);
-        String pesan = "";
-        boolean urutanBenar = false;
-        try {
-            service.tambahTugas("PBO", new TugasBiasa("TGS-001", "Pertama",
-                    LocalDate.now().plusDays(2), 2, 1));
-            service.undo();
-            boolean bisaRedoSebelum = service.bisaRedo();
-            service.tambahTugas("PBO", new TugasBiasa("TGS-002", "Kedua",
-                    LocalDate.now().plusDays(3), 3, 1));
-            boolean redoKosong = !service.bisaRedo();
-            urutanBenar = bisaRedoSebelum && redoKosong;
-            pesan = "bisaRedo sebelum=" + bisaRedoSebelum + ", sesudah=" + !redoKosong;
-        } catch (TodoException kesalahan) {
-            pesan = kesalahan.getMessage();
-        }
-        lapor("T-10", "Aksi baru mengosongkan tumpukan redo", urutanBenar, pesan);
-    }
-
     private static void ujiT11GantiStrategi() {
         TugasService service = serviceBaru();
         Proyek proyek = new Proyek("PROJ1", "Kepanitiaan", "Divisi acara", LocalDate.now().plusDays(30));
@@ -444,84 +370,6 @@ public final class UjiSkenario {
         lapor("T-16", "Tugas dengan deadline hari ini ikut diingatkan", benar, pesan);
     }
 
-    private static void ujiT17UndoHapusRuangKerja() {
-        TugasService service = serviceBaru();
-        MataKuliah mataKuliah = new MataKuliah("PBO", "PBO", 3, "Dosen");
-        service.buatRuangKerja(mataKuliah);
-        String pesan = "";
-        boolean benar = false;
-        try {
-            service.tambahTugas("PBO", new TugasBiasa("TGS-001", "Laporan", LocalDate.now().plusDays(3), 3, 1));
-            service.hapusRuangKerja("PBO");
-            boolean terhapus = service.semuaRuangKerja().isEmpty();
-            String undo = service.undo();
-            // objek yang dikembalikan harus sama persis dan tetap berisi tugasnya.
-            boolean kembali = service.cariRuangKerja("PBO") == mataKuliah
-                    && mataKuliah.cariTugas("TGS-001") != null;
-            service.redo();
-            boolean terhapusLagi = service.semuaRuangKerja().isEmpty();
-            benar = terhapus && kembali && terhapusLagi;
-            pesan = undo;
-        } catch (TodoException kesalahan) {
-            pesan = kesalahan.getMessage();
-        }
-        lapor("T-17", "Hapus ruang kerja lalu undo dan redo", benar, pesan);
-    }
-
-    private static void ujiT18UndoBatalkanSelesai() {
-        TugasService service = serviceBaru();
-        service.buatRuangKerja(new MataKuliah("PBO", "PBO", 3, "Dosen"));
-        String pesan = "";
-        boolean benar = false;
-        try {
-            service.tambahTugas("PBO", new TugasBiasa("TGS-001", "Laporan", LocalDate.now().plusDays(3), 3, 1));
-            service.selesaikanTugas("PBO", "TGS-001");
-            Tugas tugas = service.ambilTugas("PBO", "TGS-001");
-            service.batalkanSelesai("PBO", "TGS-001");
-            boolean dibatalkan = tugas.getStatus() == StatusTugas.BELUM_DIKERJAKAN;
-            String undo = service.undo();
-            boolean selesaiLagi = tugas.getStatus() == StatusTugas.SELESAI;
-            service.redo();
-            boolean dibatalkanLagi = tugas.getStatus() == StatusTugas.BELUM_DIKERJAKAN;
-            benar = dibatalkan && selesaiLagi && dibatalkanLagi;
-            pesan = undo;
-        } catch (TodoException kesalahan) {
-            pesan = kesalahan.getMessage();
-        }
-        lapor("T-18", "Batalkan selesai lalu undo dan redo", benar, pesan);
-    }
-
-    private static void ujiT19UndoKodeSudahDipakai() {
-        RuangKerjaRepository repo = new MemoriRuangKerjaRepository();
-        TugasService service = new TugasService(repo, new RiwayatAksi(), new AnalisisBeban());
-        Proyek lama = new Proyek("PROJ1", "Kepanitiaan", "Divisi acara", LocalDate.now().plusDays(30));
-        service.buatRuangKerja(lama);
-        String pesan = "";
-        boolean benar = false;
-        try {
-            service.hapusRuangKerja("PROJ1");
-            Proyek baru = new Proyek("PROJ1", "Proyek baru", "Kode sama", LocalDate.now().plusDays(10));
-            service.buatRuangKerja(baru);
-            boolean ditolak = false;
-            try {
-                service.undo();
-            } catch (TodoException kesalahan) {
-                ditolak = kesalahan.getMessage().contains("sudah dipakai");
-                pesan = kesalahan.getMessage();
-            }
-            boolean baruTetapAda = service.cariRuangKerja("PROJ1") == baru;
-            boolean masihBisaUndo = service.bisaUndo();
-            // kode dilepas langsung lewat repository supaya tidak menambah aksi ke tumpukan.
-            repo.hapus("PROJ1");
-            service.undo();
-            boolean lamaKembali = service.cariRuangKerja("PROJ1") == lama;
-            benar = ditolak && baruTetapAda && masihBisaUndo && lamaKembali;
-        } catch (TodoException kesalahan) {
-            pesan = kesalahan.getMessage();
-        }
-        lapor("T-19", "Undo hapus ruang kerja ditolak saat kodenya sudah dipakai", benar, pesan);
-    }
-
     private static void ujiT20SubtaskTerkunciSaatSelesai() {
         Tugas tugas = new TugasBiasa("TGS-001", "Laporan", LocalDate.now().plusDays(3), 3, 1);
         String pesan = "";
@@ -588,7 +436,7 @@ public final class UjiSkenario {
             List<Pengguna> kontak = service.DataContoh.buatKontak();
             repo.pasangKontak(kontak);
             service.DataContoh.isi(repo, kontak);
-            TugasService layanan = new TugasService(repo, new RiwayatAksi(), new AnalisisBeban());
+            TugasService layanan = new TugasService(repo, new AnalisisBeban());
             // variasi data: ada tugas selesai dengan subtask, tugas kelompok selesai, dan judul dengan karakter pemisah.
             layanan.ubahStatusSubtask("PBO", "TGS-001", 1, true);
             layanan.selesaikanTugas("PBO", "TGS-001");
@@ -603,7 +451,7 @@ public final class UjiSkenario {
             repo.simpanSemua();
             FileRuangKerjaRepository dimuat = new FileRuangKerjaRepository(berkas);
             String sesudah = ringkasData(dimuat.semua(), dimuat.getKontak());
-            TugasService layananBaru = new TugasService(dimuat, new RiwayatAksi(), new AnalisisBeban());
+            TugasService layananBaru = new TugasService(dimuat, new AnalisisBeban());
             String idBaru = layananBaru.buatIdTugas();
             boolean idAman = idBaru.equals(idBerikutnya);
             for (Tugas tugas : layananBaru.semuaTugas()) {
@@ -725,7 +573,7 @@ public final class UjiSkenario {
             FileRuangKerjaRepository repo = new FileRuangKerjaRepository(berkas);
             MataKuliah mk = new MataKuliah("MK1", "Matkul 1 SKS", 1, "Dosen");
             repo.simpan(mk);
-            TugasService layanan = new TugasService(repo, new RiwayatAksi(), new AnalisisBeban());
+            TugasService layanan = new TugasService(repo, new AnalisisBeban());
 
             LocalDate lusa = LocalDate.now().plusDays(2);
             layanan.tambahTugas("MK1", new TugasBiasa("TGS-001", "Tugas 1", lusa, 3, 1));
@@ -737,9 +585,6 @@ public final class UjiSkenario {
             boolean batalkanBerhasil = mk.hitungTugasAktif() == 4 && !mk.cariTugas("TGS-001").isSelesai();
 
             layanan.selesaikanTugas("MK1", "TGS-001");
-            layanan.hapusTugas("MK1", "TGS-001");
-            layanan.undo();
-            boolean undoHapusSelesai = mk.cariTugas("TGS-001") != null && mk.cariTugas("TGS-001").isSelesai();
 
             // jumlah yang melebihi kuota lama tetap bisa disimpan dan dimuat ulang.
             repo.simpanSemua();
@@ -747,15 +592,17 @@ public final class UjiSkenario {
             RuangKerja mkDimuat = dimuat.cari("MK1");
             boolean muatUlangValid = mkDimuat.getDaftarTugas().size() == 4 && mkDimuat.hitungTugasAktif() == 3;
 
-            benar = batalkanBerhasil && undoHapusSelesai && muatUlangValid;
-            pesan = "batalkanBerhasil=" + batalkanBerhasil + ", undoHapus=" + undoHapusSelesai
+            layanan.hapusTugas("MK1", "TGS-001");
+            boolean hapusBerhasil = mk.cariTugas("TGS-001") == null;
+            benar = batalkanBerhasil && muatUlangValid && hapusBerhasil;
+            pesan = "batalkanBerhasil=" + batalkanBerhasil + ", hapus=" + hapusBerhasil
                     + ", muatUlang=" + muatUlangValid;
         } catch (TodoException | IOException kesalahan) {
             pesan = kesalahan.getMessage();
         } finally {
             hapusBerkasUji(berkas);
         }
-        lapor("T-24", "Tugas melampaui kuota lama tetap mendukung undo dan muat ulang", benar, pesan);
+        lapor("T-24", "Tugas melebihi kuota lama bisa dibuka kembali dan dimuat ulang", benar, pesan);
     }
 
     private static void ujiT25SelesaiGandaDanKunciAnggota() {
@@ -838,7 +685,7 @@ public final class UjiSkenario {
             List<Pengguna> kontakAwal = service.DataContoh.buatKontak();
             repo.pasangKontak(kontakAwal);
             service.DataContoh.isi(repo, kontakAwal);
-            TugasService layanan = new TugasService(repo, new RiwayatAksi(), new AnalisisBeban());
+            TugasService layanan = new TugasService(repo, new AnalisisBeban());
 
             Pengguna citra = layanan.tambahKontak("Citra");
             boolean idCitraBenar = "P-04".equals(citra.getId()) && "Citra".equals(citra.getNama());
@@ -860,10 +707,6 @@ public final class UjiSkenario {
             boolean tambahBaruOk = "P-05".equals(dina.getId())
                     && kelompok.getAnggota().size() == 4
                     && layanan.semuaKontak().size() == 5;
-            layanan.undo();
-            boolean undoTambahOk = kelompok.getAnggota().size() == 3 && !kelompok.getAnggota().contains(dina);
-            layanan.redo();
-            boolean redoTambahOk = kelompok.getAnggota().size() == 4 && kelompok.getAnggota().contains(dina);
 
             boolean duplikatDiTugasDitolak = false;
             try {
@@ -879,8 +722,6 @@ public final class UjiSkenario {
             layanan.tandaiBagianSelesai("PBO", "TGS-003", dina.getId());
             layanan.hapusAnggotaTugas("PBO", "TGS-003", dina.getId());
             boolean keluarOk = kelompok.getAnggota().size() == 4 && !kelompok.isBagianSelesai(dina.getId());
-            layanan.undo();
-            boolean undoKeluarOk = kelompok.getAnggota().size() == 5 && kelompok.isBagianSelesai(dina.getId());
 
             TugasKelompok minimal = new TugasKelompok("TGS-099", "Kelompok dua", LocalDate.now().plusDays(5), 2, 1);
             minimal.tambahAnggota(layanan.semuaKontak().get(0));
@@ -912,16 +753,18 @@ public final class UjiSkenario {
             FileRuangKerjaRepository dimuat = new FileRuangKerjaRepository(berkas);
             TugasKelompok kelompokDimuat = (TugasKelompok) dimuat.cari("PBO").cariTugas("TGS-003");
             boolean berkasSesuai = dimuat.getKontak().size() == 5
-                    && kelompokDimuat.getAnggota().size() == 5
+                    && dimuat.getKontak().stream().anyMatch(kontak ->
+                            dina.getId().equals(kontak.getId()) && "Dina".equals(kontak.getNama()))
+                    && kelompokDimuat.getAnggota().size() == 4
                     && "Fabian".equals(kelompokDimuat.cariAnggota("P-02").getNama())
                     && "Citra".equals(kelompokDimuat.cariAnggota("P-04").getNama())
-                    && "Dina".equals(kelompokDimuat.cariAnggota("P-05").getNama())
+                    && kelompokDimuat.cariAnggota(dina.getId()) == null
                     && kelompokDimuat.isBagianSelesai("P-02")
-                    && kelompokDimuat.isBagianSelesai("P-05");
+                    && !kelompokDimuat.isBagianSelesai(dina.getId());
 
             benar = idCitraBenar && kontakKosongDitolak && kontakGandaDitolak
-                    && tambahBaruOk && undoTambahOk && redoTambahOk && duplikatDiTugasDitolak && pakaiKontakAda
-                    && keluarOk && undoKeluarOk && batasMinimalDitolak
+                    && tambahBaruOk && duplikatDiTugasDitolak && pakaiKontakAda
+                    && keluarOk && batasMinimalDitolak
                     && ubahKapitalSendiriOk && ubahNamaDiterapkan && gantiNamaBentrokDitolak && berkasSesuai;
             pesan = "kontak=" + dimuat.getKontak().size() + ", anggota=" + kelompokDimuat.getAnggota().size()
                     + ", berkas=" + berkasSesuai;
@@ -930,7 +773,7 @@ public final class UjiSkenario {
         } finally {
             hapusBerkasUji(berkas);
         }
-        lapor("T-27", "Tambah anggota baru, ganti nama anggota, keluarkan, undo/redo, dan simpan berkas",
+        lapor("T-27", "Tambah anggota baru, ganti nama anggota, keluarkan, dan simpan berkas",
                 benar, pesan);
     }
 
@@ -978,7 +821,7 @@ public final class UjiSkenario {
     }
 
     private static TugasService serviceBaru() {
-        return new TugasService(new MemoriRuangKerjaRepository(), new RiwayatAksi(), new AnalisisBeban());
+        return new TugasService(new MemoriRuangKerjaRepository(), new AnalisisBeban());
     }
 
     private static void lapor(String kode, String judul, boolean lulusUji, String detail) {

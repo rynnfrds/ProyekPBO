@@ -7,7 +7,6 @@ import repository.FileRuangKerjaRepository;
 import service.AnalisisBeban;
 import service.DataContoh;
 import service.TugasService;
-import aksi.RiwayatAksi;
 
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
@@ -64,7 +63,7 @@ public final class Main {
                 }
             }
 
-            TugasService service = new TugasService(repo, new RiwayatAksi(), new AnalisisBeban());
+            TugasService service = new TugasService(repo, new AnalisisBeban());
             MenuUtamaFrame jendela = new MenuUtamaFrame(service, repo.getKontak(), repo);
             jendela.setVisible(true);
             if (pesanAwal != null) {

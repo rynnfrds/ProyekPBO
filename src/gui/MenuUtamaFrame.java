@@ -109,7 +109,6 @@ public final class MenuUtamaFrame extends JFrame {
     private final JLabel labelRingkasanTugas = new JLabel();
     private final JLabel labelStatus = new JLabel();
     private final JLabel labelUmpanBalik = new JLabel();
-    private final JButton tombolUrungkan = Gaya.tombol("Urungkan");
     private final Kotak panelUmpanBalik = new Kotak(new BorderLayout(10, 0),
             Gaya.HIJAU_LEMBUT, Gaya.RADIUS_KONTROL, Gaya.TEBAL, Gaya.HIJAU_GARIS);
     private final JPanel wadahUmpanBalik = new JPanel(new BorderLayout());
@@ -124,8 +123,6 @@ public final class MenuUtamaFrame extends JFrame {
 
     private final JTextField isiCari = Gaya.isian(130, "Cari tugas…");
     private final JButton tombolHapusCari = Gaya.tombolLangkah("×");
-    private final JButton tombolUndo = Gaya.tombol("Undo");
-    private final JButton tombolRedo = Gaya.tombol("Redo");
     private final JButton tombolUbah = Gaya.tombol("Ubah");
     private final JButton tombolDetail = Gaya.tombol("Detail");
     private final JButton tombolHapusTugas = Gaya.tombolBahaya("Hapus tugas");
@@ -150,9 +147,9 @@ public final class MenuUtamaFrame extends JFrame {
         service.daftarkanKontak(kontak);
         this.penyimpan = penyimpan;
         this.pratinjau = new PanelPratinjau(
-                () -> lakukanAksiTugas(service::mulaiKerjakan, "Tugas mulai dikerjakan", false),
-                () -> lakukanAksiTugas(service::selesaikanTugas, "Tugas ditandai selesai", true),
-                () -> lakukanAksiTugas(service::batalkanSelesai, "Tugas dibuka kembali", true));
+                () -> lakukanAksiTugas(service::mulaiKerjakan, "Tugas mulai dikerjakan"),
+                () -> lakukanAksiTugas(service::selesaikanTugas, "Tugas ditandai selesai"),
+                () -> lakukanAksiTugas(service::batalkanSelesai, "Tugas dibuka kembali"));
         setDefaultCloseOperation(penyimpan == null
                 ? WindowConstants.EXIT_ON_CLOSE : WindowConstants.DO_NOTHING_ON_CLOSE);
         setMinimumSize(new Dimension(LEBAR_MINIMUM, TINGGI_MINIMUM));
@@ -442,12 +439,11 @@ public final class MenuUtamaFrame extends JFrame {
         panelCari.add(isiCari, BorderLayout.CENTER);
         panelCari.add(tombolHapusCari, BorderLayout.EAST);
 
-        JPanel kanan = Gaya.deret(8, tombolUndo, tombolRedo, Gaya.sekatVertikal(), tombolTugas);
         JPanel aksiBaris = Gaya.deret(8, tombolDetail, tombolUbah, tombolHapusTugas);
 
         alat.add(kiri, BorderLayout.WEST);
         alat.add(panelCari, BorderLayout.CENTER);
-        alat.add(kanan, BorderLayout.EAST);
+        alat.add(tombolTugas, BorderLayout.EAST);
 
         TabelGaya.pasang(tabel);
         TabelGaya.rataTengahKepala(tabel, 3);
@@ -501,8 +497,6 @@ public final class MenuUtamaFrame extends JFrame {
         panelUmpanBalik.setBorder(Gaya.jarak(6, 12, 6, 10));
         labelUmpanBalik.setFont(Gaya.teks());
         panelUmpanBalik.add(labelUmpanBalik, BorderLayout.CENTER);
-        panelUmpanBalik.add(tombolUrungkan, BorderLayout.EAST);
-        tombolUrungkan.addActionListener(e -> lakukan("undo"));
         wadahUmpanBalik.setOpaque(false);
         wadahUmpanBalik.setBorder(Gaya.jarak(10, 0, 0, 0));
         wadahUmpanBalik.add(panelUmpanBalik, BorderLayout.CENTER);
@@ -523,7 +517,6 @@ public final class MenuUtamaFrame extends JFrame {
         kanan.setOpaque(false);
         tambahPintasanBawah(kanan, "Ctrl+F", "Cari", false);
         tambahPintasanBawah(kanan, "Ctrl+N", "Baru", true);
-        tambahPintasanBawah(kanan, "Ctrl+Z", "Undo", true);
         if (penyimpan != null) {
             labelSimpan.setFont(Gaya.labelKecil());
             labelSimpan.setForeground(Gaya.TINTA_SEKUNDER);
@@ -553,8 +546,6 @@ public final class MenuUtamaFrame extends JFrame {
     // bagian aksi
 
     private void pasangAksi() {
-        tombolUndo.addActionListener(e -> lakukan("undo"));
-        tombolRedo.addActionListener(e -> lakukan("redo"));
         tombolDetail.addActionListener(e -> bukaDetail());
         tombolUbah.addActionListener(e -> bukaFormUbah());
         tombolHapusTugas.addActionListener(e -> hapusTugas());
@@ -703,35 +694,6 @@ public final class MenuUtamaFrame extends JFrame {
                 }
             }
         });
-
-        akar.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW)
-                .put(KeyStroke.getKeyStroke(KeyEvent.VK_Z, InputEvent.CTRL_DOWN_MASK), "undoCepat");
-        akar.getActionMap().put("undoCepat", new AbstractAction() {
-            private static final long serialVersionUID = 1L;
-
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                if (service.bisaUndo()) {
-                    lakukan("undo");
-                }
-            }
-        });
-
-        akar.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW)
-                .put(KeyStroke.getKeyStroke(KeyEvent.VK_Y, InputEvent.CTRL_DOWN_MASK), "redoCepat");
-        akar.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW)
-                .put(KeyStroke.getKeyStroke(KeyEvent.VK_Z,
-                        InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK), "redoCepat");
-        akar.getActionMap().put("redoCepat", new AbstractAction() {
-            private static final long serialVersionUID = 1L;
-
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                if (service.bisaRedo()) {
-                    lakukan("redo");
-                }
-            }
-        });
     }
 
     private void bukaFormRuangKerja() {
@@ -754,7 +716,7 @@ public final class MenuUtamaFrame extends JFrame {
         form.setVisible(true);
         if (form.isBerhasil()) {
             segarkanSemua();
-            katakan("Tugas baru ditambahkan ke " + kode, true);
+            katakan("Tugas baru ditambahkan ke " + kode);
         } else if (form.isKontakBerubah()) {
             segarkanSemua();
             katakan("Daftar anggota diperbarui");
@@ -773,7 +735,7 @@ public final class MenuUtamaFrame extends JFrame {
             isiCari.setText("");
             segarkanSemua();
             pilihTugasDenganId(idTerpilih);
-            katakan("Perubahan tugas disimpan di sesi ini", true);
+            katakan("Perubahan tugas disimpan di sesi ini");
         } else if (form.isKontakBerubah()) {
             segarkanSemua();
             pilihTugasDenganId(idTerpilih);
@@ -792,11 +754,11 @@ public final class MenuUtamaFrame extends JFrame {
         segarkanSemua();
         pilihTugasDenganId(idTerpilih);
         if (detail.isBerubah()) {
-            katakan("Detail tugas diperbarui", detail.bisaUrungkanPerubahan());
+            katakan("Detail tugas diperbarui");
         }
     }
 
-    private void lakukanAksiTugas(AksiTugas aksi, String pesan, boolean bisaUrungkan) {
+    private void lakukanAksiTugas(AksiTugas aksi, String pesan) {
         Tugas tugas = tugasTerpilih();
         String kode = kodeTerpilih();
         if (tugas == null || kode == null) {
@@ -807,7 +769,7 @@ public final class MenuUtamaFrame extends JFrame {
             aksi.jalankan(kode, idTerpilih);
             segarkanSemua();
             pilihTugasDenganId(idTerpilih);
-            katakan(pesan, bisaUrungkan);
+            katakan(pesan);
         } catch (TodoException | InputTidakValidException kesalahan) {
             tegur(kesalahan.getMessage());
         }
@@ -822,7 +784,7 @@ public final class MenuUtamaFrame extends JFrame {
         try {
             service.hapusTugas(kode, tugas.getId());
             segarkanSemua();
-            katakan("Tugas dihapus", true);
+            katakan("Tugas dihapus");
         } catch (TodoException kesalahan) {
             tegur(kesalahan.getMessage());
         }
@@ -838,7 +800,7 @@ public final class MenuUtamaFrame extends JFrame {
             service.hapusRuangKerja(kode);
             kodeAktif = null;
             segarkanSemua();
-            katakan("Ruang kerja " + kode + " dihapus", true);
+            katakan("Ruang kerja " + kode + " dihapus");
         } catch (TodoException kesalahan) {
             tegur(kesalahan.getMessage());
         }
@@ -868,7 +830,7 @@ public final class MenuUtamaFrame extends JFrame {
         try {
             penyimpan.simpanSemua();
             labelSimpan.setText("Data tersimpan");
-            tampilkanUmpanBalik("Data tersimpan", false, false);
+            tampilkanUmpanBalik("Data tersimpan", false);
         } catch (GagalMenyimpanException kesalahan) {
             tegur(kesalahan.getMessage());
         }
@@ -887,39 +849,21 @@ public final class MenuUtamaFrame extends JFrame {
         System.exit(0);
     }
 
-    private void lakukan(String perintah) {
-        try {
-            String pesan = "undo".equals(perintah) ? service.undo() : service.redo();
-            segarkanSemua();
-            if (pesan != null) {
-                boolean undo = "undo".equals(perintah);
-                katakan((undo ? "Dibatalkan: " : "Diulangi: ") + pesan, !undo);
-            }
-        } catch (TodoException | InputTidakValidException kesalahan) {
-            tegur(kesalahan.getMessage());
-        }
-    }
-
     private void tegur(String pesan) {
-        tampilkanUmpanBalik(pesan, true, false);
+        tampilkanUmpanBalik(pesan, true);
     }
 
     private void katakan(String pesan) {
-        katakan(pesan, false);
-    }
-
-    private void katakan(String pesan, boolean bisaUrungkan) {
         labelSimpan.setText("Perubahan belum disimpan");
-        tampilkanUmpanBalik(pesan, false, bisaUrungkan);
+        tampilkanUmpanBalik(pesan, false);
     }
 
-    private void tampilkanUmpanBalik(String pesan, boolean galat, boolean bisaUrungkan) {
+    private void tampilkanUmpanBalik(String pesan, boolean galat) {
         labelUmpanBalik.setText(pesan);
         labelUmpanBalik.setToolTipText(pesan);
         labelUmpanBalik.setForeground(galat ? Gaya.MERAH_TEKS : Gaya.HIJAU);
         panelUmpanBalik.setBingkai(galat ? Gaya.MERAH_LEMBUT : Gaya.HIJAU_LEMBUT, Gaya.TEBAL,
                 galat ? Gaya.MERAH_GARIS : Gaya.HIJAU_GARIS);
-        tombolUrungkan.setVisible(bisaUrungkan && service.bisaUndo());
         wadahUmpanBalik.setVisible(true);
     }
 
@@ -1200,16 +1144,10 @@ public final class MenuUtamaFrame extends JFrame {
         tombolUbah.setEnabled(adaTugas);
         tombolHapusTugas.setEnabled(adaTugas);
         tombolHapusRuang.setEnabled(adaRuang);
-        tombolUndo.setEnabled(service.bisaUndo());
-        tombolUndo.setVisible(service.bisaUndo());
-        tombolRedo.setEnabled(service.bisaRedo());
-        tombolRedo.setVisible(service.bisaRedo());
         pratinjau.tampilkan(terpilih, ruangKerja, isiCari.getText(), modelTabel.getRowCount());
         labelStatus.setText(!adaRuang ? "Belum ada ruang kerja"
                 : !isiCari.getText().isBlank() ? modelTabel.getRowCount() + " hasil pencarian"
                 : ruangKerja.getDaftarTugas().size() + " tugas");
-        tombolUndo.repaint();
-        tombolRedo.repaint();
     }
 
     private RuangKerja ruangAktif() {

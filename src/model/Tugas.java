@@ -54,7 +54,7 @@ public abstract class Tugas implements Pengingat {
         this.riwayat.add(new RiwayatStatus("Tugas dibuat dengan status " + status.getLabel()));
     }
 
-    /** membuat salinan detail tugas agar perubahan bisa dibatalkan atau diulang lewat undo/redo. */
+    /** membuat salinan detail untuk menyusun rancangan perubahan tugas. */
     public abstract Tugas salinDetail();
 
     /** method yang bisa diubah subclass saat detail tugasnya diperbarui. */
@@ -98,16 +98,6 @@ public abstract class Tugas implements Pengingat {
         daftarSubtask.remove(nomor);
         catatRiwayat("Subtask \"" + subtask.getJudul() + "\" dihapus");
         return subtask;
-    }
-
-    public void pulihkanSubtask(int nomor, Subtask subtask) throws DeadlineTidakValidException {
-        tolakJikaSelesai("subtask");
-        if (nomor < 0 || nomor > daftarSubtask.size() || subtask == null || daftarSubtask.contains(subtask)) {
-            throw new InputTidakValidException("Subtask tidak bisa dipulihkan.");
-        }
-        validasiDeadlineSubtask(subtask.getDeadline());
-        daftarSubtask.add(nomor, subtask);
-        catatRiwayat("Subtask \"" + subtask.getJudul() + "\" dipulihkan");
     }
 
     private Subtask ambilSubtask(int nomor) {

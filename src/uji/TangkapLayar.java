@@ -1,6 +1,5 @@
 package uji;
 
-import aksi.RiwayatAksi;
 import gui.FormDetailTugas;
 import gui.FormRuangKerja;
 import gui.FormTugas;
@@ -47,7 +46,7 @@ public final class TangkapLayar {
         MemoriRuangKerjaRepository repo = new MemoriRuangKerjaRepository();
         List<Pengguna> kontak = DataContoh.buatKontak();
         DataContoh.isi(repo, kontak);
-        TugasService service = new TugasService(repo, new RiwayatAksi(), new AnalisisBeban());
+        TugasService service = new TugasService(repo, new AnalisisBeban());
         final MenuUtamaFrame[] jendela = new MenuUtamaFrame[1];
         SwingUtilities.invokeAndWait(() -> {
             jendela[0] = new MenuUtamaFrame(service, kontak);
