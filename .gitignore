@@ -2,6 +2,9 @@
 !readme.md
 
 *.pdf
+*.docx
+
+/dokumentasi/kode/
 
 out/
 build/
