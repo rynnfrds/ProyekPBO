@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1120 620" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="uml-tugas-layanan-title uml-tugas-layanan-desc" id="uml-tugas-layanan-root">
+        <title id="uml-tugas-layanan-title">UML Class Diagram Hierarki Tugas dan Layanan</title>
+        <desc id="uml-tugas-layanan-desc">Diagram kelas yang menunjukkan TugasBiasa, TugasBerulang, dan TugasKelompok mewarisi abstract class Tugas, TugasKelompok berasosiasi dengan Pengguna, serta TugasService menggunakan Tugas dan StrategiPrioritas.</desc>
+        <defs>
+      <style>@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500;600&amp;family=Noto+Serif:ital@0;1&amp;family=Noto+Sans+KR:wght@400;500;600&amp;family=Noto+Serif+KR:wght@400&amp;family=Noto+Sans+TC:wght@400;500;600&amp;family=Noto+Serif+TC:wght@400&amp;display=swap');
+      #uml-tugas-layanan-root { --color-paper:   #f7f7f7;
+      --color-ink:     #111111;
+      --color-muted:   #525252;
+      --color-accent:  #111111;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace; }
+      #uml-tugas-layanan-root { font-family: var(--font-sans); color: var(--color-ink); }
+      #uml-tugas-layanan-root .diagram-container { width: 100%; overflow-x: auto; }
+      @media print {
+#uml-tugas-layanan-root .diagram-container { overflow-x: visible; }
+}</style>
+          <marker id="uml-tugas-layanan-uml-triangle" markerWidth="16" markerHeight="12" refX="15" refY="6" orient="auto" markerUnits="userSpaceOnUse">
+            <polygon points="0 0, 16 6, 0 12" fill="#f7f7f7" stroke="#111111" stroke-width="1"/>
+          </marker>
+          <marker id="uml-tugas-layanan-uml-diamond-filled" markerWidth="18" markerHeight="10" refX="0" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+            <polygon points="0 5, 9 0, 18 5, 9 10" fill="#111111"/>
+          </marker>
+          <marker id="uml-tugas-layanan-uml-diamond-hollow" markerWidth="18" markerHeight="10" refX="0" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+            <polygon points="0 5, 9 0, 18 5, 9 10" fill="#f7f7f7" stroke="#111111" stroke-width="1"/>
+          </marker>
+          <marker id="uml-tugas-layanan-uml-open" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+            <path d="M0,0 L9,4 L0,8" fill="none" stroke="#525252" stroke-width="1"/>
+          </marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#f7f7f7"/>
+
+        <!-- Connectors (drawn before boxes) -->
+        <!-- TugasBiasa extends Tugas -->
+        <line x1="140" y1="312" x2="140" y2="212" stroke="#111111" stroke-width="1.2" marker-end="url(#uml-tugas-layanan-uml-triangle)"/>
+        <!-- TugasBerulang extends Tugas -->
+        <line x1="320" y1="312" x2="320" y2="212" stroke="#111111" stroke-width="1.2" marker-end="url(#uml-tugas-layanan-uml-triangle)"/>
+        <!-- TugasKelompok extends Tugas (orthogonal rounded elbow) -->
+        <path d="M 664,312 V 272 Q 664,264 656,264 H 240 Q 232,264 232,256 V 212" fill="none" stroke="#111111" stroke-width="1.2" marker-end="url(#uml-tugas-layanan-uml-triangle)"/>
+
+        <!-- TugasService depends on Tugas -->
+        <line x1="460" y1="120" x2="380" y2="120" stroke="#525252" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#uml-tugas-layanan-uml-open)"/>
+        <!-- TugasService depends on StrategiPrioritas -->
+        <line x1="760" y1="88" x2="844" y2="88" stroke="#525252" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#uml-tugas-layanan-uml-open)"/>
+
+        <!-- TugasKelompok associates Pengguna -->
+        <line x1="796" y1="396" x2="876" y2="396" stroke="#525252" stroke-width="1" marker-end="url(#uml-tugas-layanan-uml-open)"/>
+
+        <!-- Labels & Multiplicities (6-10px off line) -->
+        <rect x="394" y="100" width="52" height="12" rx="2" fill="#f7f7f7"/>
+        <text x="420" y="109" fill="#525252" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">MANAGES</text>
+
+        <rect x="786" y="68" width="32" height="12" rx="2" fill="#f7f7f7"/>
+        <text x="802" y="77" fill="#525252" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.06em">USES</text>
+
+        <rect x="802" y="376" width="28" height="12" rx="2" fill="#f7f7f7"/>
+        <text x="816" y="385" fill="#111111" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" font-weight="600">0..*</text>
+        <rect x="842" y="376" width="28" height="12" rx="2" fill="#f7f7f7"/>
+        <text x="856" y="385" fill="#111111" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" font-weight="600">2..*</text>
+
+        <!-- Class 1: Tugas (abstract, focal) -->
+        <rect x="40" y="36" width="340" height="176" rx="6" fill="#111111" stroke="#111111" stroke-width="1.6" fill-opacity="0.03"/>
+        <path d="M 40,42 Q 40,36 46,36 H 374 Q 380,36 380,42 V 76 H 40 Z" fill="#111111" fill-opacity="0.09"/>
+        <line x1="40" y1="76" x2="380" y2="76" stroke="#111111" stroke-width="1" stroke-opacity="0.35"/>
+        <line x1="40" y1="128" x2="380" y2="128" stroke="#111111" stroke-width="1" stroke-opacity="0.22"/>
+        <text x="210" y="60" fill="#111111" font-size="12" font-weight="600" font-style="italic" font-family="'Geist', sans-serif" text-anchor="middle">Tugas</text>
+        <text x="56" y="96" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">- bobot: int, estimasiJam: double</text>
+        <text x="56" y="112" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">- deadline: LocalDate, status: StatusTugas</text>
+        <text x="56" y="148" fill="#111111" font-size="9" font-style="italic" font-family="'Geist Mono', monospace">+ hitungPrioritas(): double</text>
+        <text x="56" y="164" fill="#111111" font-size="9" font-style="italic" font-family="'Geist Mono', monospace">+ getJenis(): String</text>
+        <text x="56" y="180" fill="#111111" font-size="9" font-style="italic" font-family="'Geist Mono', monospace">+ salinDetail(): Tugas</text>
+        <text x="56" y="196" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ tandaiSelesai(): void</text>
+
+        <!-- Class 2: TugasService -->
+        <rect x="460" y="36" width="300" height="164" rx="6" fill="#ffffff" stroke="#111111" stroke-width="1"/>
+        <line x1="460" y1="76" x2="760" y2="76" stroke="#111111" stroke-width="1" stroke-opacity="0.22"/>
+        <line x1="460" y1="128" x2="760" y2="128" stroke="#111111" stroke-width="1" stroke-opacity="0.22"/>
+        <text x="610" y="60" fill="#111111" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">TugasService</text>
+        <text x="476" y="96" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">- repo: RuangKerjaRepository</text>
+        <text x="476" y="112" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">- analisis: AnalisisBeban</text>
+        <text x="476" y="148" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ selesaikanTugas(k: String, id: String)</text>
+        <text x="476" y="164" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ daftarTugas(k: String, s: StrategiPrioritas)</text>
+        <text x="476" y="180" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ tambahAnggotaTugas(k, id, nama)</text>
+
+        <!-- Class 3: StrategiPrioritas (interface, focal) -->
+        <rect x="844" y="36" width="236" height="100" rx="6" fill="#111111" stroke="#111111" stroke-width="1.6" fill-opacity="0.03"/>
+        <path d="M 844,42 Q 844,36 850,36 H 1074 Q 1080,36 1080,42 V 80 H 844 Z" fill="#111111" fill-opacity="0.09"/>
+        <line x1="844" y1="80" x2="1080" y2="80" stroke="#111111" stroke-width="1" stroke-opacity="0.35"/>
+        <text x="962" y="52" fill="#525252" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle" letter-spacing="0.08em">«interface»</text>
+        <text x="962" y="68" fill="#111111" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">StrategiPrioritas</text>
+        <text x="860" y="100" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ getNama(): String</text>
+        <text x="860" y="116" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ urutkan(d: List&lt;Tugas&gt;): List</text>
+
+        <!-- Class 4: TugasBiasa -->
+        <rect x="40" y="312" width="204" height="136" rx="6" fill="#ffffff" stroke="#111111" stroke-width="1"/>
+        <line x1="40" y1="352" x2="244" y2="352" stroke="#111111" stroke-width="1" stroke-opacity="0.22"/>
+        <line x1="40" y1="388" x2="244" y2="388" stroke="#111111" stroke-width="1" stroke-opacity="0.22"/>
+        <text x="142" y="336" fill="#111111" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">TugasBiasa</text>
+        <text x="56" y="372" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">- PENGALI_BOBOT: double = 10</text>
+        <text x="56" y="408" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ hitungPrioritas(): double</text>
+        <text x="56" y="424" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ getJenis(): String</text>
+        <text x="56" y="440" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ salinDetail(): Tugas</text>
+
+        <!-- Class 5: TugasBerulang -->
+        <rect x="268" y="312" width="240" height="152" rx="6" fill="#ffffff" stroke="#111111" stroke-width="1"/>
+        <line x1="268" y1="352" x2="508" y2="352" stroke="#111111" stroke-width="1" stroke-opacity="0.22"/>
+        <line x1="268" y1="388" x2="508" y2="388" stroke="#111111" stroke-width="1" stroke-opacity="0.22"/>
+        <text x="388" y="336" fill="#111111" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">TugasBerulang</text>
+        <text x="284" y="372" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">- intervalHari: int</text>
+        <text x="284" y="408" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ hitungPrioritas(): double</text>
+        <text x="284" y="424" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ buatPeriodeBerikutnya(id)</text>
+        <text x="284" y="440" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ salinDetail(): Tugas</text>
+
+        <!-- Class 6: TugasKelompok -->
+        <rect x="532" y="312" width="264" height="176" rx="6" fill="#ffffff" stroke="#111111" stroke-width="1"/>
+        <line x1="532" y1="352" x2="796" y2="352" stroke="#111111" stroke-width="1" stroke-opacity="0.22"/>
+        <line x1="532" y1="404" x2="796" y2="404" stroke="#111111" stroke-width="1" stroke-opacity="0.22"/>
+        <text x="664" y="336" fill="#111111" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">TugasKelompok</text>
+        <text x="548" y="372" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">- anggota: List&lt;Pengguna&gt;</text>
+        <text x="548" y="388" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">- anggotaSelesai: Set&lt;String&gt;</text>
+        <text x="548" y="424" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ tandaiSelesai(): void</text>
+        <text x="548" y="440" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ tandaiBagianSelesai(id): void</text>
+        <text x="548" y="456" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ hitungPrioritas(): double</text>
+        <text x="548" y="472" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ tambahAnggota(p: Pengguna)</text>
+
+        <!-- Class 7: Pengguna -->
+        <rect x="876" y="312" width="204" height="156" rx="6" fill="#ffffff" stroke="#111111" stroke-width="1"/>
+        <line x1="876" y1="352" x2="1080" y2="352" stroke="#111111" stroke-width="1" stroke-opacity="0.22"/>
+        <line x1="876" y1="408" x2="1080" y2="408" stroke="#111111" stroke-width="1" stroke-opacity="0.22"/>
+        <text x="978" y="336" fill="#111111" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Pengguna</text>
+        <text x="892" y="370" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">- id: String</text>
+        <text x="892" y="386" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">- nama: String</text>
+        <text x="892" y="402" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">- daftarRuangKerja: List</text>
+        <text x="892" y="428" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ setNama(n: String): void</text>
+        <text x="892" y="444" fill="#111111" font-size="9" font-family="'Geist Mono', monospace">+ tambahRuangKerja(r): void</text>
+
+        <!-- Legend: relationship vocabulary -->
+        <line x1="40" y1="548" x2="1080" y2="548" stroke="#111111" stroke-width="0.8" stroke-opacity="0.14"/>
+        <text x="40" y="566" fill="#525252" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.18em">LEGEND · RELATIONSHIPS</text>
+
+        <line x1="40" y1="584" x2="68" y2="584" stroke="#111111" stroke-width="1" marker-end="url(#uml-tugas-layanan-uml-triangle)"/>
+        <text x="76" y="588" fill="#525252" font-size="8.5" font-family="'Geist', sans-serif">Inheritance</text>
+
+        <line x1="204" y1="584" x2="232" y2="584" stroke="#111111" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#uml-tugas-layanan-uml-triangle)"/>
+        <text x="240" y="588" fill="#525252" font-size="8.5" font-family="'Geist', sans-serif">Realization</text>
+
+        <line x1="376" y1="584" x2="404" y2="584" stroke="#111111" stroke-width="1" marker-start="url(#uml-tugas-layanan-uml-diamond-filled)"/>
+        <text x="412" y="588" fill="#525252" font-size="8.5" font-family="'Geist', sans-serif">Composition · owns</text>
+
+        <line x1="560" y1="584" x2="588" y2="584" stroke="#525252" stroke-width="1" marker-start="url(#uml-tugas-layanan-uml-diamond-hollow)"/>
+        <text x="596" y="588" fill="#525252" font-size="8.5" font-family="'Geist', sans-serif">Aggregation · has</text>
+
+        <line x1="744" y1="584" x2="772" y2="584" stroke="#525252" stroke-width="1" marker-end="url(#uml-tugas-layanan-uml-open)"/>
+        <text x="780" y="588" fill="#525252" font-size="8.5" font-family="'Geist', sans-serif">Association</text>
+
+        <line x1="908" y1="584" x2="936" y2="584" stroke="#525252" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#uml-tugas-layanan-uml-open)"/>
+        <text x="944" y="588" fill="#525252" font-size="8.5" font-family="'Geist', sans-serif">Dependency · uses</text>
+      </svg>
