@@ -121,6 +121,7 @@ public final class MenuUtamaFrame extends JFrame {
     private final JPanel wadahPeringatan = new JPanel();
     private final JScrollPane gulirPeringatan = Gulir.bungkus(wadahPeringatan);
     private final JButton tombolSemuaPeringatan = Gaya.tombol("Lihat semua");
+    private final JPanel kontrolPeringatan = new JPanel(new BorderLayout());
 
     private final JTextField isiCari = Gaya.isian(130, "Cari tugas…");
     private final JButton tombolHapusCari = Gaya.tombolLangkah("×");
@@ -369,7 +370,7 @@ public final class MenuUtamaFrame extends JFrame {
     private void bangunPeringatan() {
         barPeringatan.setOpaque(false);
         Kotak kotak = new Kotak(new BorderLayout(10, 0), Gaya.MERAH_LEMBUT, Gaya.RADIUS_KONTROL, 1, Gaya.MERAH_GARIS);
-        kotak.setBorder(Gaya.jarak(9, 14, 9, 14));
+        kotak.setBorder(Gaya.jarak(4, 14, 4, 14));
 
         JPanel tanda = new JPanel() {
             private static final long serialVersionUID = 1L;
@@ -382,7 +383,9 @@ public final class MenuUtamaFrame extends JFrame {
             @Override
             protected void paintComponent(Graphics g) {
                 g.setColor(Gaya.MERAH);
-                g.fillRect(1, 8, 6, 6);
+                int tinggiBaris = wadahPeringatan.getComponentCount() == 0
+                        ? getHeight() : wadahPeringatan.getComponent(0).getPreferredSize().height;
+                g.fillRect(1, (tinggiBaris - 6) / 2, 6, 6);
             }
         };
         tanda.setOpaque(false);
@@ -403,7 +406,9 @@ public final class MenuUtamaFrame extends JFrame {
         kotak.add(gulirPeringatan, BorderLayout.CENTER);
 
         kotak.add(tanda, BorderLayout.WEST);
-        kotak.add(tombolSemuaPeringatan, BorderLayout.EAST);
+        kontrolPeringatan.setOpaque(false);
+        kontrolPeringatan.add(tombolSemuaPeringatan, BorderLayout.NORTH);
+        kotak.add(kontrolPeringatan, BorderLayout.EAST);
         barPeringatan.add(kotak, BorderLayout.CENTER);
     }
 
@@ -1124,11 +1129,16 @@ public final class MenuUtamaFrame extends JFrame {
 
     private void renderPeringatan() {
         wadahPeringatan.removeAll();
+        boolean bisaDibuka = daftarPeringatan.size() > 1;
+        if (!bisaDibuka) {
+            peringatanTerbuka = false;
+        }
         if (daftarPeringatan.isEmpty()) {
             barPeringatan.setVisible(false);
             return;
         }
         int batas = peringatanTerbuka ? daftarPeringatan.size() : 1;
+        int tinggiKontrol = tombolSemuaPeringatan.getPreferredSize().height;
         for (Peringatan peringatan : daftarPeringatan.subList(0, batas)) {
             JButton baris = new JButton(peringatan.teks());
             baris.setFont(Gaya.teksTebal());
@@ -1138,7 +1148,9 @@ public final class MenuUtamaFrame extends JFrame {
             baris.setFocusPainted(false);
             baris.setContentAreaFilled(false);
             baris.setOpaque(false);
-            baris.setBorder(Gaya.jarak(3, 0, 3, 4));
+            int tinggiTeks = baris.getFontMetrics(baris.getFont()).getHeight();
+            int ruangVertikal = Math.max(0, tinggiKontrol - tinggiTeks);
+            baris.setBorder(Gaya.jarak(ruangVertikal / 2, 0, ruangVertikal - ruangVertikal / 2, 4));
             baris.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
             baris.setToolTipText(peringatan.teks());
             baris.setAlignmentX(LEFT_ALIGNMENT);
@@ -1177,7 +1189,12 @@ public final class MenuUtamaFrame extends JFrame {
         }
         int tinggiBaris = Math.max(22, wadahPeringatan.getComponent(0).getPreferredSize().height);
         gulirPeringatan.setPreferredSize(new Dimension(0, Math.min(3, batas) * tinggiBaris));
-        tombolSemuaPeringatan.setVisible(daftarPeringatan.size() > 1);
+        gulirPeringatan.setVerticalScrollBarPolicy(peringatanTerbuka
+                ? JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED : JScrollPane.VERTICAL_SCROLLBAR_NEVER);
+        if (!peringatanTerbuka) {
+            gulirPeringatan.getVerticalScrollBar().setValue(0);
+        }
+        kontrolPeringatan.setVisible(bisaDibuka);
         tombolSemuaPeringatan.setText(peringatanTerbuka ? "Ringkas" : "Lihat semua (" + daftarPeringatan.size() + ")");
         barPeringatan.setVisible(true);
         barPeringatan.revalidate();
@@ -1201,9 +1218,7 @@ public final class MenuUtamaFrame extends JFrame {
         tombolHapusTugas.setEnabled(adaTugas);
         tombolHapusRuang.setEnabled(adaRuang);
         tombolUndo.setEnabled(service.bisaUndo());
-        tombolUndo.setVisible(service.bisaUndo());
         tombolRedo.setEnabled(service.bisaRedo());
-        tombolRedo.setVisible(service.bisaRedo());
         pratinjau.tampilkan(terpilih, ruangKerja, isiCari.getText(), modelTabel.getRowCount());
         labelStatus.setText(!adaRuang ? "Belum ada ruang kerja"
                 : !isiCari.getText().isBlank() ? modelTabel.getRowCount() + " hasil pencarian"
