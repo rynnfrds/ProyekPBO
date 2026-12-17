@@ -547,8 +547,8 @@ public final class Gaya {
         akar.add(teksPesan, BorderLayout.CENTER);
         akar.add(kaki, BorderLayout.SOUTH);
 
-        dialog.setContentPane(akar);
         dialog.setResizable(false);
+        BilahJudul.pasang(dialog, akar);
         pasangTutupEscape(dialog);
         dialog.setMinimumSize(new Dimension(420, 0));
         dialog.pack();

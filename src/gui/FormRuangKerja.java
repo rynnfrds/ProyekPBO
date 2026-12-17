@@ -75,7 +75,7 @@ public final class FormRuangKerja extends JDialog {
         wadahSks.add(pilihSks);
         this.barisSks = Gaya.baris("SKS", wadahSks);
 
-        setContentPane(bangunTampilan());
+        BilahJudul.pasang(this, bangunTampilan());
         pasangAksi();
         Gaya.pasangTutupEscape(this);
         pilihJenis.pilih(1);

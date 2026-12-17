@@ -120,7 +120,7 @@ public final class FormDetailTugas extends JDialog {
         service.daftarkanKontak(kontak);
         this.kodeRuangKerja = kodeRuangKerja;
         this.idTugas = idTugas;
-        setContentPane(bangunTampilan());
+        BilahJudul.pasang(this, bangunTampilan());
         pasangAksi();
         Gaya.pasangTutupEscape(this);
         muatUlang();

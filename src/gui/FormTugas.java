@@ -116,7 +116,7 @@ public final class FormTugas extends JDialog {
         this.bungkusInterval = baris(Gaya.baris("Interval",
                 Gaya.deret(6, tombolKurangInterval, isiInterval, tombolTambahInterval, satuanHari)));
 
-        setContentPane(bangunTampilan());
+        BilahJudul.pasang(this, bangunTampilan());
         pasangAksi();
         muatIsianAwal();
         Gaya.pasangTutupEscape(this);
